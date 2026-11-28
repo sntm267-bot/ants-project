@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ants project — Calculadoras y Conversores Gratuitos en tu Navegador</title>
+  <meta name="description" content="ants project reúne calculadoras y conversores gratuitos, rápidos y ligeros que funcionan al 100% en tu navegador, sin registros ni descargas.">
+  <link rel="canonical" href="https://ants-project.example.com/es/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/">
+  <meta property="og:title" content="ants project — Calculadoras y Conversores Gratuitos">
+  <meta property="og:description" content="Herramientas ligeras de cálculo y conversión sin registro y 100% en tu navegador.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/" lang="ja">日本語</a>
+        <a href="/en/" lang="en">EN</a>
+        <a href="/es/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      <h1 class="sr-only">ants project — Calculadoras y Conversores Gratuitos</h1>
+
+      <form class="portal-search" id="portal-search-form" role="search">
+        <input
+          id="portal-search-input"
+          type="search"
+          placeholder="Buscar herramientas (ej.: cumpleaños, edad, zodiaco)"
+          aria-label="Buscar herramientas"
+          autocomplete="off"
+        >
+      </form>
+
+      <section aria-labelledby="tools-heading">
+        <div class="section-head">
+          <h2 id="tools-heading">Herramientas</h2>
+          <span class="section-count" id="tools-count"></span>
+        </div>
+
+        <div class="tool-grid" id="tools-grid">
+          <!-- TOOLS_LIST_START -->
+          <a class="tool-card-link" href="/es/tools/paper-size-converter/">
+            <span class="tool-card-tag">Papel y Tamaño</span>
+            <h3>Tamaños de Papel y Calculadora de Escala</h3>
+            <p>Compara A4, B5, Carta, Oficio y más en mm y pulgadas, con relación de aspecto, área y porcentaje exacto de escala de copia.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/screen-size-checker/">
+            <span class="tool-card-tag">Pantalla y Web</span>
+            <h3>Tamaño de Pantalla y Relación de Aspecto</h3>
+            <p>Detecta tu resolución, Viewport, relación de aspecto y DPR al instante, y calcula proporciones personalizadas.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Fecha y Edad</span>
+            <h3>Calculadora de Fecha de Nacimiento</h3>
+            <p>Descubre el día de la semana en que naciste, tu edad exacta, días hasta tu cumpleaños, signo del zodiaco y compatibilidad.</p>
+          </a>
+          <!-- TOOLS_LIST_END -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; <span id="copyright-year">2026</span> ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var input = document.getElementById('portal-search-input');
+      var form = document.getElementById('portal-search-form');
+      var grid = document.getElementById('tools-grid');
+      var countEl = document.getElementById('tools-count');
+      var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.tool-card-link')) : [];
+
+      function updateCount(visible) {
+        if (!countEl) return;
+        countEl.textContent = cards.length > 0 ? visible + ' de ' + cards.length + ' herramientas' : 'Próximamente';
+      }
+      updateCount(cards.length);
+
+      if (input) {
+        input.addEventListener('focus', function () {
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+        input.addEventListener('input', function () {
+          var q = input.value.trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var hit = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+            card.style.display = hit ? '' : 'none';
+            if (hit) visible++;
+          });
+          updateCount(visible);
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

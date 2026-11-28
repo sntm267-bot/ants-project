@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What Is My Screen Size? | Resolution, Viewport &amp; Aspect Ratio Checker — ants project</title>
+  <meta name="description" content="Instantly check your screen resolution, live browser viewport size, aspect ratio (like 16:9), and Device Pixel Ratio (DPR). Includes a custom width × height aspect ratio calculator and HD/FHD/4K comparison.">
+  <link rel="canonical" href="https://ants-project.example.com/en/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/screen-size-checker/">
+  <meta property="og:title" content="What Is My Screen Size? | Resolution, Viewport &amp; Aspect Ratio Checker">
+  <meta property="og:description" content="Auto-detect your screen resolution, live viewport, aspect ratio, and DPR, plus calculate custom aspect ratios.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .live-banner {
+      background: var(--accent-soft);
+      border: 1.5px solid #e5e7eb;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #374151;
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #111827;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .sub-heading {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+    .sub-lead {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0 6px;
+    }
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .form-error {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .compare-table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #f1f3f5;
+      white-space: nowrap;
+    }
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table th {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #f8f9fa;
+    }
+    .compare-bar-track {
+      width: 84px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .compare-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    @media (min-width: 600px) {
+      .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Screen Size & Aspect Ratio Checker",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": "https://ants-project.example.com/en/tools/screen-size-checker/",
+        "description": "Free instant checker for screen resolution, live browser viewport size, aspect ratio, and Device Pixel Ratio (DPR), plus a custom aspect ratio calculator.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the difference between Screen Resolution and Browser Viewport?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Screen Resolution is the total CSS pixel size of your monitor or phone display. The Browser Viewport is the visible page area inside your browser window, excluding tabs, address bars, and OS taskbars."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does Device Pixel Ratio (DPR) mean?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "DPR indicates how many physical hardware pixels are used along each axis to render a single CSS pixel. Retina laptops and modern smartphones typically use 2x or 3x DPR for sharper text and icons."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does 1366×768 show both 683:384 and ~16:9?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Dividing 1366 and 768 by their Greatest Common Divisor (2) gives the exact ratio 683:384, which is extremely close to 16:9. Showing both gives you mathematical precision and practical display standards at a glance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my device or screen information sent to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Screen detection and aspect ratio math happen 100% locally in your browser—nothing is transmitted or logged externally."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/tools/screen-size-checker/" lang="ja">日本語</a>
+        <a href="/en/tools/screen-size-checker/" aria-current="page" lang="en">EN</a>
+        <a href="/es/tools/screen-size-checker/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Screen Size &amp; Aspect Ratio Checker</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>What Is My Screen Size?</h1>
+        <p>Instantly view your device's screen resolution, live browser viewport, aspect ratio, and Device Pixel Ratio (DPR). Resize your window to watch values update in real time.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="live-heading">
+        <div class="live-banner">
+          <div class="result-header">
+            <span id="live-heading" class="live-pill"><span class="live-dot" aria-hidden="true"></span>Your Current Screen (Live)</span>
+            <button type="button" id="copy-device-btn" class="copy-btn">Copy Result</button>
+          </div>
+          <div id="live-screen-main" class="result-value">— × — px</div>
+          <div id="live-screen-sub" class="result-sub">Detecting…</div>
+
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Screen Resolution</div>
+              <div id="val-screen" class="metric-val">—</div>
+              <div id="note-screen" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Browser Viewport</div>
+              <div id="val-viewport" class="metric-val">—</div>
+              <div id="note-viewport" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Aspect Ratio</div>
+              <div id="val-ratio" class="metric-val">—</div>
+              <div id="note-ratio" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Device Pixel Ratio (DPR)</div>
+              <div id="val-dpr" class="metric-val">—</div>
+              <div id="note-dpr" class="metric-note"></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sub-heading">Custom Resolution &amp; Aspect Ratio Calculator</h2>
+        <p class="sub-lead">Enter any width and height in pixels to get the exact GCD ratio, closest standard aspect ratio, and pixel-area comparison against HD, Full HD, 4K, and mobile.</p>
+
+        <form id="custom-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <div class="form-field">
+              <label for="custom-width">Width (px)</label>
+              <input id="custom-width" type="number" inputmode="numeric" min="1" max="100000" placeholder="e.g., 1920">
+            </div>
+            <div class="form-field">
+              <label for="custom-height">Height (px)</label>
+              <input id="custom-height" type="number" inputmode="numeric" min="1" max="100000" placeholder="e.g., 1080">
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Common screen size presets">
+            <button type="button" class="preset-chip" data-w="1280" data-h="720">HD (1280×720)</button>
+            <button type="button" class="preset-chip" data-w="1920" data-h="1080">FHD (1920×1080)</button>
+            <button type="button" class="preset-chip" data-w="2560" data-h="1440">QHD (2560×1440)</button>
+            <button type="button" class="preset-chip" data-w="3840" data-h="2160">4K (3840×2160)</button>
+            <button type="button" class="preset-chip" data-w="390" data-h="844">Mobile (390×844)</button>
+            <button type="button" class="preset-chip" data-w="1080" data-h="1920">Vertical (1080×1920)</button>
+          </div>
+
+          <div id="custom-error" class="form-error" hidden role="alert"></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calculate Ratio</button>
+            <button type="button" id="fill-current-btn" class="btn btn-secondary">Use Current Viewport</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+
+        <div id="custom-result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">Custom Calculation</span>
+            <button type="button" id="copy-custom-btn" class="copy-btn">Copy Result</button>
+          </div>
+          <div id="custom-headline" class="result-value">—</div>
+          <div id="custom-sub" class="result-sub"></div>
+
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Exact GCD Ratio</div>
+              <div id="custom-gcd-ratio" class="metric-val">—</div>
+              <div id="custom-gcd-note" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Closest Standard Ratio</div>
+              <div id="custom-near-ratio" class="metric-val">—</div>
+              <div id="custom-pixels-note" class="metric-note"></div>
+            </div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th>
+                  <th>Resolution</th>
+                  <th>Ratio</th>
+                  <th>Area vs. Benchmark</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What is the difference between Screen Resolution and Browser Viewport?</summary>
+            <div class="faq-answer">Screen Resolution is the total CSS pixel size of your monitor or phone display. The Browser Viewport is the visible page area inside your browser window, excluding tabs, address bars, and OS taskbars.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What does Device Pixel Ratio (DPR) mean?</summary>
+            <div class="faq-answer">DPR indicates how many physical hardware pixels are used along each axis to render a single CSS pixel. Retina laptops and modern smartphones typically use 2x or 3x DPR for sharper text and icons.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Why does 1366×768 show both 683:384 and ~16:9?</summary>
+            <div class="faq-answer">Dividing 1366 and 768 by their Greatest Common Divisor (2) gives the exact ratio 683:384, which is extremely close to 16:9. Showing both gives you mathematical precision and practical display standards at a glance.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Is my device or screen information sent to a server?</summary>
+            <div class="faq-answer">No. Screen detection and aspect ratio math happen 100% locally in your browser—nothing is transmitted or logged externally.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>How Screen Detection &amp; Aspect Ratios Work</h2>
+        <p>
+          This tool reads your browser's built-in <code>window.screen</code>, <code>window.innerWidth / innerHeight</code>, and <code>window.devicePixelRatio</code> properties in real time.
+        </p>
+        <ul>
+          <li><strong>CSS Pixels vs. Physical Pixels</strong>: On high-DPI displays (such as 2x or 3x Retina screens), multiplying the CSS screen dimensions by DPR estimates your panel's native hardware pixel resolution.</li>
+          <li><strong>GCD Aspect Ratio Formula</strong>: Using Euclid's algorithm, we compute the Greatest Common Divisor (GCD) of width <code>W</code> and height <code>H</code>, then simplify to <code>(W ÷ GCD) : (H ÷ GCD)</code>. For example, 1920 × 1080 divides by 120 to yield <strong>16:9</strong>.</li>
+          <li><strong>Closest Standard Ratio</strong>: We compare the decimal ratio <code>W ÷ H</code> against widely used display and video standards (16:9, 16:10, 4:3, 3:2, 1:1, 21:9, 9:16, 9:19.5) to surface the nearest practical match.</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Date &amp; Age</span>
+            <h3>Birthday Calculator</h3>
+            <p>Find the day of the week you were born, exact age, countdown to your next birthday, zodiac sign, and compatibility.</p>
+          </a>
+          <a class="tool-card-link" href="/en/">
+            <span class="tool-card-tag">All Tools</span>
+            <h3>Browse All Tools</h3>
+            <p>Return to the ants project tool directory.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var fmtInt = new Intl.NumberFormat('en-US');
+      var STANDARD_RATIOS = [
+        { label: '1:1', value: 1 },
+        { label: '5:4', value: 5 / 4 },
+        { label: '4:3', value: 4 / 3 },
+        { label: '3:2', value: 3 / 2 },
+        { label: '16:10', value: 16 / 10 },
+        { label: '16:9', value: 16 / 9 },
+        { label: '19.5:9', value: 19.5 / 9 },
+        { label: '21:9', value: 21 / 9 },
+        { label: '32:9', value: 32 / 9 },
+        { label: '4:5', value: 4 / 5 },
+        { label: '3:4', value: 3 / 4 },
+        { label: '2:3', value: 2 / 3 },
+        { label: '10:16', value: 10 / 16 },
+        { label: '9:16', value: 9 / 16 },
+        { label: '9:19.5', value: 9 / 19.5 }
+      ];
+
+      var COMPARE_SIZES = [
+        { name: 'HD', w: 1280, h: 720, ratio: '16:9' },
+        { name: 'Full HD (FHD)', w: 1920, h: 1080, ratio: '16:9' },
+        { name: '4K UHD', w: 3840, h: 2160, ratio: '16:9' },
+        { name: 'Mobile', w: 390, h: 844, ratio: '~9:19.5' }
+      ];
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          var t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function closestStandard(w, h) {
+        var dec = w / h;
+        var best = STANDARD_RATIOS[0];
+        var minDiff = Infinity;
+        for (var i = 0; i < STANDARD_RATIOS.length; i++) {
+          var diff = Math.abs(dec - STANDARD_RATIOS[i].value);
+          if (diff < minDiff) {
+            minDiff = diff;
+            best = STANDARD_RATIOS[i];
+          }
+        }
+        return { label: best.label, exact: minDiff < 0.0001, dec: dec };
+      }
+
+      function describeDpr(dpr) {
+        if (dpr >= 2.5) return 'Ultra high-density display (mobile)';
+        if (dpr >= 1.5) return 'High-DPI / Retina-class display';
+        return 'Standard pixel density';
+      }
+
+      var deviceCopyText = '';
+      var customCopyText = '';
+
+      function updateLiveInfo() {
+        var sw = window.screen.width;
+        var sh = window.screen.height;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var dpr = Number((window.devicePixelRatio || 1).toFixed(2));
+        var physW = Math.round(sw * dpr);
+        var physH = Math.round(sh * dpr);
+
+        var g = gcd(sw, sh);
+        var exactRatio = (sw / g) + ':' + (sh / g);
+        var near = closestStandard(sw, sh);
+        var orient = vw >= vh ? 'Landscape' : 'Portrait';
+
+        document.getElementById('live-screen-main').textContent = fmtInt.format(sw) + ' × ' + fmtInt.format(sh) + ' px';
+        document.getElementById('live-screen-sub').textContent =
+          'Viewport: ' + fmtInt.format(vw) + ' × ' + fmtInt.format(vh) + ' px · Ratio: ' +
+          (near.exact ? near.label : '~' + near.label) + ' · DPR: ' + dpr + 'x';
+
+        document.getElementById('val-screen').textContent = fmtInt.format(sw) + ' × ' + fmtInt.format(sh) + ' px';
+        document.getElementById('note-screen').textContent = dpr > 1
+          ? 'Est. physical: ' + fmtInt.format(physW) + ' × ' + fmtInt.format(physH) + ' px'
+          : '1:1 CSS to physical pixels';
+
+        document.getElementById('val-viewport').textContent = fmtInt.format(vw) + ' × ' + fmtInt.format(vh) + ' px';
+        document.getElementById('note-viewport').textContent = orient;
+
+        document.getElementById('val-ratio').textContent = near.exact ? near.label : '~' + near.label;
+        document.getElementById('note-ratio').textContent = 'Exact ' + exactRatio + ' (' + near.dec.toFixed(2) + ':1)';
+
+        document.getElementById('val-dpr').textContent = dpr + 'x';
+        document.getElementById('note-dpr').textContent = describeDpr(dpr);
+
+        deviceCopyText = [
+          'Screen Size Summary',
+          'Screen Resolution: ' + sw + ' × ' + sh + ' px' + (dpr > 1 ? ' (Physical est.: ' + physW + ' × ' + physH + ' px)' : ''),
+          'Browser Viewport: ' + vw + ' × ' + vh + ' px (' + orient + ')',
+          'Aspect Ratio: ' + (near.exact ? near.label : '~' + near.label) + ' (Exact ' + exactRatio + ')',
+          'Device Pixel Ratio (DPR): ' + dpr + 'x'
+        ].join('\n');
+      }
+
+      function copyWithFeedback(btn, text, defaultLabel) {
+        if (!text) return;
+        function done() {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('copied');
+          }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+
+      var copyDeviceBtn = document.getElementById('copy-device-btn');
+      var copyCustomBtn = document.getElementById('copy-custom-btn');
+      var customForm = document.getElementById('custom-form');
+      var wEl = document.getElementById('custom-width');
+      var hEl = document.getElementById('custom-height');
+      var errEl = document.getElementById('custom-error');
+      var customPanel = document.getElementById('custom-result-panel');
+      var tbody = document.getElementById('compare-tbody');
+
+      function calculateCustom() {
+        errEl.hidden = true;
+        errEl.textContent = '';
+        var w = parseInt(wEl.value, 10);
+        var h = parseInt(hEl.value, 10);
+        if (!w || !h || w <= 0 || h <= 0) {
+          errEl.textContent = 'Please enter positive whole numbers for both width and height.';
+          errEl.hidden = false;
+          customPanel.hidden = true;
+          return;
+        }
+        if (w > 100000 || h > 100000) {
+          errEl.textContent = 'Width and height must be 100,000 px or less.';
+          errEl.hidden = false;
+          customPanel.hidden = true;
+          return;
+        }
+
+        var g = gcd(w, h);
+        var rw = w / g;
+        var rh = h / g;
+        var exactRatio = rw + ':' + rh;
+        var near = closestStandard(w, h);
+        var totalPx = w * h;
+        var mp = (totalPx / 1000000).toFixed(2);
+        var orient = w > h ? 'Landscape' : (w < h ? 'Portrait' : 'Square');
+
+        document.getElementById('custom-headline').textContent =
+          fmtInt.format(w) + ' × ' + fmtInt.format(h) + ' px → ' + (near.exact ? near.label : '~' + near.label);
+        document.getElementById('custom-sub').textContent =
+          orient + ' · Exact ' + exactRatio + ' · ' + fmtInt.format(totalPx) + ' total pixels (' + mp + ' MP)';
+
+        document.getElementById('custom-gcd-ratio').textContent = exactRatio;
+        document.getElementById('custom-gcd-note').textContent = 'Greatest Common Divisor: ' + fmtInt.format(g);
+
+        document.getElementById('custom-near-ratio').textContent = near.exact ? near.label + ' (Exact match)' : '~' + near.label;
+        document.getElementById('custom-pixels-note').textContent = 'Decimal ratio: ' + near.dec.toFixed(3) + ':1';
+
+        tbody.innerHTML = '';
+        COMPARE_SIZES.forEach(function (item) {
+          var scale = totalPx / (item.w * item.h);
+          var barPct = Math.max(4, Math.min(100, Math.round(Math.min(scale, 4) / 4 * 100)));
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + item.name + '</strong></td>' +
+            '<td>' + fmtInt.format(item.w) + ' × ' + fmtInt.format(item.h) + '</td>' +
+            '<td>' + item.ratio + '</td>' +
+            '<td><span class="compare-bar-track"><span class="compare-bar-fill" style="width:' + barPct + '%"></span></span>' +
+            scale.toFixed(2) + '×</td>';
+          tbody.appendChild(tr);
+        });
+
+        customCopyText = [
+          'Custom Aspect Ratio Result',
+          'Dimensions: ' + w + ' × ' + h + ' px (' + orient + ')',
+          'Exact GCD Ratio: ' + exactRatio + ' (GCD: ' + g + ')',
+          'Closest Standard Ratio: ' + (near.exact ? near.label : '~' + near.label) + ' (' + near.dec.toFixed(3) + ':1)',
+          'Total Pixels: ' + fmtInt.format(totalPx) + ' px (' + mp + ' MP)',
+          '---',
+          deviceCopyText
+        ].join('\n');
+
+        copyCustomBtn.textContent = 'Copy Result';
+        copyCustomBtn.classList.remove('copied');
+        customPanel.hidden = false;
+
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      copyDeviceBtn.addEventListener('click', function () {
+        copyWithFeedback(copyDeviceBtn, deviceCopyText, 'Copy Result');
+      });
+
+      copyCustomBtn.addEventListener('click', function () {
+        copyWithFeedback(copyCustomBtn, customCopyText, 'Copy Result');
+      });
+
+      customForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculateCustom();
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          wEl.value = btn.getAttribute('data-w');
+          hEl.value = btn.getAttribute('data-h');
+          calculateCustom();
+        });
+      });
+
+      document.getElementById('fill-current-btn').addEventListener('click', function () {
+        wEl.value = String(window.innerWidth);
+        hEl.value = String(window.innerHeight);
+        calculateCustom();
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', function () {
+        customForm.reset();
+        errEl.hidden = true;
+        customPanel.hidden = true;
+        customCopyText = '';
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      updateLiveInfo();
+      window.addEventListener('resize', updateLiveInfo);
+      window.addEventListener('orientationchange', updateLiveInfo);
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(customForm, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+    })();
+  </script>
+</body>
+</html>

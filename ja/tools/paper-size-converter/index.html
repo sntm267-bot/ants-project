@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>紙のサイズ・比率比較ツール｜A4・B5・USレターの寸法と拡大縮小率｜ants project</title>
+  <meta name="description" content="A0〜A6、JIS B判・ISO B判（B0〜B6）、USレター・リーガル・タブロイドの寸法（mm・cm・inch）、縦横比、面積、2つのサイズ間の拡大・縮小コピー倍率を瞬時に比較できる無料ツールです。">
+  <link rel="canonical" href="https://ants-project.example.com/ja/tools/paper-size-converter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/paper-size-converter/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/paper-size-converter/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/paper-size-converter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/paper-size-converter/">
+  <meta property="og:title" content="紙のサイズ・比率比較ツール｜A4・B5・USレターの寸法と拡大縮小率">
+  <meta property="og:description" content="A0〜A6、JIS B判・ISO B判（B0〜B6）、USレター・リーガル・タブロイドの寸法（mm・cm・inch）、縦横比、面積、2つのサイズ間の拡大・縮小コピー倍率を瞬時に比較できる無料ツールです。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .size-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:0.7rem;font-weight:700;background:#111827;color:#fff;vertical-align:middle}
+    .size-badge--t{background:#fff;color:#111827;border:1px dashed #111827}
+    .pick-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:end}
+    .swap-btn{appearance:none;min-height:46px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--border-strong);background:#fff;color:var(--text);font-size:0.85rem;font-weight:700;cursor:pointer}
+    .swap-btn:hover{border-color:var(--accent)}
+    .custom-box{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+    .custom-box.is-open{display:grid}
+    .custom-box label{font-size:0.78rem}
+    .form-error{margin-top:10px;padding:10px 14px;border-radius:10px;background:#fff1f0;border:1px solid #f4b3ac;color:#b52b1d;font-size:0.88rem;font-weight:600}
+    .scale-head{font-size:clamp(1.3rem,4.5vw,1.9rem);font-weight:800;line-height:1.3;word-break:break-word}
+    .diagram{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px}
+    .diagram svg{width:100%;height:auto;max-height:260px;display:block}
+    .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:0.8rem;color:var(--text-muted)}
+    .legend i{display:inline-block;width:18px;height:12px;vertical-align:middle;margin-right:6px;border:2px solid #111827}
+    .legend i.fill{background:#e5e7eb;border-color:#6b7280}
+    .legend i.dash{background:transparent;border-style:dashed}
+    .metric-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+    .metric-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:13px 15px}
+    .metric-label{font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:4px}
+    .metric-val{font-size:1.2rem;font-weight:800;line-height:1.3;font-variant-numeric:tabular-nums}
+    .metric-note{margin-top:4px;font-size:0.82rem;color:var(--text-muted)}
+    .spec-row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #f1f3f5;font-size:0.86rem}
+    .spec-row:first-of-type{border-top:none}
+    .spec-row span:first-child{color:var(--text-muted)}
+    .spec-row span:last-child{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+    .sub-heading{margin:26px 0 6px;font-size:1.08rem}
+    .sub-lead{margin:0 0 12px;font-size:0.88rem;color:var(--text-muted)}
+    .q-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:12px}
+    .q-table{width:100%;border-collapse:collapse;font-size:0.86rem}
+    .q-table th,.q-table td{padding:9px 12px;text-align:left;border-bottom:1px solid #f1f3f5;white-space:nowrap}
+    .q-table th{font-size:0.78rem;color:var(--text-muted);background:#f8f9fa}
+    .q-table tr:last-child td{border-bottom:none}
+    .q-table tr.grp td{background:#f8f9fa;font-weight:800;font-size:0.8rem;color:var(--text-muted)}
+    .q-table tr.is-base td:first-child{box-shadow:inset 3px 0 0 #111827}
+    .q-table tr.is-target td:first-child{box-shadow:inset 3px 0 0 #9ca3af}
+    .q-btn{appearance:none;border:1px solid var(--border-strong);background:#fff;color:var(--text);border-radius:8px;padding:4px 10px;font-size:0.76rem;font-weight:700;cursor:pointer;margin-right:4px}
+    .q-btn:hover{border-color:var(--accent);background:#f3f4f6}
+    @media (min-width:600px){
+      .pick-grid{grid-template-columns:1fr auto 1fr}
+      .metric-grid{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "紙のサイズ・比率比較ツール",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ja",
+      "url": "https://ants-project.example.com/ja/tools/paper-size-converter/",
+      "description": "A0〜A6、JIS B判・ISO B判（B0〜B6）、USレター・リーガル・タブロイドの寸法（mm・cm・inch）、縦横比、面積、2つのサイズ間の拡大・縮小コピー倍率を瞬時に比較できる無料ツールです。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "JIS B判とISO B判は何が違いますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "同じ「B5」でも、JIS B5は182×257mm、ISO B5は176×250mmとサイズが異なります。JIS B判はB0の面積が1.5㎡、ISO B判はB0の幅が1,000mm（面積約1.41㎡）と基準の決め方が違うため、同じ番号ならJIS B判のほうがひとまわり大きくなります。日本のノート・書籍・コピー用紙で一般的なのはJIS B判です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "A4からA3、B5からA4に拡大コピーするときの倍率は？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A4からA3は約141%、A3からA4は約71%です。JIS B5からA4は約115%、A4からJIS B5は約87%になります。このツールで基準と比較先を選べば、全体が収まる倍率が自動で表示されます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "白銀比（1:√2）とは何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "長辺を半分に切っても縦横比が変わらない比率で、約1:1.414です。A判もB判もこの比率なので、サイズを1つ上げ下げするたびに面積がちょうど2倍・半分になり、141%・71%で余白なくコピーできます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "US LetterとA4はどう違いますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "US Letterは215.9×279.4mm（8.5×11インチ）、A4は210×297mmです。Letterのほうが幅が約6mm広く、高さが約18mm短く、縦横比も1:1.294と1:1.414で異なります。そのためA4からLetterへ全体を収めてコピーする倍率は約94%になります。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/tools/paper-size-converter/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/tools/paper-size-converter/" lang="en">EN</a>
+        <a href="/es/tools/paper-size-converter/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="パンくずリスト">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">紙のサイズ・比率比較ツール</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>紙のサイズ・比率比較ツール</h1>
+        <p>基準のサイズと比較したいサイズを選ぶだけで、寸法（mm・cm・inch）・縦横比・面積・拡大縮小コピー倍率をまとめて確認できます。日本で一般的なJIS B判（B5＝182×257mm）にも対応しています。</p>
+      </header>
+
+      <section class="tool-panel" aria-label="紙のサイズ・比率比較ツール">
+        <form id="tool-form" novalidate>
+          <div class="pick-grid">
+            <div class="form-field">
+              <label for="sel-base">基準のサイズ</label>
+              <select id="sel-base"></select>
+              <div id="custom-base" class="custom-box">
+                <div class="form-field"><label for="cw-base">幅（mm）</label><input id="cw-base" type="number" inputmode="decimal" min="1" max="5000" step="any"></div>
+                <div class="form-field"><label for="ch-base">高さ（mm）</label><input id="ch-base" type="number" inputmode="decimal" min="1" max="5000" step="any"></div>
+              </div>
+            </div>
+            <button type="button" id="swap-btn" class="swap-btn" aria-label="基準と比較先を入れ替え">&#8646; 入れ替え</button>
+            <div class="form-field">
+              <label for="sel-target">比較・変換したいサイズ</label>
+              <select id="sel-target"></select>
+              <div id="custom-target" class="custom-box">
+                <div class="form-field"><label for="cw-target">幅（mm）</label><input id="cw-target" type="number" inputmode="decimal" min="1" max="5000" step="any"></div>
+                <div class="form-field"><label for="ch-target">高さ（mm）</label><input id="ch-target" type="number" inputmode="decimal" min="1" max="5000" step="any"></div>
+              </div>
+            </div>
+          </div>
+          <div id="form-error" class="form-error" hidden role="alert"></div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">比較結果</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="scale-head" class="scale-head">—</div>
+          <div id="scale-sub" class="result-sub"></div>
+          <div id="diagram" class="diagram"></div>
+
+          <div class="metric-grid">
+            <div id="card-base" class="metric-card"></div>
+            <div id="card-target" class="metric-card"></div>
+            <div class="metric-card"><div class="metric-label">コピー倍率（全体が収まる）</div><div id="m-fit" class="metric-val">—</div></div>
+            <div class="metric-card"><div class="metric-label">面積比</div><div id="m-area" class="metric-val">—</div></div>
+            <div class="metric-card"><div class="metric-label">幅に合わせた倍率</div><div id="m-w" class="metric-val">—</div></div>
+            <div class="metric-card"><div class="metric-label">高さに合わせた倍率</div><div id="m-h" class="metric-val">—</div></div>
+          </div>
+        </div>
+
+        <h2 class="sub-heading">主要な紙サイズ一覧</h2>
+        <p class="sub-lead">行の「基準」「比較」ボタンを押すと、そのサイズを選択できます（縦向きの寸法）。</p>
+        <div class="q-wrap">
+          <table class="q-table">
+            <thead><tr><th>サイズ</th><th>寸法（mm）</th><th>寸法（inch）</th><th></th></tr></thead>
+            <tbody id="q-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>よくある質問（FAQ）</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>JIS B判とISO B判は何が違いますか？</summary>
+            <div class="faq-answer">同じ「B5」でも、JIS B5は182×257mm、ISO B5は176×250mmとサイズが異なります。JIS B判はB0の面積が1.5㎡、ISO B判はB0の幅が1,000mm（面積約1.41㎡）と基準の決め方が違うため、同じ番号ならJIS B判のほうがひとまわり大きくなります。日本のノート・書籍・コピー用紙で一般的なのはJIS B判です。</div>
+          </details>
+          <details class="faq-item">
+            <summary>A4からA3、B5からA4に拡大コピーするときの倍率は？</summary>
+            <div class="faq-answer">A4からA3は約141%、A3からA4は約71%です。JIS B5からA4は約115%、A4からJIS B5は約87%になります。このツールで基準と比較先を選べば、全体が収まる倍率が自動で表示されます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>白銀比（1:√2）とは何ですか？</summary>
+            <div class="faq-answer">長辺を半分に切っても縦横比が変わらない比率で、約1:1.414です。A判もB判もこの比率なので、サイズを1つ上げ下げするたびに面積がちょうど2倍・半分になり、141%・71%で余白なくコピーできます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>US LetterとA4はどう違いますか？</summary>
+            <div class="faq-answer">US Letterは215.9×279.4mm（8.5×11インチ）、A4は210×297mmです。Letterのほうが幅が約6mm広く、高さが約18mm短く、縦横比も1:1.294と1:1.414で異なります。そのためA4からLetterへ全体を収めてコピーする倍率は約94%になります。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>白銀比と紙の規格の解説</h2>
+        <p>このツールの寸法は、各規格が定める縦向きの公称値（mm）をもとにしています。インチは 1inch＝25.4mm で換算しています。</p>
+        <ul>
+          <li><strong>A判（ISO 216）</strong>：A0を面積1㎡（841×1189mm）とし、長辺を半分に切るごとにA1、A2…と小さくなります。縦横比は白銀比（1:√2≒1:1.414）で、どのサイズも同じ形です。</li>
+          <li><strong>B判（JIS）</strong>：B0の面積を1.5㎡（1030×1456mm）とした日本独自の規格で、B5は182×257mmです。A判の約1.22倍の寸法で、書籍やノートに使われます。</li>
+          <li><strong>B判（ISO）</strong>：B0の幅を1,000mmとした国際規格で、B5は176×250mmです。JIS B判より一回り小さく、封筒やポスターなどで使われます。</li>
+          <li><strong>US規格</strong>：Letter（8.5×11in）、Legal（8.5×14in）、Tabloid（11×17in）などインチ基準のサイズで、縦横比は白銀比ではありません（Letterは約1:1.294）。</li>
+          <li><strong>拡大縮小倍率の計算式</strong>：倍率（%）＝ 比較先の寸法 ÷ 基準の寸法 × 100。縦横比が違う場合は、幅基準・高さ基準のうち小さいほうが「全体が収まる倍率」です。例：A4（210×297）→A3（297×420）は 297÷210 ≒ 141%。</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/screen-size-checker/">
+            <span class="tool-card-tag">画面・開発</span>
+            <h3>画面サイズ・アスペクト比チェッカー</h3>
+            <p>今の画面解像度・Viewport・アスペクト比・DPRを自動検出し、任意の解像度の比率計算もできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/birthday-analyzer/">
+            <span class="tool-card-tag">日付・診断</span>
+            <h3>生年月日チェッカー</h3>
+            <p>生まれた曜日・満年齢・次の誕生日までの日数・12星座・干支・和暦・星座相性をまとめて算出します。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/">
+            <span class="tool-card-tag">一覧</span>
+            <h3>すべてのツールを見る</h3>
+            <p>ants project のツール一覧ページへ戻ります。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+(function () {
+  var T = {"custom": "カスタム（mm入力）", "customName": "カスタム", "errPositive": "幅と高さには 0 より大きい数値（mm）を入力してください。", "errMax": "幅・高さは 5,000mm 以下で入力してください。", "cardBase": "基準のサイズ", "cardTarget": "比較・変換したいサイズ", "dimsMm": "寸法（mm）", "dimsCm": "寸法（cm）", "dimsIn": "寸法（inch）", "ratio": "縦横比", "area": "面積", "scaleFit": "コピー倍率（全体が収まる）", "scaleW": "幅に合わせた倍率", "scaleH": "高さに合わせた倍率", "scaleArea": "面積比", "sep": "：", "enlarge": "拡大", "reduce": "縮小", "same": "同じサイズ", "subSame": "縦横比が同じなので、この倍率で余白なくぴったり拡大・縮小コピーできます。", "subDiff": "縦横比が異なります。全体を収めるなら {fit}%、幅に合わせると {w}%、高さに合わせると {h}% です。", "legendBase": "基準（塗りつぶし）", "legendTarget": "比較先（点線）", "copy": "結果をコピー", "copied": "コピーしました！", "copyTitle": "【紙サイズ比較結果】", "copyBase": "基準", "copyTarget": "比較先", "copyScale": "コピー倍率（全体が収まる）", "thSize": "サイズ", "thMm": "寸法（mm）", "thIn": "寸法（inch）", "btnBase": "基準", "btnTarget": "比較", "badgeBase": "基準", "badgeTarget": "比較", "svgAria": "2つの紙サイズの重ね比較図", "areaUnit": "cm²", "swap": "入れ替え", "locale": "ja-JP"};
+  var SIZES = [{"id": "A0", "g": "A", "label": "A0", "w": 841, "h": 1189}, {"id": "A1", "g": "A", "label": "A1", "w": 594, "h": 841}, {"id": "A2", "g": "A", "label": "A2", "w": 420, "h": 594}, {"id": "A3", "g": "A", "label": "A3", "w": 297, "h": 420}, {"id": "A4", "g": "A", "label": "A4", "w": 210, "h": 297}, {"id": "A5", "g": "A", "label": "A5", "w": 148, "h": 210}, {"id": "A6", "g": "A", "label": "A6", "w": 105, "h": 148}, {"id": "JB0", "g": "J", "label": "JIS B0", "w": 1030, "h": 1456}, {"id": "JB1", "g": "J", "label": "JIS B1", "w": 728, "h": 1030}, {"id": "JB2", "g": "J", "label": "JIS B2", "w": 515, "h": 728}, {"id": "JB3", "g": "J", "label": "JIS B3", "w": 364, "h": 515}, {"id": "JB4", "g": "J", "label": "JIS B4", "w": 257, "h": 364}, {"id": "JB5", "g": "J", "label": "JIS B5", "w": 182, "h": 257}, {"id": "JB6", "g": "J", "label": "JIS B6", "w": 128, "h": 182}, {"id": "IB0", "g": "I", "label": "ISO B0", "w": 1000, "h": 1414}, {"id": "IB1", "g": "I", "label": "ISO B1", "w": 707, "h": 1000}, {"id": "IB2", "g": "I", "label": "ISO B2", "w": 500, "h": 707}, {"id": "IB3", "g": "I", "label": "ISO B3", "w": 353, "h": 500}, {"id": "IB4", "g": "I", "label": "ISO B4", "w": 250, "h": 353}, {"id": "IB5", "g": "I", "label": "ISO B5", "w": 176, "h": 250}, {"id": "IB6", "g": "I", "label": "ISO B6", "w": 125, "h": 176}, {"id": "LETTER", "g": "U", "label": "USレター", "w": 215.9, "h": 279.4}, {"id": "LEGAL", "g": "U", "label": "USリーガル", "w": 215.9, "h": 355.6}, {"id": "TABLOID", "g": "U", "label": "USタブロイド（レジャー）", "w": 279.4, "h": 431.8}, {"id": "OFICIO", "g": "U", "label": "オフィシオ（8.5×13in）", "w": 215.9, "h": 330.2}, {"id": "STATEMENT", "g": "U", "label": "USステートメント（ハーフレター）", "w": 139.7, "h": 215.9}];
+  var GROUPS = {"A": "A判（ISO 216）", "J": "B判（JIS）", "I": "B判（ISO）", "U": "US・その他"};
+  var DEFAULTS = { base: "JB5", target: "A4" };
+  var nf = function (max) { return new Intl.NumberFormat(T.locale, { maximumFractionDigits: max }); };
+  var f1 = nf(1), f2 = nf(2), f3 = nf(3), f0 = nf(0);
+  var byId = {};
+  SIZES.forEach(function (s) { byId[s.id] = s; });
+
+  var el = function (id) { return document.getElementById(id); };
+  var sel = { base: el('sel-base'), target: el('sel-target') };
+  var custom = { base: { box: el('custom-base'), w: el('cw-base'), h: el('ch-base') }, target: { box: el('custom-target'), w: el('cw-target'), h: el('ch-target') } };
+  var errEl = el('form-error');
+  var panel = el('result-panel');
+  var copyBtn = el('copy-result-btn');
+  var lastText = '';
+  var lastOk = false;
+  var doneTimer = null;
+
+  function buildOptions(select, selected) {
+    var order = ['A', 'J', 'I', 'U'];
+    order.forEach(function (g) {
+      var og = document.createElement('optgroup');
+      og.label = GROUPS[g];
+      SIZES.filter(function (s) { return s.g === g; }).forEach(function (s) {
+        var o = document.createElement('option');
+        o.value = s.id;
+        o.textContent = s.label + ' (' + f1.format(s.w) + ' × ' + f1.format(s.h) + ' mm)';
+        og.appendChild(o);
+      });
+      select.appendChild(og);
+    });
+    var oc = document.createElement('option');
+    oc.value = 'CUSTOM';
+    oc.textContent = T.custom;
+    select.appendChild(oc);
+    select.value = selected;
+  }
+  buildOptions(sel.base, DEFAULTS.base);
+  buildOptions(sel.target, DEFAULTS.target);
+
+  function dims(side) {
+    var id = sel[side].value;
+    if (id === 'CUSTOM') {
+      var w = parseFloat(custom[side].w.value);
+      var h = parseFloat(custom[side].h.value);
+      if (!(w > 0) || !(h > 0)) return { error: T.errPositive };
+      if (w > 5000 || h > 5000) return { error: T.errMax };
+      return { id: id, label: T.customName + ' ' + f1.format(w) + ' × ' + f1.format(h), w: w, h: h };
+    }
+    var s = byId[id];
+    return { id: id, label: s.label, w: s.w, h: s.h };
+  }
+
+  function ratioText(d) {
+    var lo = Math.min(d.w, d.h), hi = Math.max(d.w, d.h);
+    return '1 : ' + f3.format(hi / lo);
+  }
+
+  function specCard(title, d, tag) {
+    var rows = [
+      [T.dimsMm, f1.format(d.w) + ' × ' + f1.format(d.h)],
+      [T.dimsCm, f2.format(d.w / 10) + ' × ' + f2.format(d.h / 10)],
+      [T.dimsIn, f2.format(d.w / 25.4) + ' × ' + f2.format(d.h / 25.4)],
+      [T.ratio, ratioText(d)],
+      [T.area, f1.format(d.w * d.h / 100) + ' ' + T.areaUnit]
+    ];
+    var html = '<div class="metric-label">' + title + '</div><div class="metric-val">' + escapeHtml(d.label) + '</div><div style="margin-top:8px">';
+    rows.forEach(function (r) { html += '<div class="spec-row"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; });
+    return html + '</div>';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function drawDiagram(b, t) {
+    var maxW = 296, maxH = 196, pad = 12;
+    var k = Math.min(maxW / Math.max(b.w, t.w), maxH / Math.max(b.h, t.h));
+    var bw = b.w * k, bh = b.h * k, tw = t.w * k, th = t.h * k;
+    var vw = Math.max(bw, tw) + pad * 2, vh = Math.max(bh, th) + pad * 2;
+    return '<svg viewBox="0 0 ' + vw.toFixed(1) + ' ' + vh.toFixed(1) + '" role="img" aria-label="' + escapeHtml(T.svgAria) + '">' +
+      '<rect x="' + pad + '" y="' + pad + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.5"/>' +
+      '<rect x="' + pad + '" y="' + pad + '" width="' + tw.toFixed(1) + '" height="' + th.toFixed(1) + '" fill="none" stroke="#111827" stroke-width="2" stroke-dasharray="6 4"/>' +
+      '</svg>';
+  }
+
+  function render() {
+    var b = dims('base'), t = dims('target');
+    if (b.error || t.error) {
+      errEl.textContent = b.error || t.error;
+      errEl.hidden = false;
+      panel.hidden = true;
+      lastOk = false;
+      return;
+    }
+    errEl.hidden = true;
+    var sw = t.w / b.w * 100, sh = t.h / b.h * 100;
+    var fit = Math.min(sw, sh);
+    var areaPct = (t.w * t.h) / (b.w * b.h) * 100;
+    var rb = Math.max(b.w, b.h) / Math.min(b.w, b.h), rt = Math.max(t.w, t.h) / Math.min(t.w, t.h);
+    var sameRatio = Math.abs(rb - rt) / rb < 0.005 && ((b.w <= b.h) === (t.w <= t.h));
+    var word = fit > 100.5 ? T.enlarge : (fit < 99.5 ? T.reduce : T.same);
+    var fitTxt = f0.format(fit) + '%';
+
+    el('scale-head').textContent = b.label + ' → ' + t.label + T.sep + fitTxt + ' (' + word + ')';
+    el('scale-sub').textContent = sameRatio ? T.subSame
+      : T.subDiff.replace('{fit}', f0.format(fit)).replace('{w}', f0.format(sw)).replace('{h}', f0.format(sh));
+    el('diagram').innerHTML = drawDiagram(b, t) +
+      '<div class="legend"><span><i class="fill"></i>' + escapeHtml(b.label) + ' — ' + T.legendBase + '</span><span><i class="dash"></i>' + escapeHtml(t.label) + ' — ' + T.legendTarget + '</span></div>';
+    el('card-base').innerHTML = specCard(T.cardBase, b);
+    el('card-target').innerHTML = specCard(T.cardTarget, t);
+    el('m-fit').textContent = f1.format(fit) + '%';
+    el('m-w').textContent = f1.format(sw) + '%';
+    el('m-h').textContent = f1.format(sh) + '%';
+    el('m-area').textContent = f1.format(areaPct) + '%';
+
+    lastText = [
+      T.copyTitle,
+      T.copyBase + ': ' + b.label + ' (' + f1.format(b.w) + ' × ' + f1.format(b.h) + ' mm / ' + f2.format(b.w / 25.4) + ' × ' + f2.format(b.h / 25.4) + ' in, ' + ratioText(b) + ')',
+      T.copyTarget + ': ' + t.label + ' (' + f1.format(t.w) + ' × ' + f1.format(t.h) + ' mm / ' + f2.format(t.w / 25.4) + ' × ' + f2.format(t.h / 25.4) + ' in, ' + ratioText(t) + ')',
+      T.copyScale + ': ' + f1.format(fit) + '% (' + word + ')',
+      T.scaleW + ': ' + f1.format(sw) + '%',
+      T.scaleH + ': ' + f1.format(sh) + '%',
+      T.scaleArea + ': ' + f1.format(areaPct) + '%'
+    ].join('\n');
+
+    panel.hidden = false;
+    lastOk = true;
+    markTable();
+  }
+
+  function markTable() {
+    var rows = document.querySelectorAll('#q-body tr[data-id]');
+    Array.prototype.forEach.call(rows, function (tr) {
+      var id = tr.getAttribute('data-id');
+      tr.classList.toggle('is-base', sel.base.value === id);
+      tr.classList.toggle('is-target', sel.target.value === id);
+      var badges = '';
+      if (sel.base.value === id) badges += '<span class="size-badge">' + T.badgeBase + '</span>';
+      if (sel.target.value === id) badges += '<span class="size-badge size-badge--t">' + T.badgeTarget + '</span>';
+      tr.querySelector('.q-badges').innerHTML = badges;
+    });
+  }
+
+  function buildTable() {
+    var tbody = el('q-body');
+    ['A', 'J', 'I', 'U'].forEach(function (g) {
+      var gr = document.createElement('tr');
+      gr.className = 'grp';
+      gr.innerHTML = '<td colspan="4">' + escapeHtml(GROUPS[g]) + '</td>';
+      tbody.appendChild(gr);
+      SIZES.filter(function (s) { return s.g === g; }).forEach(function (s) {
+        var tr = document.createElement('tr');
+        tr.setAttribute('data-id', s.id);
+        tr.innerHTML = '<td><strong>' + escapeHtml(s.label) + '</strong><span class="q-badges"></span></td>' +
+          '<td>' + f1.format(s.w) + ' × ' + f1.format(s.h) + '</td>' +
+          '<td>' + f2.format(s.w / 25.4) + ' × ' + f2.format(s.h / 25.4) + '</td>' +
+          '<td><button type="button" class="q-btn" data-role="base" data-id="' + s.id + '">' + T.btnBase + '</button>' +
+          '<button type="button" class="q-btn" data-role="target" data-id="' + s.id + '">' + T.btnTarget + '</button></td>';
+        tbody.appendChild(tr);
+      });
+    });
+    tbody.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.q-btn') : null;
+      if (!btn) return;
+      sel[btn.getAttribute('data-role')].value = btn.getAttribute('data-id');
+      syncCustom();
+      render();
+      touch();
+    });
+  }
+
+  function syncCustom() {
+    ['base', 'target'].forEach(function (side) {
+      custom[side].box.classList.toggle('is-open', sel[side].value === 'CUSTOM');
+    });
+  }
+
+  function touch() {
+    if (window.Mascot) {
+      window.Mascot.setState('working');
+      window.Mascot.scheduleIdle(8000);
+    }
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(function () {
+      if (lastOk && window.Mascot) {
+        window.Mascot.setState('done');
+        window.Mascot.scheduleIdle(8000);
+      }
+    }, 700);
+  }
+
+  ['base', 'target'].forEach(function (side) {
+    sel[side].addEventListener('change', function () {
+      if (sel[side].value === 'CUSTOM' && !custom[side].w.value) {
+        custom[side].w.value = '200';
+        custom[side].h.value = '300';
+      }
+      syncCustom();
+      render();
+      touch();
+    });
+    [custom[side].w, custom[side].h].forEach(function (inp) {
+      inp.addEventListener('input', function () { render(); touch(); });
+    });
+  });
+
+  el('swap-btn').addEventListener('click', function () {
+    var v = sel.base.value; sel.base.value = sel.target.value; sel.target.value = v;
+    ['w', 'h'].forEach(function (k) {
+      var tmp = custom.base[k].value; custom.base[k].value = custom.target[k].value; custom.target[k].value = tmp;
+    });
+    syncCustom();
+    render();
+    touch();
+  });
+
+  el('tool-form').addEventListener('submit', function (e) { e.preventDefault(); render(); touch(); });
+
+  copyBtn.addEventListener('click', function () {
+    if (!lastText) return;
+    function done() {
+      copyBtn.textContent = T.copied;
+      copyBtn.classList.add('copied');
+      if (window.Mascot) {
+        window.Mascot.setState('done');
+        window.Mascot.scheduleIdle(8000);
+      }
+      setTimeout(function () {
+        copyBtn.textContent = T.copy;
+        copyBtn.classList.remove('copied');
+      }, 2200);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = lastText;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastText).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  buildTable();
+  syncCustom();
+  render();
+})();
+</script>
+</body>
+</html>

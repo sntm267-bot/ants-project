@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tamaño de Pantalla y Relación de Aspecto | Verifica tu Resolución — ants project</title>
+  <meta name="description" content="Descubre al instante la resolución de tu pantalla, el área visible del navegador (Viewport), la relación de aspecto (16:9, etc.) y el DPR. Incluye calculadora personalizada de relación de aspecto y comparativa HD/FHD/4K.">
+  <link rel="canonical" href="https://ants-project.example.com/es/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/screen-size-checker/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/screen-size-checker/">
+  <meta property="og:title" content="Tamaño de Pantalla y Relación de Aspecto | Verifica tu Resolución">
+  <meta property="og:description" content="Detecta automáticamente tu resolución, Viewport, relación de aspecto y DPR, además de calcular proporciones personalizadas.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .live-banner {
+      background: var(--accent-soft);
+      border: 1.5px solid #e5e7eb;
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #374151;
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 3px 10px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #111827;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .sub-heading {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+    }
+    .sub-lead {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0 6px;
+    }
+    .preset-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .preset-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .form-error {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .compare-table-wrap {
+      margin-top: 14px;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+    }
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    .compare-table th,
+    .compare-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #f1f3f5;
+      white-space: nowrap;
+    }
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+    .compare-table th {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #f8f9fa;
+    }
+    .compare-bar-track {
+      width: 84px;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .compare-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+    @media (min-width: 600px) {
+      .metric-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Verificador de Tamaño de Pantalla y Relación de Aspecto",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "es",
+        "url": "https://ants-project.example.com/es/tools/screen-size-checker/",
+        "description": "Herramienta gratuita para comprobar la resolución de pantalla, el área visible del navegador (Viewport), la relación de aspecto y el DPR en tiempo real, con calculadora de proporciones.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cuál es la diferencia entre Resolución de Pantalla y Viewport?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La resolución de pantalla mide el tamaño total de tu monitor o móvil en píxeles CSS. El Viewport es el área real donde se muestra la página web dentro del navegador, descontando barras de direcciones, pestañas y la barra de tareas."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué significa DPR (Relación de Píxeles del Dispositivo)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Indica cuántos píxeles físicos utiliza la pantalla por cada píxel CSS. Las pantallas Retina y los smartphones modernos suelen tener un DPR de 2x o 3x para mostrar textos e imágenes mucho más nítidos."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por qué 1366×768 muestra tanto 683:384 como ~16:9?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Al dividir 1366 y 768 entre su máximo común divisor (2) se obtiene la proporción exacta 683:384, que es prácticamente igual a 16:9. Mostrar ambos datos combina rigor matemático y referencia práctica."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Se envía la información de mi pantalla a algún servidor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Tanto la detección de pantalla como los cálculos de relación de aspecto se ejecutan al 100% en tu navegador y nunca se envían al exterior."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/tools/screen-size-checker/" lang="ja">日本語</a>
+        <a href="/en/tools/screen-size-checker/" lang="en">EN</a>
+        <a href="/es/tools/screen-size-checker/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Tamaño de Pantalla y Relación de Aspecto</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Tamaño de Pantalla y Relación de Aspecto</h1>
+        <p>Comprueba al instante la resolución de tu dispositivo, el área visible del navegador (Viewport), la relación de aspecto y el DPR. Al cambiar el tamaño de la ventana, los datos se actualizan en tiempo real.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="live-heading">
+        <div class="live-banner">
+          <div class="result-header">
+            <span id="live-heading" class="live-pill"><span class="live-dot" aria-hidden="true"></span>Tu pantalla actual (en vivo)</span>
+            <button type="button" id="copy-device-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="live-screen-main" class="result-value">— × — px</div>
+          <div id="live-screen-sub" class="result-sub">Detectando…</div>
+
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Resolución de pantalla</div>
+              <div id="val-screen" class="metric-val">—</div>
+              <div id="note-screen" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Área visible (Viewport)</div>
+              <div id="val-viewport" class="metric-val">—</div>
+              <div id="note-viewport" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Relación de aspecto</div>
+              <div id="val-ratio" class="metric-val">—</div>
+              <div id="note-ratio" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Densidad de píxeles (DPR)</div>
+              <div id="val-dpr" class="metric-val">—</div>
+              <div id="note-dpr" class="metric-note"></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sub-heading">Calculadora de Resolución y Relación de Aspecto</h2>
+        <p class="sub-lead">Introduce cualquier ancho y alto en píxeles para obtener la proporción exacta por MCD, el estándar más cercano y una comparativa con HD, Full HD, 4K y móvil.</p>
+
+        <form id="custom-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <div class="form-field">
+              <label for="custom-width">Ancho (px)</label>
+              <input id="custom-width" type="number" inputmode="numeric" min="1" max="100000" placeholder="ej.: 1920">
+            </div>
+            <div class="form-field">
+              <label for="custom-height">Alto (px)</label>
+              <input id="custom-height" type="number" inputmode="numeric" min="1" max="100000" placeholder="ej.: 1080">
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Tamaños de pantalla habituales">
+            <button type="button" class="preset-chip" data-w="1280" data-h="720">HD (1280×720)</button>
+            <button type="button" class="preset-chip" data-w="1920" data-h="1080">FHD (1920×1080)</button>
+            <button type="button" class="preset-chip" data-w="2560" data-h="1440">QHD (2560×1440)</button>
+            <button type="button" class="preset-chip" data-w="3840" data-h="2160">4K (3840×2160)</button>
+            <button type="button" class="preset-chip" data-w="390" data-h="844">Móvil (390×844)</button>
+            <button type="button" class="preset-chip" data-w="1080" data-h="1920">Vertical (1080×1920)</button>
+          </div>
+
+          <div id="custom-error" class="form-error" hidden role="alert"></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular relación</button>
+            <button type="button" id="fill-current-btn" class="btn btn-secondary">Usar mi Viewport</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reiniciar</button>
+          </div>
+        </form>
+
+        <div id="custom-result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">Resultado personalizado</span>
+            <button type="button" id="copy-custom-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="custom-headline" class="result-value">—</div>
+          <div id="custom-sub" class="result-sub"></div>
+
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Proporción exacta (MCD)</div>
+              <div id="custom-gcd-ratio" class="metric-val">—</div>
+              <div id="custom-gcd-note" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Estándar más cercano</div>
+              <div id="custom-near-ratio" class="metric-val">—</div>
+              <div id="custom-pixels-note" class="metric-note"></div>
+            </div>
+          </div>
+
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Referencia</th>
+                  <th>Resolución</th>
+                  <th>Relación</th>
+                  <th>Superficie comparada</th>
+                </tr>
+              </thead>
+              <tbody id="compare-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes (FAQ)</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cuál es la diferencia entre Resolución de Pantalla y Viewport?</summary>
+            <div class="faq-answer">La resolución de pantalla mide el tamaño total de tu monitor o móvil en píxeles CSS. El Viewport es el área real donde se muestra la página web dentro del navegador, descontando barras de direcciones, pestañas y la barra de tareas.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué significa DPR (Relación de Píxeles del Dispositivo)?</summary>
+            <div class="faq-answer">Indica cuántos píxeles físicos utiliza la pantalla por cada píxel CSS. Las pantallas Retina y los smartphones modernos suelen tener un DPR de 2x o 3x para mostrar textos e imágenes mucho más nítidos.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué 1366×768 muestra tanto 683:384 como ~16:9?</summary>
+            <div class="faq-answer">Al dividir 1366 y 768 entre su máximo común divisor (2) se obtiene la proporción exacta 683:384, que es prácticamente igual a 16:9. Mostrar ambos datos combina rigor matemático y referencia práctica.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Se envía la información de mi pantalla a algún servidor?</summary>
+            <div class="faq-answer">No. Tanto la detección de pantalla como los cálculos de relación de aspecto se ejecutan al 100% en tu navegador y nunca se envían al exterior.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo funciona el cálculo y los conceptos clave</h2>
+        <p>
+          Esta herramienta consulta en tiempo real las propiedades nativas de tu navegador (<code>window.screen</code>, <code>window.innerWidth / innerHeight</code> y <code>window.devicePixelRatio</code>).
+        </p>
+        <ul>
+          <li><strong>Píxeles CSS frente a píxeles físicos</strong>: En pantallas de alta densidad (DPR 2x o 3x), multiplicar el tamaño lógico por el DPR estima la resolución física real del panel.</li>
+          <li><strong>Fórmula de relación de aspecto (MCD)</strong>: Mediante el algoritmo de Euclides se calcula el Máximo Común Divisor (MCD) entre ancho <code>W</code> y alto <code>H</code>, simplificando a <code>(W ÷ MCD) : (H ÷ MCD)</code>. Por ejemplo, 1920 × 1080 dividido entre 120 da exactamente <strong>16:9</strong>.</li>
+          <li><strong>Estándar más cercano</strong>: Se compara el cociente decimal <code>W ÷ H</code> con las proporciones más usadas en monitores, vídeo y móviles (16:9, 16:10, 4:3, 3:2, 1:1, 21:9, 9:16, 9:19.5) para indicar la coincidencia más práctica.</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Fecha y Edad</span>
+            <h3>Calculadora de Fecha de Nacimiento</h3>
+            <p>Descubre el día de la semana en que naciste, tu edad exacta, días hasta tu cumpleaños, signo del zodiaco y compatibilidad.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Catálogo</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Volver al listado principal de ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var fmtInt = new Intl.NumberFormat('es-ES');
+      var STANDARD_RATIOS = [
+        { label: '1:1', value: 1 },
+        { label: '5:4', value: 5 / 4 },
+        { label: '4:3', value: 4 / 3 },
+        { label: '3:2', value: 3 / 2 },
+        { label: '16:10', value: 16 / 10 },
+        { label: '16:9', value: 16 / 9 },
+        { label: '19.5:9', value: 19.5 / 9 },
+        { label: '21:9', value: 21 / 9 },
+        { label: '32:9', value: 32 / 9 },
+        { label: '4:5', value: 4 / 5 },
+        { label: '3:4', value: 3 / 4 },
+        { label: '2:3', value: 2 / 3 },
+        { label: '10:16', value: 10 / 16 },
+        { label: '9:16', value: 9 / 16 },
+        { label: '9:19.5', value: 9 / 19.5 }
+      ];
+
+      var COMPARE_SIZES = [
+        { name: 'HD', w: 1280, h: 720, ratio: '16:9' },
+        { name: 'Full HD (FHD)', w: 1920, h: 1080, ratio: '16:9' },
+        { name: '4K UHD', w: 3840, h: 2160, ratio: '16:9' },
+        { name: 'Móvil', w: 390, h: 844, ratio: '~9:19.5' }
+      ];
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          var t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function closestStandard(w, h) {
+        var dec = w / h;
+        var best = STANDARD_RATIOS[0];
+        var minDiff = Infinity;
+        for (var i = 0; i < STANDARD_RATIOS.length; i++) {
+          var diff = Math.abs(dec - STANDARD_RATIOS[i].value);
+          if (diff < minDiff) {
+            minDiff = diff;
+            best = STANDARD_RATIOS[i];
+          }
+        }
+        return { label: best.label, exact: minDiff < 0.0001, dec: dec };
+      }
+
+      function describeDpr(dpr) {
+        if (dpr >= 2.5) return 'Pantalla de ultra alta densidad (móvil)';
+        if (dpr >= 1.5) return 'Pantalla de alta densidad (tipo Retina)';
+        return 'Densidad estándar';
+      }
+
+      var deviceCopyText = '';
+      var customCopyText = '';
+
+      function updateLiveInfo() {
+        var sw = window.screen.width;
+        var sh = window.screen.height;
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var dpr = Number((window.devicePixelRatio || 1).toFixed(2));
+        var physW = Math.round(sw * dpr);
+        var physH = Math.round(sh * dpr);
+
+        var g = gcd(sw, sh);
+        var exactRatio = (sw / g) + ':' + (sh / g);
+        var near = closestStandard(sw, sh);
+        var orient = vw >= vh ? 'Horizontal' : 'Vertical';
+
+        document.getElementById('live-screen-main').textContent = fmtInt.format(sw) + ' × ' + fmtInt.format(sh) + ' px';
+        document.getElementById('live-screen-sub').textContent =
+          'Viewport: ' + fmtInt.format(vw) + ' × ' + fmtInt.format(vh) + ' px · Relación: ' +
+          (near.exact ? near.label : '~' + near.label) + ' · DPR: ' + dpr + 'x';
+
+        document.getElementById('val-screen').textContent = fmtInt.format(sw) + ' × ' + fmtInt.format(sh) + ' px';
+        document.getElementById('note-screen').textContent = dpr > 1
+          ? 'Físicos aprox.: ' + fmtInt.format(physW) + ' × ' + fmtInt.format(physH) + ' px'
+          : 'Píxeles CSS = físicos (1:1)';
+
+        document.getElementById('val-viewport').textContent = fmtInt.format(vw) + ' × ' + fmtInt.format(vh) + ' px';
+        document.getElementById('note-viewport').textContent = orient;
+
+        document.getElementById('val-ratio').textContent = near.exact ? near.label : '~' + near.label;
+        document.getElementById('note-ratio').textContent = 'Exacta ' + exactRatio + ' (' + near.dec.toFixed(2) + ':1)';
+
+        document.getElementById('val-dpr').textContent = dpr + 'x';
+        document.getElementById('note-dpr').textContent = describeDpr(dpr);
+
+        deviceCopyText = [
+          'Resumen de Tamaño de Pantalla',
+          'Resolución de pantalla: ' + sw + ' × ' + sh + ' px' + (dpr > 1 ? ' (Físicos aprox.: ' + physW + ' × ' + physH + ' px)' : ''),
+          'Viewport del navegador: ' + vw + ' × ' + vh + ' px (' + orient + ')',
+          'Relación de aspecto: ' + (near.exact ? near.label : '~' + near.label) + ' (Exacta ' + exactRatio + ')',
+          'DPR: ' + dpr + 'x'
+        ].join('\n');
+      }
+
+      function copyWithFeedback(btn, text, defaultLabel) {
+        if (!text) return;
+        function done() {
+          btn.textContent = '¡Copiado!';
+          btn.classList.add('copied');
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('copied');
+          }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+
+      var copyDeviceBtn = document.getElementById('copy-device-btn');
+      var copyCustomBtn = document.getElementById('copy-custom-btn');
+      var customForm = document.getElementById('custom-form');
+      var wEl = document.getElementById('custom-width');
+      var hEl = document.getElementById('custom-height');
+      var errEl = document.getElementById('custom-error');
+      var customPanel = document.getElementById('custom-result-panel');
+      var tbody = document.getElementById('compare-tbody');
+
+      function calculateCustom() {
+        errEl.hidden = true;
+        errEl.textContent = '';
+        var w = parseInt(wEl.value, 10);
+        var h = parseInt(hEl.value, 10);
+        if (!w || !h || w <= 0 || h <= 0) {
+          errEl.textContent = 'Introduce números enteros mayores que 0 para el ancho y el alto.';
+          errEl.hidden = false;
+          customPanel.hidden = true;
+          return;
+        }
+        if (w > 100000 || h > 100000) {
+          errEl.textContent = 'El ancho y el alto deben ser de 100.000 px o menos.';
+          errEl.hidden = false;
+          customPanel.hidden = true;
+          return;
+        }
+
+        var g = gcd(w, h);
+        var rw = w / g;
+        var rh = h / g;
+        var exactRatio = rw + ':' + rh;
+        var near = closestStandard(w, h);
+        var totalPx = w * h;
+        var mp = (totalPx / 1000000).toFixed(2);
+        var orient = w > h ? 'Horizontal' : (w < h ? 'Vertical' : 'Cuadrado');
+
+        document.getElementById('custom-headline').textContent =
+          fmtInt.format(w) + ' × ' + fmtInt.format(h) + ' px → ' + (near.exact ? near.label : '~' + near.label);
+        document.getElementById('custom-sub').textContent =
+          orient + ' · Exacta ' + exactRatio + ' · ' + fmtInt.format(totalPx) + ' píxeles totales (' + mp + ' MP)';
+
+        document.getElementById('custom-gcd-ratio').textContent = exactRatio;
+        document.getElementById('custom-gcd-note').textContent = 'Máximo Común Divisor (MCD): ' + fmtInt.format(g);
+
+        document.getElementById('custom-near-ratio').textContent = near.exact ? near.label + ' (Coincidencia exacta)' : '~' + near.label;
+        document.getElementById('custom-pixels-note').textContent = 'Relación decimal: ' + near.dec.toFixed(3) + ':1';
+
+        tbody.innerHTML = '';
+        COMPARE_SIZES.forEach(function (item) {
+          var scale = totalPx / (item.w * item.h);
+          var barPct = Math.max(4, Math.min(100, Math.round(Math.min(scale, 4) / 4 * 100)));
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td><strong>' + item.name + '</strong></td>' +
+            '<td>' + fmtInt.format(item.w) + ' × ' + fmtInt.format(item.h) + '</td>' +
+            '<td>' + item.ratio + '</td>' +
+            '<td><span class="compare-bar-track"><span class="compare-bar-fill" style="width:' + barPct + '%"></span></span>' +
+            scale.toFixed(2) + '×</td>';
+          tbody.appendChild(tr);
+        });
+
+        customCopyText = [
+          'Resultado — Relación de Aspecto Personalizada',
+          'Dimensiones: ' + w + ' × ' + h + ' px (' + orient + ')',
+          'Proporción exacta (MCD): ' + exactRatio + ' (MCD: ' + g + ')',
+          'Estándar más cercano: ' + (near.exact ? near.label : '~' + near.label) + ' (' + near.dec.toFixed(3) + ':1)',
+          'Píxeles totales: ' + fmtInt.format(totalPx) + ' px (' + mp + ' MP)',
+          '---',
+          deviceCopyText
+        ].join('\n');
+
+        copyCustomBtn.textContent = 'Copiar resultado';
+        copyCustomBtn.classList.remove('copied');
+        customPanel.hidden = false;
+
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      copyDeviceBtn.addEventListener('click', function () {
+        copyWithFeedback(copyDeviceBtn, deviceCopyText, 'Copiar resultado');
+      });
+
+      copyCustomBtn.addEventListener('click', function () {
+        copyWithFeedback(copyCustomBtn, customCopyText, 'Copiar resultado');
+      });
+
+      customForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculateCustom();
+      });
+
+      document.querySelectorAll('.preset-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          wEl.value = btn.getAttribute('data-w');
+          hEl.value = btn.getAttribute('data-h');
+          calculateCustom();
+        });
+      });
+
+      document.getElementById('fill-current-btn').addEventListener('click', function () {
+        wEl.value = String(window.innerWidth);
+        hEl.value = String(window.innerHeight);
+        calculateCustom();
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', function () {
+        customForm.reset();
+        errEl.hidden = true;
+        customPanel.hidden = true;
+        customCopyText = '';
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      updateLiveInfo();
+      window.addEventListener('resize', updateLiveInfo);
+      window.addEventListener('orientationchange', updateLiveInfo);
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(customForm, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+    })();
+  </script>
+</body>
+</html>

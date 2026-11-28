@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{PAGE_TITLE}}｜ants project</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <link rel="canonical" href="{{BASE_URL}}/{{LANG}}/tools/{{SLUG}}/">
+  <link rel="alternate" hreflang="ja" href="{{BASE_URL}}/ja/tools/{{SLUG}}/">
+  <link rel="alternate" hreflang="en" href="{{BASE_URL}}/en/tools/{{SLUG}}/">
+  <link rel="alternate" hreflang="es" href="{{BASE_URL}}/es/tools/{{SLUG}}/">
+  <link rel="alternate" hreflang="x-default" href="{{BASE_URL}}/en/tools/{{SLUG}}/">
+  <meta property="og:title" content="{{PAGE_TITLE}} — ants project">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "{{TOOL_NAME}}",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "{{LANG}}",
+        "url": "{{BASE_URL}}/{{LANG}}/tools/{{SLUG}}/",
+        "description": "{{META_DESCRIPTION}}",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "{{CURRENCY_CODE}}"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "{{FAQ_Q1}}",
+            "acceptedAnswer": { "@type": "Answer", "text": "{{FAQ_A1}}" }
+          },
+          {
+            "@type": "Question",
+            "name": "{{FAQ_Q2}}",
+            "acceptedAnswer": { "@type": "Answer", "text": "{{FAQ_A2}}" }
+          },
+          {
+            "@type": "Question",
+            "name": "{{FAQ_Q3}}",
+            "acceptedAnswer": { "@type": "Answer", "text": "{{FAQ_A3}}" }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/{{LANG}}/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="{{LANG_SWITCHER_LABEL}}">
+        <a href="/ja/tools/{{SLUG}}/" lang="ja">日本語</a>
+        <a href="/en/tools/{{SLUG}}/" lang="en">EN</a>
+        <a href="/es/tools/{{SLUG}}/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/{{LANG}}/">{{HOME_LABEL}}</a></li>
+          <li aria-current="page">{{TOOL_NAME}}</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>{{TOOL_NAME}}</h1>
+        <p>{{TOOL_LEAD}}</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">{{TOOL_NAME}}</h2>
+        <form id="tool-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <!-- Localized form fields go here -->
+          </div>
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">{{CALC_BTN_LABEL}}</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">{{RESET_BTN_LABEL}}</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">{{RESULT_LABEL}}</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">{{COPY_LABEL}}</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>{{FAQ_HEADING}}</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>{{FAQ_Q1}}</summary>
+            <div class="faq-answer">{{FAQ_A1}}</div>
+          </details>
+          <details class="faq-item">
+            <summary>{{FAQ_Q2}}</summary>
+            <div class="faq-answer">{{FAQ_A2}}</div>
+          </details>
+          <details class="faq-item">
+            <summary>{{FAQ_Q3}}</summary>
+            <div class="faq-answer">{{FAQ_A3}}</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>{{FORMULA_HEADING}}</h2>
+        <p><!-- Formula & concrete local example --></p>
+      </section>
+
+      <section class="content-section">
+        <h2>{{RELATED_HEADING}}</h2>
+        <div class="tool-grid">
+          <!-- Related tool cards or portal link -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/{{LANG}}/">{{HOME_LABEL}}</a></li>
+        <li><a href="/{{LANG}}/about.html">{{ABOUT_LABEL}}</a></li>
+        <li><a href="/{{LANG}}/privacy.html">{{PRIVACY_LABEL}}</a></li>
+        <li><a href="/{{LANG}}/disclaimer.html">{{DISCLAIMER_LABEL}}</a></li>
+        <li><a href="/{{LANG}}/about.html#contact" data-contact-link>{{CONTACT_LABEL}}</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var form = document.getElementById('tool-form');
+      if (window.Mascot) {
+        window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        });
+      }
+      // Implement calculation, validation, result copy, and call:
+      // window.Mascot.setState('done'); window.Mascot.scheduleIdle(8000);
+    })();
+  </script>
+</body>
+</html>

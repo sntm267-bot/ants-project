@@ -1,0 +1,8 @@
+# ants project - robots.txt
+User-agent: *
+Allow: /
+Disallow: /_archive/
+Disallow: /scripts/
+Disallow: /.agent/
+
+Sitemap: https://ants-project.example.com/sitemap.xml

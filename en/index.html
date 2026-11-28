@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ants project — Free, Fast Browser-Only Calculators &amp; Converters</title>
+  <meta name="description" content="ants project is a growing collection of lightweight, free online calculators and converters that run 100% in your browser. No sign-up required.">
+  <link rel="canonical" href="https://ants-project.example.com/en/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/">
+  <meta property="og:title" content="ants project — Free, Fast Browser-Only Calculators &amp; Converters">
+  <meta property="og:description" content="Lightweight, privacy-friendly online calculators and unit converters with zero sign-up.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/" lang="ja">日本語</a>
+        <a href="/en/" aria-current="page" lang="en">EN</a>
+        <a href="/es/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      <h1 class="sr-only">ants project — Free Online Calculators &amp; Converters</h1>
+
+      <form class="portal-search" id="portal-search-form" role="search">
+        <input
+          id="portal-search-input"
+          type="search"
+          placeholder="Search tools by keyword (e.g., birthday, age, zodiac)"
+          aria-label="Search tools"
+          autocomplete="off"
+        >
+      </form>
+
+      <section aria-labelledby="tools-heading">
+        <div class="section-head">
+          <h2 id="tools-heading">Tools</h2>
+          <span class="section-count" id="tools-count"></span>
+        </div>
+
+        <div class="tool-grid" id="tools-grid">
+          <!-- TOOLS_LIST_START -->
+          <a class="tool-card-link" href="/en/tools/paper-size-converter/">
+            <span class="tool-card-tag">Paper &amp; Size</span>
+            <h3>Paper Size Chart &amp; Ratio Calculator</h3>
+            <p>Compare A4, B5, US Letter and more in inches and mm, with aspect ratios, area and exact copy scale percentages.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/screen-size-checker/">
+            <span class="tool-card-tag">Screen &amp; Dev</span>
+            <h3>Screen Size &amp; Aspect Ratio Checker</h3>
+            <p>Instantly detect your screen resolution, live viewport, aspect ratio, and DPR, plus calculate custom aspect ratios.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Date &amp; Age</span>
+            <h3>Birthday Calculator</h3>
+            <p>Find the day of the week you were born, exact age, countdown to your next birthday, zodiac sign, and compatibility.</p>
+          </a>
+          <!-- TOOLS_LIST_END -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; <span id="copyright-year">2026</span> ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var input = document.getElementById('portal-search-input');
+      var form = document.getElementById('portal-search-form');
+      var grid = document.getElementById('tools-grid');
+      var countEl = document.getElementById('tools-count');
+      var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.tool-card-link')) : [];
+
+      function updateCount(visible) {
+        if (!countEl) return;
+        countEl.textContent = cards.length > 0 ? visible + ' of ' + cards.length + ' tools' : 'Coming soon';
+      }
+      updateCount(cards.length);
+
+      if (input) {
+        input.addEventListener('focus', function () {
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+        input.addEventListener('input', function () {
+          var q = input.value.trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var hit = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+            card.style.display = hit ? '' : 'none';
+            if (hit) visible++;
+          });
+          updateCount(visible);
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Calculator | Day of Week, Exact Age &amp; Zodiac Compatibility — ants project</title>
+  <meta name="description" content="Enter your date of birth to instantly find the day of the week you were born, your exact age, days until your next birthday, zodiac sign, and best &amp; challenging zodiac matches.">
+  <link rel="canonical" href="https://ants-project.example.com/en/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/birthday-analyzer/">
+  <meta property="og:title" content="Birthday Calculator | Day of Week, Exact Age &amp; Zodiac Compatibility">
+  <meta property="og:description" content="Find your birth weekday, exact age, countdown to your next birthday, zodiac sign, and compatibility in one click.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .date-inputs {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 1.1fr;
+      gap: 10px;
+    }
+    .form-error {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .metric-note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .compat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .compat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px 15px;
+      border: 1px solid #e5e7eb;
+    }
+    .compat-card--good { border-left: 4px solid #111827; }
+    .compat-card--care { border-left: 4px solid #9ca3af; }
+    .compat-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .compat-card--good .compat-title { color: #374151; }
+    .compat-card--care .compat-title { color: #6b7280; }
+    .compat-signs {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .compat-reason {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    @media (min-width: 600px) {
+      .result-grid,
+      .compat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 420px) {
+      .date-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+      .date-inputs .form-field:last-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Birthday Calculator",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": "https://ants-project.example.com/en/tools/birthday-analyzer/",
+        "description": "Free browser-based birthday calculator to find your birth day of the week, exact age, countdown to your next birthday, Western zodiac sign, and compatibility.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does the calculator handle leap year birthdays (February 29)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your exact chronological age is calculated accurately against today's date, and in non-leap years the countdown to your next birthday uses March 1 (or February 29 during leap years)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is zodiac compatibility determined?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Compatibility is based on traditional Western astrology's four elements (Fire, Earth, Air, and Water). Signs sharing the same element naturally click, while squared signs benefit from extra patience and communication."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this tool store or transmit my birth date?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All date math runs locally inside your web browser—nothing you enter is ever sent to or saved on a server."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why might my zodiac sign differ by a day if I was born on a cusp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "This tool uses standard tropical zodiac calendar date ranges. Because the Sun's exact transition time shifts slightly each year, people born right on a boundary date may check an ephemeris with their birth time for astrological precision."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/tools/birthday-analyzer/" lang="ja">日本語</a>
+        <a href="/en/tools/birthday-analyzer/" aria-current="page" lang="en">EN</a>
+        <a href="/es/tools/birthday-analyzer/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Birthday Calculator</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Birthday Calculator</h1>
+        <p>Enter your date of birth to instantly see the day of the week you were born, your exact age, days until your next birthday, zodiac sign, and compatibility insights.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Date of Birth Input</h2>
+        <form id="tool-form" novalidate>
+          <div class="date-inputs">
+            <div class="form-field">
+              <label for="birth-month">Month</label>
+              <select id="birth-month" autocomplete="bday-month">
+                <option value="">Select</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="birth-day">Day</label>
+              <select id="birth-day" autocomplete="bday-day">
+                <option value="">Select</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="birth-year">Year</label>
+              <input id="birth-year" type="number" inputmode="numeric" min="1900" max="2100" placeholder="e.g., 1995" autocomplete="bday-year">
+            </div>
+          </div>
+
+          <div id="form-error" class="form-error" hidden role="alert"></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calculate</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">Your Results</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copy Result</button>
+          </div>
+          <div id="result-headline" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <div class="metric-label">Day of the Week Born</div>
+              <div id="res-weekday" class="metric-val">—</div>
+              <div id="res-birth-formatted" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Current Exact Age</div>
+              <div id="res-age" class="metric-val">—</div>
+              <div id="res-next-bday" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Zodiac Sign</div>
+              <div id="res-zodiac" class="metric-val">—</div>
+              <div id="res-zodiac-meta" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total Days Lived</div>
+              <div id="res-days-lived" class="metric-val">—</div>
+              <div id="res-age-detail" class="metric-note"></div>
+            </div>
+          </div>
+
+          <div class="compat-grid">
+            <div class="compat-card compat-card--good">
+              <div class="compat-title">Best Zodiac Matches</div>
+              <div id="res-good-signs" class="compat-signs">—</div>
+              <p id="res-good-reason" class="compat-reason"></p>
+            </div>
+            <div class="compat-card compat-card--care">
+              <div class="compat-title">Challenging Matches (Needs Care)</div>
+              <div id="res-care-signs" class="compat-signs">—</div>
+              <p id="res-care-reason" class="compat-reason"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How does the calculator handle leap year birthdays (February 29)?</summary>
+            <div class="faq-answer">Your exact chronological age is calculated accurately against today's date, and in non-leap years the countdown to your next birthday uses March 1 (or February 29 during leap years).</div>
+          </details>
+          <details class="faq-item">
+            <summary>How is zodiac compatibility determined?</summary>
+            <div class="faq-answer">Compatibility is based on traditional Western astrology's four elements (Fire, Earth, Air, and Water). Signs sharing the same element naturally click, while squared signs benefit from extra patience and communication.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Does this tool store or transmit my birth date?</summary>
+            <div class="faq-answer">No. All date math runs locally inside your web browser—nothing you enter is ever sent to or saved on a server.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Why might my zodiac sign differ by a day if I was born on a cusp?</summary>
+            <div class="faq-answer">This tool uses standard tropical zodiac calendar date ranges. Because the Sun's exact transition time shifts slightly each year, people born right on a boundary date may check an ephemeris with their birth time for astrological precision.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>How the Calculation Works</h2>
+        <p>
+          All dates are computed using your browser's local calendar on the Gregorian system, accounting for leap years (years divisible by 4, excluding century years not divisible by 400).
+        </p>
+        <ul>
+          <li><strong>Exact Age &amp; Birthday Countdown</strong>: We compare today's calendar year, month, and day against your birth date to derive exact completed years, months, and days, plus total elapsed days and remaining days until your next birthday.</li>
+          <li><strong>Zodiac Sign &amp; Compatibility</strong>: Your sign is mapped from standard Western tropical zodiac date spans. Compatibility highlights signs that share your astrological element (Fire, Earth, Air, or Water) as natural allies, and highlights squared signs where differing rhythms call for mutual patience.</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/screen-size-checker/">
+            <span class="tool-card-tag">Screen &amp; Dev</span>
+            <h3>Screen Size &amp; Aspect Ratio Checker</h3>
+            <p>Check your live screen resolution, browser viewport, aspect ratio, and DPR in one click.</p>
+          </a>
+          <a class="tool-card-link" href="/en/">
+            <span class="tool-card-tag">All Tools</span>
+            <h3>Browse All Tools</h3>
+            <p>Return to the ants project tool directory.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('birth-year');
+      var monthEl = document.getElementById('birth-month');
+      var dayEl = document.getElementById('birth-day');
+      var form = document.getElementById('tool-form');
+      var resetBtn = document.getElementById('reset-btn');
+      var errorEl = document.getElementById('form-error');
+      var resultPanel = document.getElementById('result-panel');
+      var copyBtn = document.getElementById('copy-result-btn');
+
+      var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+      var ZODIACS = [
+        { name: 'Aries', symbol: '♈', element: 'Fire Sign', start: [3, 21], end: [4, 19],
+          good: 'Leo & Sagittarius', goodReason: 'You share bold energy and upbeat momentum, naturally inspiring each other to chase big ideas.',
+          care: 'Cancer & Capricorn', careReason: 'They move at a more cautious, measured pace—giving them space helps build lasting trust.' },
+        { name: 'Taurus', symbol: '♉', element: 'Earth Sign', start: [4, 20], end: [5, 20],
+          good: 'Virgo & Capricorn', goodReason: 'Shared loyalty, practicality, and calm stability make it effortless to rely on each other.',
+          care: 'Leo & Aquarius', careReason: 'Both sides can be strong-willed, so staying flexible on small compromises keeps harmony.' },
+        { name: 'Gemini', symbol: '♊', element: 'Air Sign', start: [5, 21], end: [6, 20],
+          good: 'Libra & Aquarius', goodReason: 'Quick wit and curiosity match effortlessly, creating lively conversations that never get dull.',
+          care: 'Virgo & Pisces', careReason: 'You process details and feelings differently—sharing your thought process clearly prevents mix-ups.' },
+        { name: 'Cancer', symbol: '♋', element: 'Water Sign', start: [6, 21], end: [7, 22],
+          good: 'Scorpio & Pisces', goodReason: 'Deep emotional intuition flows naturally between you, forming a warm and comforting bond.',
+          care: 'Aries & Libra', careReason: 'Their brisk or detached rhythm can feel cool—expressing your needs openly keeps you close.' },
+        { name: 'Leo', symbol: '♌', element: 'Fire Sign', start: [7, 23], end: [8, 22],
+          good: 'Aries & Sagittarius', goodReason: 'Warmth, enthusiasm, and zest for life multiply whenever you team up.',
+          care: 'Taurus & Scorpio', careReason: 'Strong pride on both sides means acknowledging each other\'s perspective first works wonders.' },
+        { name: 'Virgo', symbol: '♍', element: 'Earth Sign', start: [8, 23], end: [9, 22],
+          good: 'Taurus & Capricorn', goodReason: 'Thoughtfulness and steady dependability create a grounded partnership built to last.',
+          care: 'Gemini & Sagittarius', careReason: 'Their spontaneous style contrasts with your plans—relaxing perfectionism makes time together fun.' },
+        { name: 'Libra', symbol: '♎', element: 'Air Sign', start: [9, 23], end: [10, 22],
+          good: 'Gemini & Aquarius', goodReason: 'Easygoing social grace and shared curiosity make your connection feel light and balanced.',
+          care: 'Cancer & Capricorn', careReason: 'Their emotional intensity or strict structure differs from yours—gentle honesty bridges the gap.' },
+        { name: 'Scorpio', symbol: '♏', element: 'Water Sign', start: [10, 23], end: [11, 21],
+          good: 'Cancer & Pisces', goodReason: 'Mutual devotion and emotional depth create an unspoken, deeply loyal understanding.',
+          care: 'Leo & Aquarius', careReason: 'They prize personal independence—leaving breathing room strengthens mutual respect.' },
+        { name: 'Sagittarius', symbol: '♐', element: 'Fire Sign', start: [11, 22], end: [12, 21],
+          good: 'Aries & Leo', goodReason: 'Optimism and a love of adventure keep every outing energetic and memorable.',
+          care: 'Virgo & Pisces', careReason: 'They appreciate thoughtful follow-through—sharing plans a bit earlier helps them feel at ease.' },
+        { name: 'Capricorn', symbol: '♑', element: 'Earth Sign', start: [12, 22], end: [1, 19],
+          good: 'Taurus & Virgo', goodReason: 'Shared discipline and long-term vision turn you into an unstoppable, trustworthy team.',
+          care: 'Aries & Libra', careReason: 'Their faster or more flexible approach differs—leaving a little room for spontaneity helps.' },
+        { name: 'Aquarius', symbol: '♒', element: 'Air Sign', start: [1, 20], end: [2, 18],
+          good: 'Gemini & Libra', goodReason: 'Original ideas and mutual respect for freedom make your bond refreshing and stimulating.',
+          care: 'Taurus & Scorpio', careReason: 'They value steady routines and deep closeness—explaining changes gently builds comfort.' },
+        { name: 'Pisces', symbol: '♓', element: 'Water Sign', start: [2, 19], end: [3, 20],
+          good: 'Cancer & Scorpio', goodReason: 'Empathy, creativity, and kindness flow effortlessly, creating a deeply supportive match.',
+          care: 'Gemini & Sagittarius', careReason: 'Their direct, fast-moving style can feel blunt—stating what you need plainly avoids misunderstandings.' }
+      ];
+
+      var lastCopyText = '';
+
+      function daysInMonth(year, month) {
+        if (!month) return 31;
+        var y = year && !isNaN(year) ? year : 2000;
+        return new Date(y, month, 0).getDate();
+      }
+
+      function populateDays() {
+        var y = parseInt(yearEl.value, 10);
+        var m = parseInt(monthEl.value, 10);
+        var prev = parseInt(dayEl.value, 10);
+        var maxDay = daysInMonth(y, m);
+        dayEl.innerHTML = '<option value="">Select</option>';
+        for (var d = 1; d <= maxDay; d++) {
+          var opt = document.createElement('option');
+          opt.value = String(d);
+          opt.textContent = String(d);
+          if (d === prev) opt.selected = true;
+          dayEl.appendChild(opt);
+        }
+      }
+
+      function getZodiac(m, d) {
+        for (var i = 0; i < ZODIACS.length; i++) {
+          var z = ZODIACS[i];
+          var sm = z.start[0], sd = z.start[1];
+          var em = z.end[0], ed = z.end[1];
+          if (sm <= em) {
+            if ((m === sm && d >= sd) || (m === em && d <= ed)) return z;
+          } else {
+            if ((m === sm && d >= sd) || (m === em && d <= ed)) return z;
+          }
+        }
+        return ZODIACS[9];
+      }
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+        resultPanel.hidden = true;
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      function calculate() {
+        clearError();
+        var y = parseInt(yearEl.value, 10);
+        var m = parseInt(monthEl.value, 10);
+        var d = parseInt(dayEl.value, 10);
+
+        if (!y || !m || !d) {
+          showError('Please enter your birth month, day, and year.');
+          return;
+        }
+        if (y < 1900 || y > 2100) {
+          showError('Please enter a year between 1900 and 2100.');
+          return;
+        }
+        var birth = new Date(y, m - 1, d);
+        if (birth.getFullYear() !== y || birth.getMonth() !== m - 1 || birth.getDate() !== d) {
+          showError('That calendar date does not exist. Please double-check the month and day.');
+          return;
+        }
+
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (birth > today) {
+          showError('Birth date cannot be in the future. Please enter today or an earlier date.');
+          return;
+        }
+
+        var ageY = today.getFullYear() - y;
+        var ageM = today.getMonth() - (m - 1);
+        var ageD = today.getDate() - d;
+        if (ageD < 0) {
+          ageM -= 1;
+          ageD += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        }
+        if (ageM < 0) {
+          ageY -= 1;
+          ageM += 12;
+        }
+
+        var daysLived = Math.round((today.getTime() - birth.getTime()) / 86400000);
+        var isBirthdayToday = (today.getMonth() === m - 1 && today.getDate() === d) ||
+          (m === 2 && d === 29 && !isLeapYear(today.getFullYear()) && today.getMonth() === 2 && today.getDate() === 1);
+
+        function makeAnniversary(yr) {
+          if (m === 2 && d === 29 && !isLeapYear(yr)) return new Date(yr, 2, 1);
+          return new Date(yr, m - 1, d);
+        }
+        var nextBday = makeAnniversary(today.getFullYear());
+        if (nextBday < today) nextBday = makeAnniversary(today.getFullYear() + 1);
+        var daysUntil = isBirthdayToday ? 0 : Math.round((nextBday.getTime() - today.getTime()) / 86400000);
+
+        var weekday = WEEKDAYS[birth.getDay()];
+        var zodiac = getZodiac(m, d);
+        var fmtNum = new Intl.NumberFormat('en-US');
+        var formattedDate = MONTHS[m - 1] + ' ' + d + ', ' + y;
+
+        document.getElementById('result-headline').textContent =
+          ageY + ' years old · Born on a ' + weekday + ' (' + zodiac.symbol + ' ' + zodiac.name + ')';
+        document.getElementById('result-sub').textContent = isBirthdayToday
+          ? 'Happy Birthday! Today is your special day.'
+          : ageY + ' years, ' + ageM + ' months, ' + ageD + ' days old · ' + fmtNum.format(daysUntil) + ' days until your next birthday';
+
+        document.getElementById('res-weekday').textContent = weekday;
+        document.getElementById('res-birth-formatted').textContent = formattedDate;
+
+        document.getElementById('res-age').textContent = ageY + ' years old';
+        document.getElementById('res-next-bday').textContent = isBirthdayToday
+          ? 'Happy Birthday today!'
+          : fmtNum.format(daysUntil) + ' days until next birthday';
+
+        document.getElementById('res-zodiac').textContent = zodiac.symbol + ' ' + zodiac.name;
+        document.getElementById('res-zodiac-meta').textContent = zodiac.element;
+
+        document.getElementById('res-days-lived').textContent = fmtNum.format(daysLived) + ' days';
+        document.getElementById('res-age-detail').textContent = ageY + 'y ' + ageM + 'm ' + ageD + 'd';
+
+        document.getElementById('res-good-signs').textContent = zodiac.good;
+        document.getElementById('res-good-reason').textContent = zodiac.goodReason;
+        document.getElementById('res-care-signs').textContent = zodiac.care;
+        document.getElementById('res-care-reason').textContent = zodiac.careReason;
+
+        lastCopyText = [
+          'Birthday Calculator Summary',
+          'Date of Birth: ' + formattedDate + ' (' + weekday + ')',
+          'Exact Age: ' + ageY + ' years, ' + ageM + ' months, ' + ageD + ' days (' + fmtNum.format(daysLived) + ' days lived)',
+          'Next Birthday: ' + (isBirthdayToday ? 'Today!' : 'In ' + fmtNum.format(daysUntil) + ' days'),
+          'Zodiac Sign: ' + zodiac.symbol + ' ' + zodiac.name + ' (' + zodiac.element + ')',
+          'Best Matches: ' + zodiac.good + ' — ' + zodiac.goodReason,
+          'Challenging Matches: ' + zodiac.care + ' — ' + zodiac.careReason
+        ].join('\n');
+
+        copyBtn.textContent = 'Copy Result';
+        copyBtn.classList.remove('copied');
+        resultPanel.hidden = false;
+
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      populateDays();
+      yearEl.addEventListener('input', populateDays);
+      monthEl.addEventListener('change', populateDays);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        form.reset();
+        populateDays();
+        clearError();
+        resultPanel.hidden = true;
+        lastCopyText = '';
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        function markCopied() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setTimeout(function () {
+            copyBtn.textContent = 'Copy Result';
+            copyBtn.classList.remove('copied');
+          }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(markCopied).catch(function () {
+            var ta = document.createElement('textarea');
+            ta.value = lastCopyText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            markCopied();
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = lastCopyText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          markCopied();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+    })();
+  </script>
+</body>
+</html>

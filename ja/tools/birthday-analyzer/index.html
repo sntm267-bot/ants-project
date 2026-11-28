@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生年月日チェッカー｜生まれた曜日・年齢・星座・干支・和暦・相性がすぐわかる｜ants project</title>
+  <meta name="description" content="生年月日を入力するだけで、生まれた曜日・現在の満年齢・次の誕生日までの日数・12星座・干支・和暦（昭和・平成・令和）・相性の良い星座と注意が必要な星座を瞬時に計算できる無料ツールです。">
+  <link rel="canonical" href="https://ants-project.example.com/ja/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/birthday-analyzer/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/birthday-analyzer/">
+  <meta property="og:title" content="生年月日チェッカー｜生まれた曜日・年齢・星座・干支・和暦・相性">
+  <meta property="og:description" content="生年月日から曜日・満年齢・次の誕生日までの日数・12星座・干支・和暦・星座相性を一発で算出します。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .date-inputs {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+    }
+    .form-error {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .metric-note {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .compat-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .compat-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px 15px;
+      border: 1px solid #e5e7eb;
+    }
+    .compat-card--good {
+      border-left: 4px solid #111827;
+    }
+    .compat-card--care {
+      border-left: 4px solid #9ca3af;
+    }
+    .compat-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .compat-card--good .compat-title { color: #374151; }
+    .compat-card--care .compat-title { color: #6b7280; }
+    .compat-signs {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .compat-reason {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    @media (min-width: 600px) {
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .compat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 420px) {
+      .date-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+      .date-inputs .form-field:first-child {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "生年月日チェッカー",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "url": "https://ants-project.example.com/ja/tools/birthday-analyzer/",
+        "description": "生年月日から生まれた曜日・現在の満年齢・次の誕生日までの日数・12星座・干支・和暦・星座相性を瞬時に計算する無料Webツール。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "元号（和暦）の切り替わり年でも正確に表示されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。1989年1月7日までは昭和64年・1月8日以降は平成元年、2019年4月30日までは平成31年・5月1日以降は令和元年のように、月日まで正確に判定して表示します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "2月29日（うるう年）生まれの年齢や次の誕生日はどう計算されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "満年齢は現在の年月日と誕生月日をもとに算出し、次の誕生日までの日数は、平年の場合は3月1日（またはうるう年の2月29日）を基準にわかりやすくご案内しています。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "干支（えと）は1月1日切り替わりですか、節分切り替わりですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "一般的な日本のカレンダーや年賀状と同じく、西暦の1月1日を基準とした十二支を表示しています（四柱推命などの立春基準とは1月〜2月初旬のみ異なります）。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "入力した生年月日が外部に送信・保存されることはありますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "いいえ。計算はすべてお使いのブラウザ内だけで行われ、生年月日などの入力情報がサーバーへ送信・保存されることは一切ありません。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/tools/birthday-analyzer/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/tools/birthday-analyzer/" lang="en">EN</a>
+        <a href="/es/tools/birthday-analyzer/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="パンくずリスト">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">生年月日チェッカー</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>生年月日チェッカー</h1>
+        <p>生年月日を入れるだけで、生まれた曜日・現在の満年齢・次の誕生日までの日数・12星座・干支・和暦・相性の良い星座までまとめて確認できます。</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">生年月日入力フォーム</h2>
+        <form id="tool-form" novalidate>
+          <div class="date-inputs">
+            <div class="form-field">
+              <label for="birth-year">生まれた年（西暦）</label>
+              <input id="birth-year" type="number" inputmode="numeric" min="1868" max="2100" placeholder="例：1995" autocomplete="bday-year">
+            </div>
+            <div class="form-field">
+              <label for="birth-month">月</label>
+              <select id="birth-month" autocomplete="bday-month">
+                <option value="">選択</option>
+                <option value="1">1月</option>
+                <option value="2">2月</option>
+                <option value="3">3月</option>
+                <option value="4">4月</option>
+                <option value="5">5月</option>
+                <option value="6">6月</option>
+                <option value="7">7月</option>
+                <option value="8">8月</option>
+                <option value="9">9月</option>
+                <option value="10">10月</option>
+                <option value="11">11月</option>
+                <option value="12">12月</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="birth-day">日</label>
+              <select id="birth-day" autocomplete="bday-day">
+                <option value="">選択</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="form-error" class="form-error" hidden role="alert"></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">診断・計算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">リセット</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">計算結果</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="result-headline" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <div class="metric-label">生まれた曜日</div>
+              <div id="res-weekday" class="metric-val">—</div>
+              <div id="res-birth-formatted" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">現在の満年齢</div>
+              <div id="res-age" class="metric-val">—</div>
+              <div id="res-next-bday" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">12星座</div>
+              <div id="res-zodiac" class="metric-val">—</div>
+              <div id="res-zodiac-meta" class="metric-note"></div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">干支（えと）・和暦</div>
+              <div id="res-wareki-eto" class="metric-val">—</div>
+              <div id="res-days-lived" class="metric-note"></div>
+            </div>
+          </div>
+
+          <div class="compat-grid">
+            <div class="compat-card compat-card--good">
+              <div class="compat-title">相性の良い星座</div>
+              <div id="res-good-signs" class="compat-signs">—</div>
+              <p id="res-good-reason" class="compat-reason"></p>
+            </div>
+            <div class="compat-card compat-card--care">
+              <div class="compat-title">注意が必要な星座</div>
+              <div id="res-care-signs" class="compat-signs">—</div>
+              <p id="res-care-reason" class="compat-reason"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>よくある質問（FAQ）</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>元号（和暦）の切り替わり年でも正確に表示されますか？</summary>
+            <div class="faq-answer">はい。1989年1月7日までは昭和64年・1月8日以降は平成元年、2019年4月30日までは平成31年・5月1日以降は令和元年のように、月日まで正確に判定して表示します。</div>
+          </details>
+          <details class="faq-item">
+            <summary>2月29日（うるう年）生まれの年齢や次の誕生日はどう計算されますか？</summary>
+            <div class="faq-answer">満年齢は現在の年月日と誕生月日をもとに算出し、次の誕生日までの日数は、平年の場合は3月1日（またはうるう年の2月29日）を基準にわかりやすくご案内しています。</div>
+          </details>
+          <details class="faq-item">
+            <summary>干支（えと）は1月1日切り替わりですか、節分切り替わりですか？</summary>
+            <div class="faq-answer">一般的な日本のカレンダーや年賀状と同じく、西暦の1月1日を基準とした十二支を表示しています（四柱推命などの立春基準とは1月〜2月初旬のみ異なります）。</div>
+          </details>
+          <details class="faq-item">
+            <summary>入力した生年月日が外部に送信・保存されることはありますか？</summary>
+            <div class="faq-answer">いいえ。計算はすべてお使いのブラウザ内だけで行われ、生年月日などの入力情報がサーバーへ送信・保存されることは一切ありません。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式・仕組みの解説</h2>
+        <p>
+          このツールは、お使いの端末の現在日時とグレゴリオ暦（現在広く使われている太陽暦）にもとづいて、うるう年も含めた正確な曜日と日数を算出しています。
+        </p>
+        <ul>
+          <li><strong>満年齢と次の誕生日</strong>：今年の誕生月日を迎えているかで満年齢を求め、今日から次の誕生日までの残り日数と、生まれてからの通算日数を計算します。</li>
+          <li><strong>和暦（元号）と干支</strong>：明治・大正・昭和・平成・令和の改元日を月日単位で判定します。干支は西暦年から12年周期で算出しています（例：1995年＝平成7年・亥年）。</li>
+          <li><strong>12星座と相性</strong>：西洋占星術の12区分と4つのエレメント（火・地・風・水）の調和をもとに、価値観やテンポが合いやすい「相性の良い星座」と、歩幅を意識すると関係が深まる「注意が必要な星座」をわかりやすくまとめています。</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/screen-size-checker/">
+            <span class="tool-card-tag">画面・開発</span>
+            <h3>画面サイズ・アスペクト比チェッカー</h3>
+            <p>今の画面解像度・Viewport・アスペクト比・DPRを自動検出し、カスタム比率計算もできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/">
+            <span class="tool-card-tag">一覧</span>
+            <h3>すべてのツールを見る</h3>
+            <p>ants project のツール一覧ページへ戻ります。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var yearEl = document.getElementById('birth-year');
+      var monthEl = document.getElementById('birth-month');
+      var dayEl = document.getElementById('birth-day');
+      var form = document.getElementById('tool-form');
+      var resetBtn = document.getElementById('reset-btn');
+      var errorEl = document.getElementById('form-error');
+      var resultPanel = document.getElementById('result-panel');
+      var copyBtn = document.getElementById('copy-result-btn');
+
+      var WEEKDAYS = ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'];
+      var ETO = [
+        '子（ねずみ）', '丑（うし）', '寅（とら）', '卯（うさぎ）',
+        '辰（たつ）', '巳（へび）', '午（うま）', '未（ひつじ）',
+        '申（さる）', '酉（とり）', '戌（いぬ）', '亥（いのしし）'
+      ];
+
+      var ZODIACS = [
+        { name: 'おひつじ座', symbol: '♈', element: '火の星座', start: [3, 21], end: [4, 19],
+          good: 'しし座・いて座', goodReason: '前向きな行動力とテンポが似ていて、一緒にいると自然に元気や勢いが生まれる組み合わせです。',
+          care: 'かに座・やぎ座', careReason: '慎重にじっくり進める相手なので、急かしすぎず歩幅を合わせると信頼が深まります。' },
+        { name: 'おうし座', symbol: '♉', element: '地の星座', start: [4, 20], end: [5, 20],
+          good: 'おとめ座・やぎ座', goodReason: '落ち着いた価値観と誠実さが共通しており、長く安心感を持って付き合える相性です。',
+          care: 'しし座・みずがめ座', careReason: 'お互いこだわりが強めなので、譲り合いの余白を意識するとぶつかりにくくなります。' },
+        { name: 'ふたご座', symbol: '♊', element: '風の星座', start: [5, 21], end: [6, 20],
+          good: 'てんびん座・みずがめ座', goodReason: '会話のテンポや好奇心の向きが近く、話題が尽きない軽やかな関係を築けます。',
+          care: 'おとめ座・うお座', careReason: '細部や気持ちの受け取り方が違うため、結論だけでなく経緯も言葉にするとスムーズです。' },
+        { name: 'かに座', symbol: '♋', element: '水の星座', start: [6, 21], end: [7, 22],
+          good: 'さそり座・うお座', goodReason: '気持ちを汲み取る優しさが通じ合い、心からホッとできる温かい関係になりやすいです。',
+          care: 'おひつじ座・てんびん座', careReason: 'さっぱりした距離感の相手なので、不安を抱え込まず素直に気持ちを伝えると安心できます。' },
+        { name: 'しし座', symbol: '♌', element: '火の星座', start: [7, 23], end: [8, 22],
+          good: 'おひつじ座・いて座', goodReason: '明るさと情熱を分かち合えるので、お互いの良さを引き立て合える華やかな相性です。',
+          care: 'おうし座・さそり座', careReason: 'どちらも芯が強く譲りにくい面があるため、相手のこだわりを一度認めてあげると好転します。' },
+        { name: 'おとめ座', symbol: '♍', element: '地の星座', start: [8, 23], end: [9, 22],
+          good: 'おうし座・やぎ座', goodReason: '丁寧さや堅実さが響き合い、仕事でもプライベートでも頼り合える抜群の安定感があります。',
+          care: 'ふたご座・いて座', careReason: '自由なノリで動く相手なので、完璧を求めすぎず「そういうやり方もある」と楽しむのがコツです。' },
+        { name: 'てんびん座', symbol: '♎', element: '風の星座', start: [9, 23], end: [10, 22],
+          good: 'ふたご座・みずがめ座', goodReason: 'スマートな距離感とセンスの良さが合い、無理なく自然体でいられる心地よい相性です。',
+          care: 'かに座・やぎ座', careReason: '感情の深さやルール重視の度合いが異なるため、遠慮しすぎず本音を少し見せると距離が縮まります。' },
+        { name: 'さそり座', symbol: '♏', element: '水の星座', start: [10, 23], end: [11, 21],
+          good: 'かに座・うお座', goodReason: '深い信頼と絆を大切にする価値観が一致し、言葉が少なくても通じ合える強い結びつきになります。',
+          care: 'しし座・みずがめ座', careReason: '自分の世界をしっかり持つ相手なので、干渉しすぎず適度な自由を尊重すると長続きします。' },
+        { name: 'いて座', symbol: '♐', element: '火の星座', start: [11, 22], end: [12, 21],
+          good: 'おひつじ座・しし座', goodReason: 'フットワークの軽さと前向きさが重なり、新しい体験を思いきり一緒に楽しめる相性です。',
+          care: 'おとめ座・うお座', careReason: '細やかな配慮を大切にする相手なので、予定や約束を少し丁寧に共有すると安心してもらえます。' },
+        { name: 'やぎ座', symbol: '♑', element: '地の星座', start: [12, 22], end: [1, 19],
+          good: 'おうし座・おとめ座', goodReason: 'コツコツ積み上げる姿勢と責任感が共通しており、深い信頼関係を着実に育てられます。',
+          care: 'おひつじ座・てんびん座', careReason: 'スピード重視や柔軟派の相手なので、計画に少し遊びを持たせるとお互いラクに過ごせます。' },
+        { name: 'みずがめ座', symbol: '♒', element: '風の星座', start: [1, 20], end: [2, 18],
+          good: 'ふたご座・てんびん座', goodReason: '発想の面白さと対等な関係性を好む点がぴったり合い、刺激し合える爽やかな相性です。',
+          care: 'おうし座・さそり座', careReason: '慣れたペースや深い密着を好む相手なので、変化を急がず理由を説明すると理解されやすいです。' },
+        { name: 'うお座', symbol: '♓', element: '水の星座', start: [2, 19], end: [3, 20],
+          good: 'かに座・さそり座', goodReason: '共感力と優しさが自然に循環し、お互いを癒やし合える穏やかな相性です。',
+          care: 'ふたご座・いて座', careReason: '理屈や勢いで動く相手なので、曖昧にせず「こうしてほしい」と具体的に伝えるとすれ違いを防げます。' }
+      ];
+
+      var lastCopyText = '';
+
+      function daysInMonth(year, month) {
+        if (!month) return 31;
+        var y = year && !isNaN(year) ? year : 2000;
+        return new Date(y, month, 0).getDate();
+      }
+
+      function populateDays() {
+        var y = parseInt(yearEl.value, 10);
+        var m = parseInt(monthEl.value, 10);
+        var prev = parseInt(dayEl.value, 10);
+        var maxDay = daysInMonth(y, m);
+        dayEl.innerHTML = '<option value="">選択</option>';
+        for (var d = 1; d <= maxDay; d++) {
+          var opt = document.createElement('option');
+          opt.value = String(d);
+          opt.textContent = d + '日';
+          if (d === prev) opt.selected = true;
+          dayEl.appendChild(opt);
+        }
+      }
+
+      function getWareki(y, m, d) {
+        var md = y * 10000 + m * 100 + d;
+        var era = '';
+        var eraYear = 0;
+        if (md >= 20190501) { era = '令和'; eraYear = y - 2018; }
+        else if (md >= 19890108) { era = '平成'; eraYear = y - 1988; }
+        else if (md >= 19261225) { era = '昭和'; eraYear = y - 1925; }
+        else if (md >= 19120730) { era = '大正'; eraYear = y - 1911; }
+        else if (md >= 18680125) { era = '明治'; eraYear = y - 1867; }
+        else { return '明治以前'; }
+        return era + (eraYear === 1 ? '元年' : eraYear + '年');
+      }
+
+      function getZodiac(m, d) {
+        for (var i = 0; i < ZODIACS.length; i++) {
+          var z = ZODIACS[i];
+          var sm = z.start[0], sd = z.start[1];
+          var em = z.end[0], ed = z.end[1];
+          if (sm <= em) {
+            if ((m === sm && d >= sd) || (m === em && d <= ed)) return z;
+          } else {
+            if ((m === sm && d >= sd) || (m === em && d <= ed)) return z;
+          }
+        }
+        return ZODIACS[9];
+      }
+
+      function isLeapYear(y) {
+        return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+        resultPanel.hidden = true;
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      function calculate() {
+        clearError();
+        var y = parseInt(yearEl.value, 10);
+        var m = parseInt(monthEl.value, 10);
+        var d = parseInt(dayEl.value, 10);
+
+        if (!y || !m || !d) {
+          showError('生まれた年・月・日をすべて入力してください。');
+          return;
+        }
+        if (y < 1868 || y > 2100) {
+          showError('年は 1868〜2100 の範囲で入力してください。');
+          return;
+        }
+        var birth = new Date(y, m - 1, d);
+        if (birth.getFullYear() !== y || birth.getMonth() !== m - 1 || birth.getDate() !== d) {
+          showError('存在しない日付です。月と日の組み合わせをご確認ください。');
+          return;
+        }
+
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        if (birth > today) {
+          showError('未来の日付は計算できません。今日以前の日付を入力してください。');
+          return;
+        }
+
+        // Exact age (years, months, days)
+        var ageY = today.getFullYear() - y;
+        var ageM = today.getMonth() - (m - 1);
+        var ageD = today.getDate() - d;
+        if (ageD < 0) {
+          ageM -= 1;
+          var prevMonthDays = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+          ageD += prevMonthDays;
+        }
+        if (ageM < 0) {
+          ageY -= 1;
+          ageM += 12;
+        }
+
+        var daysLived = Math.round((today.getTime() - birth.getTime()) / 86400000);
+
+        // Next birthday
+        var isBirthdayToday = (today.getMonth() === m - 1 && today.getDate() === d) ||
+          (m === 2 && d === 29 && !isLeapYear(today.getFullYear()) && today.getMonth() === 2 && today.getDate() === 1);
+
+        var nextYear = today.getFullYear();
+        function makeAnniversary(yr) {
+          if (m === 2 && d === 29 && !isLeapYear(yr)) return new Date(yr, 2, 1); // Mar 1 in non-leap year
+          return new Date(yr, m - 1, d);
+        }
+        var nextBday = makeAnniversary(nextYear);
+        if (nextBday < today) {
+          nextBday = makeAnniversary(nextYear + 1);
+        }
+        var daysUntil = isBirthdayToday ? 0 : Math.round((nextBday.getTime() - today.getTime()) / 86400000);
+
+        var weekday = WEEKDAYS[birth.getDay()];
+        var zodiac = getZodiac(m, d);
+        var eto = ETO[((y - 4) % 12 + 12) % 12];
+        var wareki = getWareki(y, m, d);
+        var fmtNum = new Intl.NumberFormat('ja-JP');
+
+        document.getElementById('result-headline').textContent =
+          ageY + '歳・' + weekday + '生まれ（' + zodiac.symbol + ' ' + zodiac.name + '）';
+        document.getElementById('result-sub').textContent =
+          isBirthdayToday
+            ? 'お誕生日おめでとうございます！今日が記念日です。'
+            : '満 ' + ageY + '歳 ' + ageM + 'か月 ' + ageD + '日（次の誕生日まであと ' + fmtNum.format(daysUntil) + '日）';
+
+        document.getElementById('res-weekday').textContent = weekday;
+        document.getElementById('res-birth-formatted').textContent = y + '年' + m + '月' + d + '日';
+
+        document.getElementById('res-age').textContent = ageY + '歳';
+        document.getElementById('res-next-bday').textContent = isBirthdayToday
+          ? '今日がお誕生日です！'
+          : '次の誕生日まであと ' + fmtNum.format(daysUntil) + '日';
+
+        document.getElementById('res-zodiac').textContent = zodiac.symbol + ' ' + zodiac.name;
+        document.getElementById('res-zodiac-meta').textContent = zodiac.element;
+
+        document.getElementById('res-wareki-eto').textContent = wareki + '・' + eto;
+        document.getElementById('res-days-lived').textContent = '生まれてから ' + fmtNum.format(daysLived) + '日目';
+
+        document.getElementById('res-good-signs').textContent = zodiac.good;
+        document.getElementById('res-good-reason').textContent = zodiac.goodReason;
+        document.getElementById('res-care-signs').textContent = zodiac.care;
+        document.getElementById('res-care-reason').textContent = zodiac.careReason;
+
+        lastCopyText = [
+          '【生年月日チェッカー結果】',
+          '生年月日：' + y + '年' + m + '月' + d + '日（' + wareki + ' / ' + weekday + '）',
+          '現在の満年齢：' + ageY + '歳（' + ageY + '歳' + ageM + 'か月' + ageD + '日・生後' + fmtNum.format(daysLived) + '日）',
+          '次の誕生日まで：' + (isBirthdayToday ? '今日が誕生日！' : 'あと' + fmtNum.format(daysUntil) + '日'),
+          '12星座：' + zodiac.symbol + ' ' + zodiac.name + '（' + zodiac.element + '）',
+          '干支：' + eto,
+          '相性の良い星座：' + zodiac.good + '（' + zodiac.goodReason + '）',
+          '注意が必要な星座：' + zodiac.care + '（' + zodiac.careReason + '）'
+        ].join('\n');
+
+        copyBtn.textContent = '結果をコピー';
+        copyBtn.classList.remove('copied');
+        resultPanel.hidden = false;
+
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      populateDays();
+      yearEl.addEventListener('input', populateDays);
+      monthEl.addEventListener('change', populateDays);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        form.reset();
+        populateDays();
+        clearError();
+        resultPanel.hidden = true;
+        lastCopyText = '';
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        function markCopied() {
+          copyBtn.textContent = 'コピーしました！';
+          copyBtn.classList.add('copied');
+          setTimeout(function () {
+            copyBtn.textContent = '結果をコピー';
+            copyBtn.classList.remove('copied');
+          }, 2200);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(markCopied).catch(function () {
+            var ta = document.createElement('textarea');
+            ta.value = lastCopyText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            markCopied();
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = lastCopyText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          markCopied();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+    })();
+  </script>
+</body>
+</html>

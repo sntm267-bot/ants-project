@@ -1,0 +1,8 @@
+{
+  "siteName": "ants project",
+  "baseUrl": "https://ants-project.example.com",
+  "defaultLanguage": "en",
+  "languages": ["ja", "en", "es"],
+  "contactFormUrl": "",
+  "adsenseClientId": ""
+}

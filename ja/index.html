@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ants project｜開いてすぐ使える無料オンライン計算・変換ツール集</title>
+  <meta name="description" content="ants projectは、登録不要・ブラウザだけで完結する軽くて便利なオンライン計算機や単位変換ツールを毎日少しずつ増やしていく無料ツール集です。">
+  <link rel="canonical" href="https://ants-project.example.com/ja/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/">
+  <meta property="og:title" content="ants project｜開いてすぐ使える無料オンライン計算・変換ツール集">
+  <meta property="og:description" content="登録不要・ブラウザ完結の軽くて便利な無料計算機・変換ツール集。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/" lang="en">EN</a>
+        <a href="/es/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      <h1 class="sr-only">ants project 無料オンライン計算・変換ツール一覧</h1>
+
+      <form class="portal-search" id="portal-search-form" role="search">
+        <input
+          id="portal-search-input"
+          type="search"
+          placeholder="キーワードでツールを検索（例：生年月日、年齢、星座）"
+          aria-label="ツールを検索"
+          autocomplete="off"
+        >
+      </form>
+
+      <section aria-labelledby="tools-heading">
+        <div class="section-head">
+          <h2 id="tools-heading">ツール一覧</h2>
+          <span class="section-count" id="tools-count"></span>
+        </div>
+
+        <div class="tool-grid" id="tools-grid">
+          <!-- TOOLS_LIST_START -->
+          <a class="tool-card-link" href="/ja/tools/paper-size-converter/">
+            <span class="tool-card-tag">紙・サイズ</span>
+            <h3>紙のサイズ・比率比較ツール</h3>
+            <p>A判・B判（JIS/ISO）・USレターなどの寸法・縦横比・面積と、拡大縮小コピーの倍率をまとめて比較できます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/screen-size-checker/">
+            <span class="tool-card-tag">画面・開発</span>
+            <h3>画面サイズ・アスペクト比チェッカー</h3>
+            <p>今の画面解像度・Viewport・アスペクト比・DPRを自動検出し、任意の解像度の比率計算と定番サイズ比較もできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/birthday-analyzer/">
+            <span class="tool-card-tag">日付・診断</span>
+            <h3>生年月日チェッカー</h3>
+            <p>生まれた曜日・満年齢・次の誕生日までの日数・12星座・干支・和暦・星座相性をまとめて算出します。</p>
+          </a>
+          <!-- TOOLS_LIST_END -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; <span id="copyright-year">2026</span> ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var input = document.getElementById('portal-search-input');
+      var form = document.getElementById('portal-search-form');
+      var grid = document.getElementById('tools-grid');
+      var countEl = document.getElementById('tools-count');
+      var cards = grid ? Array.prototype.slice.call(grid.querySelectorAll('.tool-card-link')) : [];
+
+      function updateCount(visible) {
+        if (!countEl) return;
+        countEl.textContent = cards.length > 0 ? visible + ' / ' + cards.length + ' 件' : '公開準備中';
+      }
+      updateCount(cards.length);
+
+      if (input) {
+        input.addEventListener('focus', function () {
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+        input.addEventListener('input', function () {
+          var q = input.value.trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var hit = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+            card.style.display = hit ? '' : 'none';
+            if (hit) visible++;
+          });
+          updateCount(visible);
+          if (window.Mascot) {
+            window.Mascot.setState('working');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

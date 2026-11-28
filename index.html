@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ants project — Free Fast Online Micro-Tools (JA / EN / ES)</title>
+  <meta name="description" content="ants project offers free, lightweight, browser-based calculators and converters in Japanese, English, and Spanish. No sign-up required.">
+  <link rel="canonical" href="https://ants-project.example.com/">
+  <link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/">
+  <link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/">
+  <link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/">
+  <meta property="og:title" content="ants project — Free Fast Online Micro-Tools">
+  <meta property="og:description" content="Lightweight browser-based calculators and converters in Japanese, English, and Spanish.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .router-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 116px;
+    }
+    .router-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+    .router-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .router-sub {
+      margin: 0 0 24px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+    .router-links {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .router-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .router-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      text-decoration: none;
+      transform: translateY(-1px);
+    }
+    .router-btn small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .router-arrow {
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    .router-note {
+      margin: 18px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('select') === '1' || params.get('noredirect') === '1') return;
+      var langs = navigator.languages && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'en'];
+      var target = '/en/';
+      for (var i = 0; i < langs.length; i++) {
+        var code = String(langs[i] || '').toLowerCase();
+        if (code.startsWith('ja')) { target = '/ja/'; break; }
+        if (code.startsWith('es')) { target = '/es/'; break; }
+        if (code.startsWith('en')) { target = '/en/'; break; }
+      }
+      window.location.replace(target);
+    })();
+  </script>
+</head>
+<body>
+  <main class="router-wrap">
+    <section class="router-card" aria-labelledby="router-heading">
+      <h1 class="router-brand" id="router-heading" style="margin:0 0 12px;"><img src="/assets/logo.png" alt="ants" width="108" height="40" style="height:40px;width:auto;display:block;margin:0 auto;"></h1>
+      <p class="router-sub">
+        Select your language / 言語を選んでください / Selecciona tu idioma
+      </p>
+      <nav class="router-links" aria-label="Language selection">
+        <a class="router-btn" href="/ja/" hreflang="ja">
+          <span>
+            日本語（Japanese）
+            <small>ブラウザで完結する便利な計算・変換ツール集</small>
+          </span>
+          <span class="router-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="router-btn" href="/en/" hreflang="en">
+          <span>
+            English
+            <small>Fast, free, browser-only calculators &amp; converters</small>
+          </span>
+          <span class="router-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="router-btn" href="/es/" hreflang="es">
+          <span>
+            Español (Spanish)
+            <small>Calculadoras y conversores gratuitos en tu navegador</small>
+          </span>
+          <span class="router-arrow" aria-hidden="true">→</span>
+        </a>
+      </nav>
+      <p class="router-note">
+        Auto-redirecting based on your browser language…
+      </p>
+    </section>
+  </main>
+  <script src="/assets/mascot.js" defer></script>
+</body>
+</html>
