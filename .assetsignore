@@ -1,0 +1,10 @@
+_archive
+scripts
+.agent
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+README.md
+AGENTS.md
+node_modules
