@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Descuentos e IVA | Precio Final y Doble Descuento — ants project</title>
+  <meta name="description" content="Calcula el precio final con descuentos acumulados (% de descuento + cupón adicional) e IVA (21%, 16%, 10%, 0%). Descubre cuánto ahorras, el descuento real y calcula el % de descuento a la inversa.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/discount-tax-calculator/">
+  <meta property="og:title" content="Calculadora de Descuentos e IVA | Precio Final y Doble Descuento — ants project">
+  <meta property="og:description" content="Calcula al instante precios con doble descuento, cupones e IVA, el ahorro total y el porcentaje de descuento inverso.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .toolbar-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit--prefix input {
+      padding-left: 34px;
+    }
+    .input-with-unit--suffix input {
+      padding-right: 48px;
+    }
+    .input-prefix {
+      position: absolute;
+      left: 13px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-unit {
+      position: absolute;
+      right: 13px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 36px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .inline-group {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .inline-group .input-with-unit {
+      flex: 1;
+      min-width: 0;
+    }
+    .segmented-mini {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .segmented-mini button {
+      appearance: none;
+      min-height: 38px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .segmented-mini button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .radio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .radio-chip input {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .metric-note {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .example-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    .example-box strong {
+      color: var(--text);
+    }
+    @media (min-width: 600px) {
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Calculadora de Descuentos e IVA",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "es",
+        "url": "https://ants-tools.com/es/tools/discount-tax-calculator/",
+        "description": "Calcula el precio final con descuentos acumulados (% de descuento + cupón adicional) e IVA (21%, 16%, 10%, 0%). Descubre cuánto ahorras, el descuento real y calcula el % de descuento a la inversa.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Por qué un 20% de descuento más un 10% adicional equivale a un 28% y no a un 30%?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Porque los descuentos sucesivos no se suman, sino que se aplican uno tras otro. Tras descontar el 20% queda el 80% del precio original, y el 10% adicional se aplica sobre ese 80% (un 8% del total), sumando un descuento efectivo del 28%."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿El IVA se calcula antes o después de aplicar el descuento?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En la mayoría de tiendas y comercios electrónicos, el IVA se calcula sobre la base imponible ya rebajada. Si el precio de etiqueta ya incluye IVA, selecciona la opción 'El precio ya incluye IVA' para calcular el descuento directamente sobre el precio final."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué tasas de IVA puedo usar en esta calculadora?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Incluye accesos rápidos para 21% (España y Argentina), 16% (México), 10% (IVA reducido) y 0% (exento), además de permitir escribir manualmente cualquier porcentaje como 19% (Colombia/Chile) o 18% (Perú)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo saber qué porcentaje de descuento tiene un producto en oferta?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cambia a la pestaña 'Calcular % de descuento', introduce el precio original y el precio rebajado, y verás de inmediato el porcentaje exacto de descuento y la cantidad ahorrada."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/tools/discount-tax-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/discount-tax-calculator/" lang="en">EN</a>
+        <a href="/es/tools/discount-tax-calculator/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Descuentos e IVA</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Descuentos e IVA</h1>
+        <p>Calcula el precio final con doble descuento, cupones e IVA (21%, 16%, 10% o libre), o descubre el porcentaje de descuento a partir del precio original y el precio rebajado.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Formulario de calculadora de descuentos e IVA</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de cálculo">
+          <button type="button" class="mode-tab" id="tab-forward" role="tab" aria-selected="true" aria-controls="panel-forward">Descuento e IVA</button>
+          <button type="button" class="mode-tab" id="tab-reverse" role="tab" aria-selected="false" aria-controls="panel-reverse">Calcular % de descuento</button>
+        </div>
+
+        <div class="toolbar-row">
+          <span class="toolbar-label">Símbolo de moneda</span>
+          <div class="segmented-mini" role="group" aria-label="Selector de moneda">
+            <button type="button" id="curr-eur" aria-pressed="true">€ (EUR)</button>
+            <button type="button" id="curr-usd" aria-pressed="false">$ (USD / MXN)</button>
+          </div>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <!-- Modo A: Descuento e IVA -->
+          <div id="panel-forward" role="tabpanel" aria-labelledby="tab-forward">
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="orig-price">Precio original</label>
+                <div class="input-with-unit input-with-unit--prefix">
+                  <span class="input-prefix" data-curr-symbol>€</span>
+                  <input id="orig-price" type="number" inputmode="decimal" min="0" step="0.01" value="100" placeholder="Ej.: 100.00" required>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="disc-1">Primer descuento</label>
+                <div class="input-with-unit input-with-unit--suffix">
+                  <input id="disc-1" type="number" inputmode="decimal" min="0" max="100" step="any" value="20" placeholder="Ej.: 20">
+                  <span class="input-unit">%</span>
+                </div>
+                <div class="preset-row" aria-label="Descuentos frecuentes">
+                  <button type="button" class="preset-btn" data-disc1="10">10%</button>
+                  <button type="button" class="preset-btn is-active" data-disc1="20">20%</button>
+                  <button type="button" class="preset-btn" data-disc1="30">30%</button>
+                  <button type="button" class="preset-btn" data-disc1="50">50%</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="disc-2">Descuento adicional / Cupón (opcional)</label>
+                <div class="inline-group">
+                  <div class="input-with-unit input-with-unit--suffix">
+                    <input id="disc-2" type="number" inputmode="decimal" min="0" step="any" value="10" placeholder="0">
+                    <span class="input-unit" id="disc-2-unit">%</span>
+                  </div>
+                  <div class="segmented-mini" role="group" aria-label="Tipo de descuento adicional">
+                    <button type="button" id="d2-type-pct" aria-pressed="true">%</button>
+                    <button type="button" id="d2-type-amt" aria-pressed="false">€ fijo</button>
+                  </div>
+                </div>
+                <span class="field-hint">Aplica un segundo % extra o cupón de importe fijo</span>
+              </div>
+
+              <div class="form-field">
+                <label for="tax-rate">IVA (%)</label>
+                <div class="input-with-unit input-with-unit--suffix">
+                  <input id="tax-rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="21" placeholder="Ej.: 21">
+                  <span class="input-unit">%</span>
+                </div>
+                <div class="preset-row" aria-label="Tasas de IVA frecuentes">
+                  <button type="button" class="preset-btn is-active" data-tax="21">21%</button>
+                  <button type="button" class="preset-btn" data-tax="16">16%</button>
+                  <button type="button" class="preset-btn" data-tax="10">10%</button>
+                  <button type="button" class="preset-btn" data-tax="0">0%</button>
+                </div>
+              </div>
+
+              <div class="form-field" style="grid-column: 1 / -1;">
+                <label>Aplicación del IVA</label>
+                <div class="radio-row">
+                  <label class="radio-chip">
+                    <input type="radio" name="tax-timing" value="after" checked>
+                    <span>Sumar IVA tras el descuento</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="tax-timing" value="included">
+                    <span>El precio ya incluye IVA</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modo B: Calcular % de descuento -->
+          <div id="panel-reverse" role="tabpanel" aria-labelledby="tab-reverse" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="rev-orig">Precio original</label>
+                <div class="input-with-unit input-with-unit--prefix">
+                  <span class="input-prefix" data-curr-symbol>€</span>
+                  <input id="rev-orig" type="number" inputmode="decimal" min="0" step="0.01" value="100" placeholder="Ej.: 100.00">
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="rev-sale">Precio con descuento</label>
+                <div class="input-with-unit input-with-unit--prefix">
+                  <span class="input-prefix" data-curr-symbol>€</span>
+                  <input id="rev-sale" type="number" inputmode="decimal" min="0" step="0.01" value="72" placeholder="Ej.: 72.00">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Precio final a pagar</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="result-grid" class="result-grid"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+          <li><strong>Modo Descuento e IVA</strong>: Introduce el precio original, elige la moneda (€ o $), selecciona el primer descuento (10%, 20%, 30%, 50% o personalizado) y añade opcionalmente un segundo descuento o cupón fijo.</li>
+          <li><strong>Configuración del IVA</strong>: Selecciona una tasa rápida (21%, 16%, 10%, 0%) o escribe cualquier porcentaje de tu país, indica si el precio ya incluye IVA o se suma después, y pulsa <strong>Calcular</strong>.</li>
+          <li><strong>Calcular % de descuento</strong>: Cambia a la segunda pestaña e introduce el precio original y el precio rebajado para obtener al instante el porcentaje de descuento y el ahorro exacto.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación del doble descuento</h2>
+        <p>Cuando una oferta combina dos porcentajes—por ejemplo, <strong>20% de descuento más un 10% adicional</strong>—el descuento total no es del 30%, sino del <strong>28%</strong>, porque el segundo descuento se calcula sobre el precio ya rebajado.</p>
+        <div class="example-box">
+          <strong>Ejemplo: Producto de 100,00 € (sin IVA) con 20% + 10% extra e IVA del 21%</strong><br>
+          1. Primer descuento (20%): 100,00 € × (1 − 0,20) = 80,00 €<br>
+          2. Descuento adicional (10%): 80,00 € × (1 − 0,10) = <strong>72,00 €</strong> (base imponible)<br>
+          3. Descuento efectivo real: (100,00 − 72,00) ÷ 100,00 × 100 = <strong>28%</strong> (no 30%)<br>
+          4. IVA (21%): 72,00 € × 0,21 = 15,12 € → Precio final: <strong>87,12 €</strong>
+        </div>
+        <ul>
+          <li><strong>Doble descuento (%)</strong>: Precio rebajado = Precio original × (1 − d₁/100) × (1 − d₂/100)</li>
+          <li><strong>Descuento (%) + cupón fijo</strong>: Precio rebajado = Precio original × (1 − d₁/100) − Cupón</li>
+          <li><strong>Cálculo inverso de %</strong>: Descuento (%) = (Precio original − Precio rebajado) ÷ Precio original × 100</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes (FAQ)</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Por qué un 20% de descuento más un 10% adicional equivale a un 28% y no a un 30%?</summary>
+            <div class="faq-answer">Porque los descuentos sucesivos no se suman, sino que se aplican uno tras otro. Tras descontar el 20% queda el 80% del precio original, y el 10% adicional se aplica sobre ese 80% (un 8% del total), sumando un descuento efectivo del 28%.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿El IVA se calcula antes o después de aplicar el descuento?</summary>
+            <div class="faq-answer">En la mayoría de tiendas y comercios electrónicos, el IVA se calcula sobre la base imponible ya rebajada. Si el precio de etiqueta ya incluye IVA, selecciona la opción 'El precio ya incluye IVA' para calcular el descuento directamente sobre el precio final.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué tasas de IVA puedo usar en esta calculadora?</summary>
+            <div class="faq-answer">Incluye accesos rápidos para 21% (España y Argentina), 16% (México), 10% (IVA reducido) y 0% (exento), además de permitir escribir manualmente cualquier porcentaje como 19% (Colombia/Chile) o 18% (Perú).</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo saber qué porcentaje de descuento tiene un producto en oferta?</summary>
+            <div class="faq-answer">Cambia a la pestaña 'Calcular % de descuento', introduce el precio original y el precio rebajado, y verás de inmediato el porcentaje exacto de descuento y la cantidad ahorrada.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Fecha y Edad</span>
+            <h3>Calculadora de Fecha de Nacimiento</h3>
+            <p>Descubre el día de la semana en que naciste, tu edad exacta, días hasta tu cumpleaños, signo del zodiaco y compatibilidad.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/paper-size-converter/">
+            <span class="tool-card-tag">Papel y Tamaño</span>
+            <h3>Tamaños de Papel y Calculadora de Escala</h3>
+            <p>Compara A4, B5, Carta, Oficio y más en mm y pulgadas, con relación de aspecto, área y porcentaje exacto de escala de copia.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/screen-size-checker/">
+            <span class="tool-card-tag">Pantalla y Web</span>
+            <h3>Tamaño de Pantalla y Relación de Aspecto</h3>
+            <p>Detecta tu resolución, Viewport, relación de aspecto y DPR al instante, y calcula proporciones personalizadas.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var el = function (id) { return document.getElementById(id); };
+      var form = el('tool-form');
+      var tabForward = el('tab-forward');
+      var tabReverse = el('tab-reverse');
+      var panelForward = el('panel-forward');
+      var panelReverse = el('panel-reverse');
+
+      var currEurBtn = el('curr-eur');
+      var currUsdBtn = el('curr-usd');
+
+      var origPriceEl = el('orig-price');
+      var disc1El = el('disc-1');
+      var disc2El = el('disc-2');
+      var disc2UnitEl = el('disc-2-unit');
+      var d2PctBtn = el('d2-type-pct');
+      var d2AmtBtn = el('d2-type-amt');
+      var taxRateEl = el('tax-rate');
+
+      var revOrigEl = el('rev-orig');
+      var revSaleEl = el('rev-sale');
+
+      var errEl = el('form-error');
+      var resultPanel = el('result-panel');
+      var resultLabel = el('result-label');
+      var resultValue = el('result-value');
+      var resultSub = el('result-sub');
+      var resultGrid = el('result-grid');
+      var copyBtn = el('copy-result-btn');
+      var resetBtn = el('reset-btn');
+
+      var mode = 'forward';
+      var disc2Type = 'percent';
+      var currency = 'EUR';
+      var lastCopyText = '';
+
+      var nfEur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var nfUsd = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var nfPct = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+
+      function roundCents(n) {
+        return Math.round((n + Number.EPSILON) * 100) / 100;
+      }
+
+      function fmtMoney(n) {
+        var r = roundCents(n);
+        if (currency === 'EUR') return nfEur.format(r);
+        return '$' + new Intl.NumberFormat('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(r);
+      }
+
+      function setMascotWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function setMascotDone() {
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+
+      function getTaxTiming() {
+        var checked = form.querySelector('input[name="tax-timing"]:checked');
+        return checked ? checked.value : 'after';
+      }
+
+      function updateCurrencyUI() {
+        var sym = currency === 'EUR' ? '€' : '$';
+        currEurBtn.setAttribute('aria-pressed', String(currency === 'EUR'));
+        currUsdBtn.setAttribute('aria-pressed', String(currency === 'USD'));
+        document.querySelectorAll('[data-curr-symbol]').forEach(function (node) {
+          node.textContent = sym;
+        });
+        d2AmtBtn.textContent = sym + ' fijo';
+        if (disc2Type === 'fixed') {
+          disc2UnitEl.textContent = sym;
+        }
+      }
+
+      function syncPresetButtons() {
+        var d1 = parseFloat(disc1El.value);
+        form.querySelectorAll('[data-disc1]').forEach(function (b) {
+          b.classList.toggle('is-active', !isNaN(d1) && parseFloat(b.getAttribute('data-disc1')) === d1);
+        });
+        var t = parseFloat(taxRateEl.value);
+        form.querySelectorAll('[data-tax]').forEach(function (b) {
+          b.classList.toggle('is-active', !isNaN(t) && parseFloat(b.getAttribute('data-tax')) === t);
+        });
+      }
+
+      function showError(msg) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+        resultPanel.hidden = true;
+      }
+
+      function clearError() {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+
+      function metricHtml(label, val, note) {
+        return '<div class="metric-card">' +
+          '<div class="metric-label">' + label + '</div>' +
+          '<div class="metric-val">' + val + '</div>' +
+          (note ? '<div class="metric-note">' + note + '</div>' : '') +
+          '</div>';
+      }
+
+      function calculate(triggerDone) {
+        clearError();
+        if (mode === 'forward') {
+          var orig = parseFloat(origPriceEl.value);
+          var d1 = disc1El.value === '' ? 0 : parseFloat(disc1El.value);
+          var d2 = disc2El.value === '' ? 0 : parseFloat(disc2El.value);
+          var tax = taxRateEl.value === '' ? 0 : parseFloat(taxRateEl.value);
+
+          if (isNaN(orig) || orig <= 0) {
+            showError('Introduce un precio original mayor que 0.');
+            return false;
+          }
+          if (isNaN(d1) || d1 < 0 || d1 > 100) {
+            showError('El primer descuento debe estar entre 0% y 100%.');
+            return false;
+          }
+          if (isNaN(d2) || d2 < 0 || (disc2Type === 'percent' && d2 > 100)) {
+            showError(disc2Type === 'percent' ? 'El descuento adicional debe estar entre 0% y 100%.' : 'El importe del cupón debe ser 0 o mayor.');
+            return false;
+          }
+          if (isNaN(tax) || tax < 0 || tax > 100) {
+            showError('El porcentaje de IVA debe estar entre 0% y 100%.');
+            return false;
+          }
+
+          var timing = getTaxTiming();
+          var afterD1 = orig * (1 - d1 / 100);
+          var discountedRaw = disc2Type === 'percent'
+            ? afterD1 * (1 - d2 / 100)
+            : Math.max(0, afterD1 - d2);
+
+          var effPct = orig > 0 ? ((orig - discountedRaw) / orig) * 100 : 0;
+          var finalPrice, totalSaved, taxAmount, subtotalDisplay, noteSaved, noteTax;
+
+          if (timing === 'after') {
+            subtotalDisplay = roundCents(discountedRaw);
+            taxAmount = roundCents(subtotalDisplay * (tax / 100));
+            finalPrice = roundCents(subtotalDisplay + taxAmount);
+            var origWithTax = roundCents(orig * (1 + tax / 100));
+            totalSaved = roundCents(Math.max(0, origWithTax - finalPrice));
+            var preTaxSaved = roundCents(Math.max(0, orig - subtotalDisplay));
+            resultLabel.textContent = tax > 0 ? 'Precio final (con IVA)' : 'Precio final';
+            noteSaved = tax > 0 ? fmtMoney(preTaxSaved) + ' antes de IVA (frente a ' + fmtMoney(origWithTax) + ' con IVA)' : 'Respecto a ' + fmtMoney(orig);
+            noteTax = fmtMoney(subtotalDisplay) + ' × ' + nfPct.format(tax) + '% de IVA';
+            resultSub.textContent = 'Original ' + fmtMoney(orig) + ' → Subtotal ' + fmtMoney(subtotalDisplay) + (tax > 0 ? ' + IVA ' + fmtMoney(taxAmount) : '');
+          } else {
+            finalPrice = roundCents(discountedRaw);
+            totalSaved = roundCents(Math.max(0, orig - finalPrice));
+            taxAmount = tax > 0 ? roundCents(finalPrice - finalPrice / (1 + tax / 100)) : 0;
+            subtotalDisplay = roundCents(finalPrice - taxAmount);
+            resultLabel.textContent = 'Precio final (IVA incluido)';
+            noteSaved = 'Ahorro sobre ' + fmtMoney(orig) + ' (IVA incluido)';
+            noteTax = tax > 0 ? 'IVA incluido (' + nfPct.format(tax) + '%)' : 'IVA 0%';
+            resultSub.textContent = 'Original ' + fmtMoney(orig) + ' → Final ' + fmtMoney(finalPrice) + (tax > 0 ? ' (incluye ' + fmtMoney(taxAmount) + ' de IVA)' : '');
+          }
+
+          resultValue.textContent = fmtMoney(finalPrice);
+          resultGrid.innerHTML =
+            metricHtml('Ahorro total', fmtMoney(totalSaved), noteSaved) +
+            metricHtml('Descuento efectivo', nfPct.format(effPct) + '%', 'Pagas el ' + nfPct.format(Math.max(0, 100 - effPct)) + '% del precio original') +
+            metricHtml(timing === 'after' ? 'Importe de IVA' : 'IVA incluido', fmtMoney(taxAmount), noteTax) +
+            metricHtml('Subtotal sin IVA', fmtMoney(subtotalDisplay), 'Base imponible tras descuentos');
+
+          lastCopyText = 'Resultado Calculadora de Descuentos e IVA\n' +
+            'Precio final: ' + fmtMoney(finalPrice) + '\n' +
+            'Ahorro total: ' + fmtMoney(totalSaved) + '\n' +
+            'Descuento efectivo: ' + nfPct.format(effPct) + '%\n' +
+            (timing === 'after' ? 'IVA (' + nfPct.format(tax) + '%): ' : 'IVA incluido (' + nfPct.format(tax) + '%): ') + fmtMoney(taxAmount) + '\n' +
+            'Subtotal sin IVA: ' + fmtMoney(subtotalDisplay);
+        } else {
+          var rOrig = parseFloat(revOrigEl.value);
+          var rSale = parseFloat(revSaleEl.value);
+          if (isNaN(rOrig) || rOrig <= 0) {
+            showError('Introduce un precio original mayor que 0.');
+            return false;
+          }
+          if (isNaN(rSale) || rSale < 0) {
+            showError('Introduce un precio con descuento igual o mayor que 0.');
+            return false;
+          }
+          var diff = rOrig - rSale;
+          var rate = (diff / rOrig) * 100;
+          var ratio = (rSale / rOrig) * 100;
+
+          if (diff >= 0) {
+            resultLabel.textContent = 'Porcentaje de descuento';
+            resultValue.textContent = nfPct.format(rate) + '% de descuento';
+            resultSub.textContent = fmtMoney(rOrig) + ' → ' + fmtMoney(rSale) + ' (Ahorras ' + fmtMoney(diff) + ')';
+            resultGrid.innerHTML =
+              metricHtml('Cantidad ahorrada', fmtMoney(diff), 'Diferencia respecto al precio original') +
+              metricHtml('Porcentaje pagado', nfPct.format(ratio) + '%', 'Proporción del precio original');
+            lastCopyText = 'Cálculo inverso de descuento\n' +
+              'Descuento: ' + nfPct.format(rate) + '%\n' +
+              'Ahorro: ' + fmtMoney(diff) + '\n' +
+              'Original: ' + fmtMoney(rOrig) + ' → Rebajado: ' + fmtMoney(rSale);
+          } else {
+            var inc = Math.abs(diff);
+            var incRate = (inc / rOrig) * 100;
+            resultLabel.textContent = 'Variación de precio (aumento)';
+            resultValue.textContent = '+' + nfPct.format(incRate) + '%';
+            resultSub.textContent = 'El precio final es ' + fmtMoney(inc) + ' más alto que el precio original.';
+            resultGrid.innerHTML =
+              metricHtml('Incremento', '+' + fmtMoney(inc), 'Diferencia respecto al precio original') +
+              metricHtml('Porcentaje del original', nfPct.format(ratio) + '%', 'Relación con el precio inicial');
+            lastCopyText = 'Cálculo inverso de descuento\nIncremento: +' + nfPct.format(incRate) + '% (+' + fmtMoney(inc) + ')';
+          }
+        }
+
+        resultPanel.hidden = false;
+        if (triggerDone) {
+          setMascotDone();
+        }
+        return true;
+      }
+
+      function switchMode(nextMode) {
+        mode = nextMode;
+        var isFwd = mode === 'forward';
+        tabForward.setAttribute('aria-selected', String(isFwd));
+        tabReverse.setAttribute('aria-selected', String(!isFwd));
+        panelForward.hidden = !isFwd;
+        panelReverse.hidden = isFwd;
+        setMascotWorking();
+        calculate(false);
+      }
+
+      tabForward.addEventListener('click', function () { switchMode('forward'); });
+      tabReverse.addEventListener('click', function () { switchMode('reverse'); });
+
+      currEurBtn.addEventListener('click', function () {
+        currency = 'EUR';
+        updateCurrencyUI();
+        setMascotWorking();
+        calculate(false);
+      });
+      currUsdBtn.addEventListener('click', function () {
+        currency = 'USD';
+        updateCurrencyUI();
+        setMascotWorking();
+        calculate(false);
+      });
+
+      form.querySelectorAll('[data-disc1]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          disc1El.value = btn.getAttribute('data-disc1');
+          syncPresetButtons();
+          setMascotWorking();
+          calculate(false);
+        });
+      });
+
+      form.querySelectorAll('[data-tax]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          taxRateEl.value = btn.getAttribute('data-tax');
+          syncPresetButtons();
+          setMascotWorking();
+          calculate(false);
+        });
+      });
+
+      function setDisc2Type(type) {
+        disc2Type = type;
+        d2PctBtn.setAttribute('aria-pressed', String(type === 'percent'));
+        d2AmtBtn.setAttribute('aria-pressed', String(type === 'fixed'));
+        disc2UnitEl.textContent = type === 'percent' ? '%' : (currency === 'EUR' ? '€' : '$');
+        if (type === 'percent') {
+          disc2El.max = '100';
+        } else {
+          disc2El.removeAttribute('max');
+        }
+        setMascotWorking();
+        calculate(false);
+      }
+
+      d2PctBtn.addEventListener('click', function () { setDisc2Type('percent'); });
+      d2AmtBtn.addEventListener('click', function () { setDisc2Type('fixed'); });
+
+      form.addEventListener('input', function () {
+        syncPresetButtons();
+        calculate(false);
+      });
+
+      form.addEventListener('change', function () {
+        syncPresetButtons();
+        calculate(false);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        currency = 'EUR';
+        origPriceEl.value = '100';
+        disc1El.value = '20';
+        disc2El.value = '10';
+        disc2Type = 'percent';
+        d2PctBtn.setAttribute('aria-pressed', 'true');
+        d2AmtBtn.setAttribute('aria-pressed', 'false');
+        disc2UnitEl.textContent = '%';
+        disc2El.max = '100';
+        taxRateEl.value = '21';
+        var aftRadio = form.querySelector('input[name="tax-timing"][value="after"]');
+        if (aftRadio) aftRadio.checked = true;
+        revOrigEl.value = '100';
+        revSaleEl.value = '72';
+        updateCurrencyUI();
+        syncPresetButtons();
+        setMascotWorking();
+        calculate(false);
+      });
+
+      function copyFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        var doneCopy = function () {
+          copyBtn.textContent = '¡Copiado!';
+          copyBtn.classList.add('copied');
+          setMascotDone();
+          setTimeout(function () {
+            copyBtn.textContent = 'Copiar resultado';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(doneCopy).catch(function () {
+            copyFallback(lastCopyText);
+            doneCopy();
+          });
+        } else {
+          copyFallback(lastCopyText);
+          doneCopy();
+        }
+      });
+
+      updateCurrencyUI();
+      syncPresetButtons();
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>

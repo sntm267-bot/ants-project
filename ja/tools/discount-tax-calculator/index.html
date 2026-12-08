@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>割引・セール価格計算機｜二重割引・消費税（8%・10%）込みの値段を簡単計算｜ants project</title>
+  <meta name="description" content="商品の定価から割引率（%OFF）、追加クーポン（重ね割引・定額引き）、消費税（8%・10%）を組み合わせた最終支払金額と節約額・実質割引率を瞬時に計算できる無料ツール。元の価格と割引後価格から割引率を逆算する機能も搭載。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/discount-tax-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/discount-tax-calculator/">
+  <meta property="og:title" content="割引・セール価格計算機｜二重割引・消費税（8%・10%）込みの値段を簡単計算 — ants project">
+  <meta property="og:description" content="割引率・追加クーポン・消費税を組み合わせた最終価格と実質割引率を瞬時に計算。割引率の逆算にも対応。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 44px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 36px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .inline-group {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .inline-group .input-with-unit {
+      flex: 1;
+      min-width: 0;
+    }
+    .segmented-mini {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .segmented-mini button {
+      appearance: none;
+      min-height: 38px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .segmented-mini button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .radio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .radio-chip input {
+      width: auto;
+      min-height: auto;
+      margin: 0;
+      accent-color: var(--accent);
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .metric-note {
+      margin-top: 3px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .example-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    .example-box strong {
+      color: var(--text);
+    }
+    @media (min-width: 600px) {
+      .result-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "割引・セール価格計算機",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "url": "https://ants-tools.com/ja/tools/discount-tax-calculator/",
+        "description": "商品の定価から割引率（%OFF）、追加クーポン（重ね割引・定額引き）、消費税（8%・10%）を組み合わせた最終支払金額と節約額・実質割引率を瞬時に計算できる無料ツール。元の価格と割引後価格から割引率を逆算する機能も搭載。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "「20%OFF＋さらに10%OFF」は合計30%OFFではないのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい、30%OFFではなく実質28%OFFになります。最初に20%OFFで元の価格の80%になり、その80%に対してさらに10%（全体の8%分）が引かれるため、合計の割引率は28%になります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "消費税は割引前と割引後のどちらにかかりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "日本の小売店やECサイトでは、原則として「割引後の価格」に対して消費税（10%または軽減税率8%）が加算されます。すでに税込表示の商品から割引される場合は、「すでに税込価格」を選択して計算してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "1円未満の端数はどのように処理されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "初期設定では日本の多くの店舗で採用されている「切り捨て」で計算しますが、端数処理の選択メニューから「四捨五入」「切り上げ」に切り替えて確認することもできます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "値札の元の価格とセール価格から何%OFFか逆算できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。上部のタブを「割引率の逆算」に切り替え、元の価格と割引後の価格を入力すると、正確な割引率（%OFF）と安くなった金額をすぐに確認できます。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/tools/discount-tax-calculator/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/tools/discount-tax-calculator/" lang="en">EN</a>
+        <a href="/es/tools/discount-tax-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="パンくずリスト">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">割引・セール価格計算機</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>割引・セール価格計算機</h1>
+        <p>割引率（%OFF）・重ね割引クーポン・消費税（8%・10%）をまとめて計算。元の価格とセール価格から割引率を逆算することもできます。</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">割引・セール価格計算フォーム</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="計算モードの切り替え">
+          <button type="button" class="mode-tab" id="tab-forward" role="tab" aria-selected="true" aria-controls="panel-forward">割引＆税込計算</button>
+          <button type="button" class="mode-tab" id="tab-reverse" role="tab" aria-selected="false" aria-controls="panel-reverse">割引率の逆算</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <!-- モードA：割引＆税込計算 -->
+          <div id="panel-forward" role="tabpanel" aria-labelledby="tab-forward">
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="orig-price">元の価格（定価）</label>
+                <div class="input-with-unit">
+                  <input id="orig-price" type="number" inputmode="decimal" min="0" step="any" value="10000" placeholder="例：10000" required>
+                  <span class="input-unit">円</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="disc-1">1つ目の割引率</label>
+                <div class="input-with-unit">
+                  <input id="disc-1" type="number" inputmode="decimal" min="0" max="100" step="any" value="20" placeholder="例：20">
+                  <span class="input-unit">%OFF</span>
+                </div>
+                <div class="preset-row" aria-label="よく使う割引率">
+                  <button type="button" class="preset-btn" data-disc1="10">10%</button>
+                  <button type="button" class="preset-btn is-active" data-disc1="20">20%</button>
+                  <button type="button" class="preset-btn" data-disc1="30">30%</button>
+                  <button type="button" class="preset-btn" data-disc1="50">50%</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="disc-2">追加割引・クーポン（任意）</label>
+                <div class="inline-group">
+                  <div class="input-with-unit">
+                    <input id="disc-2" type="number" inputmode="decimal" min="0" step="any" value="10" placeholder="0">
+                    <span class="input-unit" id="disc-2-unit">%OFF</span>
+                  </div>
+                  <div class="segmented-mini" role="group" aria-label="追加割引の単位">
+                    <button type="button" id="d2-type-pct" aria-pressed="true">%OFF</button>
+                    <button type="button" id="d2-type-amt" aria-pressed="false">円引き</button>
+                  </div>
+                </div>
+                <span class="field-hint">レジでさらに割引・クーポン適用があるときに入力</span>
+              </div>
+
+              <div class="form-field">
+                <label for="tax-rate">消費税率</label>
+                <div class="input-with-unit">
+                  <input id="tax-rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="10" placeholder="10">
+                  <span class="input-unit">%</span>
+                </div>
+                <div class="preset-row" aria-label="税率プリセット">
+                  <button type="button" class="preset-btn is-active" data-tax="10">10%（標準）</button>
+                  <button type="button" class="preset-btn" data-tax="8">8%（軽減税率）</button>
+                  <button type="button" class="preset-btn" data-tax="0">0%（税込価格から計算）</button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label>税金計算のタイミング</label>
+                <div class="radio-row">
+                  <label class="radio-chip">
+                    <input type="radio" name="tax-timing" value="after" checked>
+                    <span>割引後に課税（税抜価格）</span>
+                  </label>
+                  <label class="radio-chip">
+                    <input type="radio" name="tax-timing" value="included">
+                    <span>すでに税込価格</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="rounding-mode">1円未満の端数処理</label>
+                <select id="rounding-mode">
+                  <option value="floor" selected>切り捨て（一般的な店舗基準）</option>
+                  <option value="round">四捨五入</option>
+                  <option value="ceil">切り上げ</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- モードB：割引率の逆算 -->
+          <div id="panel-reverse" role="tabpanel" aria-labelledby="tab-reverse" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="rev-orig">元の価格（定価）</label>
+                <div class="input-with-unit">
+                  <input id="rev-orig" type="number" inputmode="decimal" min="0" step="any" value="10000" placeholder="例：10000">
+                  <span class="input-unit">円</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="rev-sale">割引後の価格（セール価格）</label>
+                <div class="input-with-unit">
+                  <input id="rev-sale" type="number" inputmode="decimal" min="0" step="any" value="7200" placeholder="例：7200">
+                  <span class="input-unit">円</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">計算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">リセット</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">最終支払金額（税込）</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="result-grid" class="result-grid"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol>
+          <li><strong>割引＆税込計算</strong>：商品の元の価格を入力し、1つ目の割引率（10%・20%・30%・50%ボタンまたは自由入力）を選びます。レジでの追加クーポンがある場合は「追加割引・クーポン」に%OFFまたは円引きを入力してください。</li>
+          <li><strong>消費税の設定</strong>：標準税率（10%）・軽減税率（8%）・非課税/税込計算（0%）を選び、元の価格が「税抜」か「すでに税込」かを指定して「計算する」を押します。</li>
+          <li><strong>割引率の逆算</strong>：上部の「割引率の逆算」タブに切り替え、元の価格とセール価格を入力すると「何%OFFか」「いくら安くなったか」がすぐわかります。</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式・仕組みの解説</h2>
+        <p>割引を2回重ねて適用する場合（例：セール20%OFF＋会員クーポンでさらに10%OFF）、2つの割引率を単純に足し算するのではなく、<strong>1回目の割引後の金額に対して2回目の割引を掛け算</strong>して計算します。</p>
+        <div class="example-box">
+          <strong>具体例：定価 10,000円（税抜）が「20%OFF＋さらに10%OFF」（消費税10%）の場合</strong><br>
+          1. 1回目の割引（20%OFF）：10,000円 × (1 − 0.20) ＝ 8,000円<br>
+          2. 2回目の割引（さらに10%OFF）：8,000円 × (1 − 0.10) ＝ <strong>7,200円</strong>（税抜）<br>
+          3. 実質割引率：(10,000 − 7,200) ÷ 10,000 × 100 ＝ <strong>28%OFF</strong>（30%OFFではありません）<br>
+          4. 消費税10%を加算：7,200円 × 1.10 ＝ <strong>7,920円</strong>（消費税 720円）
+        </div>
+        <ul>
+          <li><strong>重ね割引の計算式</strong>：割引後価格 ＝ 元の価格 × (1 − 割引率1 ÷ 100) × (1 − 割引率2 ÷ 100)</li>
+          <li><strong>定額クーポンの場合</strong>：割引後価格 ＝ 元の価格 × (1 − 割引率1 ÷ 100) − クーポン金額</li>
+          <li><strong>割引率の逆算式</strong>：割引率（%）＝ (元の価格 − 割引後の価格) ÷ 元の価格 × 100</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>よくある質問（FAQ）</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>「20%OFF＋さらに10%OFF」は合計30%OFFではないのですか？</summary>
+            <div class="faq-answer">はい、30%OFFではなく実質28%OFFになります。最初に20%OFFで元の価格の80%になり、その80%に対してさらに10%（全体の8%分）が引かれるため、合計の割引率は28%になります。</div>
+          </details>
+          <details class="faq-item">
+            <summary>消費税は割引前と割引後のどちらにかかりますか？</summary>
+            <div class="faq-answer">日本の小売店やECサイトでは、原則として「割引後の価格」に対して消費税（10%または軽減税率8%）が加算されます。すでに税込表示の商品から割引される場合は、「すでに税込価格」を選択して計算してください。</div>
+          </details>
+          <details class="faq-item">
+            <summary>1円未満の端数はどのように処理されますか？</summary>
+            <div class="faq-answer">初期設定では日本の多くの店舗で採用されている「切り捨て」で計算しますが、端数処理の選択メニューから「四捨五入」「切り上げ」に切り替えて確認することもできます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>値札の元の価格とセール価格から何%OFFか逆算できますか？</summary>
+            <div class="faq-answer">はい。上部のタブを「割引率の逆算」に切り替え、元の価格と割引後の価格を入力すると、正確な割引率（%OFF）と安くなった金額をすぐに確認できます。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/birthday-analyzer/">
+            <span class="tool-card-tag">日付・診断</span>
+            <h3>生年月日チェッカー</h3>
+            <p>生まれた曜日・満年齢・次の誕生日までの日数・12星座・干支・和暦・星座相性をまとめて算出します。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/paper-size-converter/">
+            <span class="tool-card-tag">紙・サイズ</span>
+            <h3>紙のサイズ・比率比較ツール</h3>
+            <p>A判・B判（JIS/ISO）・USレターなどの寸法・縦横比・面積と、拡大縮小コピーの倍率を比較できます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/screen-size-checker/">
+            <span class="tool-card-tag">画面・開発</span>
+            <h3>画面サイズ・アスペクト比チェッカー</h3>
+            <p>今の画面解像度・Viewport・アスペクト比・DPRを自動検出し、任意の解像度の比率計算もできます。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var el = function (id) { return document.getElementById(id); };
+      var form = el('tool-form');
+      var tabForward = el('tab-forward');
+      var tabReverse = el('tab-reverse');
+      var panelForward = el('panel-forward');
+      var panelReverse = el('panel-reverse');
+
+      var origPriceEl = el('orig-price');
+      var disc1El = el('disc-1');
+      var disc2El = el('disc-2');
+      var disc2UnitEl = el('disc-2-unit');
+      var d2PctBtn = el('d2-type-pct');
+      var d2AmtBtn = el('d2-type-amt');
+      var taxRateEl = el('tax-rate');
+      var roundingEl = el('rounding-mode');
+
+      var revOrigEl = el('rev-orig');
+      var revSaleEl = el('rev-sale');
+
+      var errEl = el('form-error');
+      var resultPanel = el('result-panel');
+      var resultLabel = el('result-label');
+      var resultValue = el('result-value');
+      var resultSub = el('result-sub');
+      var resultGrid = el('result-grid');
+      var copyBtn = el('copy-result-btn');
+      var resetBtn = el('reset-btn');
+
+      var mode = 'forward';
+      var disc2Type = 'percent';
+      var lastCopyText = '';
+
+      var nfInt = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 0 });
+      var nfPct = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 2 });
+
+      function fmtYen(n) {
+        return '¥' + nfInt.format(n);
+      }
+
+      function applyRound(val) {
+        var m = roundingEl.value;
+        if (m === 'round') return Math.round(val);
+        if (m === 'ceil') return Math.ceil(val - 1e-9);
+        return Math.floor(val + 1e-9);
+      }
+
+      function setMascotWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function setMascotDone() {
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+
+      function getTaxTiming() {
+        var checked = form.querySelector('input[name="tax-timing"]:checked');
+        return checked ? checked.value : 'after';
+      }
+
+      function syncPresetButtons() {
+        var d1 = parseFloat(disc1El.value);
+        var d1Btns = form.querySelectorAll('[data-disc1]');
+        d1Btns.forEach(function (b) {
+          b.classList.toggle('is-active', !isNaN(d1) && parseFloat(b.getAttribute('data-disc1')) === d1);
+        });
+        var t = parseFloat(taxRateEl.value);
+        var tBtns = form.querySelectorAll('[data-tax]');
+        tBtns.forEach(function (b) {
+          b.classList.toggle('is-active', !isNaN(t) && parseFloat(b.getAttribute('data-tax')) === t);
+        });
+      }
+
+      function showError(msg) {
+        errEl.textContent = msg;
+        errEl.hidden = false;
+        resultPanel.hidden = true;
+      }
+
+      function clearError() {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+
+      function metricHtml(label, val, note) {
+        return '<div class="metric-card">' +
+          '<div class="metric-label">' + label + '</div>' +
+          '<div class="metric-val">' + val + '</div>' +
+          (note ? '<div class="metric-note">' + note + '</div>' : '') +
+          '</div>';
+      }
+
+      function calculate(triggerDone) {
+        clearError();
+        if (mode === 'forward') {
+          var orig = parseFloat(origPriceEl.value);
+          var d1 = disc1El.value === '' ? 0 : parseFloat(disc1El.value);
+          var d2 = disc2El.value === '' ? 0 : parseFloat(disc2El.value);
+          var tax = taxRateEl.value === '' ? 0 : parseFloat(taxRateEl.value);
+
+          if (isNaN(orig) || orig <= 0) {
+            showError('元の価格には 0 より大きい数値を入力してください。');
+            return false;
+          }
+          if (isNaN(d1) || d1 < 0 || d1 > 100) {
+            showError('1つ目の割引率は 0〜100% の範囲で入力してください。');
+            return false;
+          }
+          if (isNaN(d2) || d2 < 0 || (disc2Type === 'percent' && d2 > 100)) {
+            showError(disc2Type === 'percent' ? '追加割引率は 0〜100% の範囲で入力してください。' : '追加割引額には 0 以上の数値を入力してください。');
+            return false;
+          }
+          if (isNaN(tax) || tax < 0 || tax > 100) {
+            showError('消費税率は 0〜100% の範囲で入力してください。');
+            return false;
+          }
+
+          var timing = getTaxTiming();
+          var afterD1 = orig * (1 - d1 / 100);
+          var discountedRaw = disc2Type === 'percent'
+            ? afterD1 * (1 - d2 / 100)
+            : Math.max(0, afterD1 - d2);
+
+          var effPct = orig > 0 ? ((orig - discountedRaw) / orig) * 100 : 0;
+          var finalPrice, totalSaved, taxAmount, subtotalDisplay, noteSaved, noteTax;
+
+          if (timing === 'after') {
+            subtotalDisplay = applyRound(discountedRaw);
+            taxAmount = applyRound(subtotalDisplay * (tax / 100));
+            finalPrice = subtotalDisplay + taxAmount;
+            var origWithTax = applyRound(orig) + applyRound(applyRound(orig) * (tax / 100));
+            totalSaved = Math.max(0, origWithTax - finalPrice);
+            var preTaxSaved = Math.max(0, applyRound(orig) - subtotalDisplay);
+            resultLabel.textContent = tax > 0 ? '最終支払金額（税込）' : '最終支払金額';
+            noteSaved = tax > 0 ? '税抜割引 ' + fmtYen(preTaxSaved) + '（定価税込 ' + fmtYen(origWithTax) + ' との差額）' : '定価 ' + fmtYen(applyRound(orig)) + ' との差額';
+            noteTax = '割引後価格 ' + fmtYen(subtotalDisplay) + ' × ' + nfPct.format(tax) + '%';
+            resultSub.textContent = '定価 ' + fmtYen(applyRound(orig)) + ' → 割引後 ' + fmtYen(subtotalDisplay) + (tax > 0 ? ' ＋ 消費税 ' + fmtYen(taxAmount) : '');
+          } else {
+            finalPrice = applyRound(discountedRaw);
+            totalSaved = Math.max(0, applyRound(orig) - finalPrice);
+            taxAmount = tax > 0 ? applyRound(finalPrice - finalPrice / (1 + tax / 100)) : 0;
+            subtotalDisplay = finalPrice - taxAmount;
+            resultLabel.textContent = '最終支払金額（税込価格から割引）';
+            noteSaved = '元の税込価格 ' + fmtYen(applyRound(orig)) + ' との差額';
+            noteTax = tax > 0 ? '内税相当額（税率 ' + nfPct.format(tax) + '%）' : '税率 0%';
+            resultSub.textContent = '税込 ' + fmtYen(applyRound(orig)) + ' → 割引後 ' + fmtYen(finalPrice) + (tax > 0 ? '（うち消費税相当 ' + fmtYen(taxAmount) + '）' : '');
+          }
+
+          resultValue.textContent = fmtYen(finalPrice);
+          resultGrid.innerHTML =
+            metricHtml('合計節約額', fmtYen(totalSaved), noteSaved) +
+            metricHtml('実質割引率', nfPct.format(effPct) + '% OFF', '元の価格の ' + nfPct.format(Math.max(0, 100 - effPct)) + '% で購入') +
+            metricHtml(timing === 'after' ? '消費税額' : '内税相当額', fmtYen(taxAmount), noteTax) +
+            metricHtml('税抜価格（割引後）', fmtYen(subtotalDisplay), '割引適用後の本体価格');
+
+          lastCopyText = '【割引・セール価格計算結果】\n' +
+            '最終支払金額: ' + fmtYen(finalPrice) + '\n' +
+            '合計節約額: ' + fmtYen(totalSaved) + '\n' +
+            '実質割引率: ' + nfPct.format(effPct) + '% OFF\n' +
+            (timing === 'after' ? '消費税額(' + nfPct.format(tax) + '%): ' : '内税相当額(' + nfPct.format(tax) + '%): ') + fmtYen(taxAmount) + '\n' +
+            '税抜割引後価格: ' + fmtYen(subtotalDisplay);
+        } else {
+          var rOrig = parseFloat(revOrigEl.value);
+          var rSale = parseFloat(revSaleEl.value);
+          if (isNaN(rOrig) || rOrig <= 0) {
+            showError('元の価格には 0 より大きい数値を入力してください。');
+            return false;
+          }
+          if (isNaN(rSale) || rSale < 0) {
+            showError('割引後の価格には 0 以上の数値を入力してください。');
+            return false;
+          }
+          var diff = rOrig - rSale;
+          var rate = (diff / rOrig) * 100;
+          var ratio = (rSale / rOrig) * 100;
+
+          if (diff >= 0) {
+            resultLabel.textContent = '算出された割引率';
+            resultValue.textContent = nfPct.format(rate) + '% OFF';
+            resultSub.textContent = fmtYen(applyRound(rOrig)) + ' → ' + fmtYen(applyRound(rSale)) + '（' + fmtYen(applyRound(diff)) + ' お得）';
+            resultGrid.innerHTML =
+              metricHtml('安くなった金額', fmtYen(applyRound(diff)), '元の価格との差額') +
+              metricHtml('元の価格に対する割合', nfPct.format(ratio) + '%', '支払う割合');
+            lastCopyText = '【割引率の逆算結果】\n' +
+              '割引率: ' + nfPct.format(rate) + '% OFF\n' +
+              '安くなった金額: ' + fmtYen(applyRound(diff)) + '\n' +
+              '元の価格: ' + fmtYen(applyRound(rOrig)) + ' → 割引後: ' + fmtYen(applyRound(rSale));
+          } else {
+            var inc = Math.abs(diff);
+            var incRate = (inc / rOrig) * 100;
+            resultLabel.textContent = '価格の変動（値上がり）';
+            resultValue.textContent = '+' + nfPct.format(incRate) + '% 増';
+            resultSub.textContent = '割引後の価格が元の価格より ' + fmtYen(applyRound(inc)) + ' 高くなっています。';
+            resultGrid.innerHTML =
+              metricHtml('高くなった金額', '+' + fmtYen(applyRound(inc)), '元の価格との差額') +
+              metricHtml('元の価格に対する割合', nfPct.format(ratio) + '%', '値上がり後の割合');
+            lastCopyText = '【割引率の逆算結果】\n価格変動: +' + nfPct.format(incRate) + '%（+' + fmtYen(applyRound(inc)) + '）';
+          }
+        }
+
+        resultPanel.hidden = false;
+        if (triggerDone) {
+          setMascotDone();
+        }
+        return true;
+      }
+
+      function switchMode(nextMode) {
+        mode = nextMode;
+        var isFwd = mode === 'forward';
+        tabForward.setAttribute('aria-selected', String(isFwd));
+        tabReverse.setAttribute('aria-selected', String(!isFwd));
+        panelForward.hidden = !isFwd;
+        panelReverse.hidden = isFwd;
+        setMascotWorking();
+        calculate(false);
+      }
+
+      tabForward.addEventListener('click', function () { switchMode('forward'); });
+      tabReverse.addEventListener('click', function () { switchMode('reverse'); });
+
+      form.querySelectorAll('[data-disc1]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          disc1El.value = btn.getAttribute('data-disc1');
+          syncPresetButtons();
+          setMascotWorking();
+          calculate(false);
+        });
+      });
+
+      form.querySelectorAll('[data-tax]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var val = btn.getAttribute('data-tax');
+          taxRateEl.value = val;
+          if (val === '0') {
+            var incRadio = form.querySelector('input[name="tax-timing"][value="included"]');
+            if (incRadio) incRadio.checked = true;
+          } else {
+            var aftRadio = form.querySelector('input[name="tax-timing"][value="after"]');
+            if (aftRadio) aftRadio.checked = true;
+          }
+          syncPresetButtons();
+          setMascotWorking();
+          calculate(false);
+        });
+      });
+
+      function setDisc2Type(type) {
+        disc2Type = type;
+        d2PctBtn.setAttribute('aria-pressed', String(type === 'percent'));
+        d2AmtBtn.setAttribute('aria-pressed', String(type === 'fixed'));
+        disc2UnitEl.textContent = type === 'percent' ? '%OFF' : '円引き';
+        if (type === 'percent') {
+          disc2El.max = '100';
+        } else {
+          disc2El.removeAttribute('max');
+        }
+        setMascotWorking();
+        calculate(false);
+      }
+
+      d2PctBtn.addEventListener('click', function () { setDisc2Type('percent'); });
+      d2AmtBtn.addEventListener('click', function () { setDisc2Type('fixed'); });
+
+      form.addEventListener('input', function () {
+        syncPresetButtons();
+        calculate(false);
+      });
+
+      form.addEventListener('change', function () {
+        syncPresetButtons();
+        calculate(false);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        origPriceEl.value = '10000';
+        disc1El.value = '20';
+        disc2El.value = '10';
+        disc2Type = 'percent';
+        d2PctBtn.setAttribute('aria-pressed', 'true');
+        d2AmtBtn.setAttribute('aria-pressed', 'false');
+        disc2UnitEl.textContent = '%OFF';
+        disc2El.max = '100';
+        taxRateEl.value = '10';
+        var aftRadio = form.querySelector('input[name="tax-timing"][value="after"]');
+        if (aftRadio) aftRadio.checked = true;
+        roundingEl.value = 'floor';
+        revOrigEl.value = '10000';
+        revSaleEl.value = '7200';
+        syncPresetButtons();
+        setMascotWorking();
+        calculate(false);
+      });
+
+      function copyFallback(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        var doneCopy = function () {
+          copyBtn.textContent = 'コピーしました！';
+          copyBtn.classList.add('copied');
+          setMascotDone();
+          setTimeout(function () {
+            copyBtn.textContent = '結果をコピー';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(doneCopy).catch(function () {
+            copyFallback(lastCopyText);
+            doneCopy();
+          });
+        } else {
+          copyFallback(lastCopyText);
+          doneCopy();
+        }
+      });
+
+      // Initial render without touching mascot (keeps mascot in idle on page load)
+      syncPresetButtons();
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>

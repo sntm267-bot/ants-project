@@ -3,7 +3,7 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://ants-project.example.com/ja/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://ants-project.example.com/en/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/"/>
@@ -21,7 +21,7 @@
   </url>
   <url>
     <loc>https://ants-project.example.com/es/</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/"/>
@@ -54,6 +54,33 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/birthday-analyzer/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/birthday-analyzer/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/birthday-analyzer/"/>
+  </url>
+  <url>
+    <loc>https://ants-project.example.com/ja/tools/discount-tax-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
+  </url>
+  <url>
+    <loc>https://ants-project.example.com/en/tools/discount-tax-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
+  </url>
+  <url>
+    <loc>https://ants-project.example.com/es/tools/discount-tax-calculator/</loc>
+    <lastmod>2026-12-08</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-project.example.com/ja/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-project.example.com/es/tools/discount-tax-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-project.example.com/en/tools/discount-tax-calculator/"/>
   </url>
   <url>
     <loc>https://ants-project.example.com/ja/tools/paper-size-converter/</loc>
