@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>睡眠サイクル計算機｜起きる時間・寝る時間からベストな睡眠時刻を計算｜ants project</title>
+  <meta name="description" content="90分の睡眠サイクルと入眠までの時間（15分）をもとに、起きる時間から逆算したおすすめの就寝時刻や、今から寝る場合のベストな起床時刻、20分・90分のパワーナップ（仮眠）終了時刻を簡単に計算できる無料ツールです。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <meta property="og:title" content="睡眠サイクル計算機｜起きる時間・寝る時間からベストな睡眠時刻を計算 — ants project">
+  <meta property="og:description" content="睡眠サイクル（90分）と入眠時間（15分）から、すっきり目覚めやすい就寝・起床時刻やパワーナップ時刻を一覧で算出します。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    @media (min-width: 560px) {
+      .mode-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .time-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .time-input-row input[type="time"] {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+    .now-btn {
+      appearance: none;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .now-btn:hover {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 36px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .advanced-settings {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+    .advanced-settings summary {
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .advanced-settings summary::-webkit-details-marker {
+      display: none;
+    }
+    .advanced-settings summary::after {
+      content: "+";
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    .advanced-settings[open] summary::after {
+      content: "−";
+    }
+    .advanced-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 44px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 560px) {
+      .cycle-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .cycle-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cycle-card--recommended {
+      border-color: var(--accent);
+      border-width: 1.5px;
+    }
+    .cycle-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .cycle-badge--rec {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .cycle-time-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-day {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .cycle-time {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .cycle-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .formula-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      margin: 12px 0;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "睡眠サイクル計算機",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "url": "https://ants-tools.com/ja/tools/sleep-cycle-calculator/",
+        "description": "90分の睡眠サイクルと入眠までの時間（15分）をもとに、起きる時間から逆算したおすすめの就寝時刻や、今から寝る場合のベストな起床時刻、パワーナップ（仮眠）終了時刻を計算できる無料ツールです。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "睡眠サイクルは本当に誰でも90分なのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "90分はあくまで成人の一般的な平均値です。実際には個人差やその日の体調によって75分〜110分程度の幅があります。本ツールの詳細設定から1サイクルの長さを変更できるため、ご自身の目覚めやすい間隔に合わせて微調整して活用してください。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "なぜ「寝つくまでの時間（15分）」を計算に含めるのですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "布団やベッドに入ってから実際に眠りにつくまでの時間（入眠潜時）は、健康な成人で平均10〜20分程度といわれています。ベッドに入る時刻と入眠時刻のズレをあらかじめ15分見込んでおくことで、サイクルの区切りに近いタイミングで目覚めやすくなります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "昼寝（パワーナップ）は20分と90分のどちらを選ぶべきですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "仕事や勉強の合間に頭をすっきりさせたい場合は、深い眠りに入る前に起きる「20分（パワーナップ）」がおすすめです。夜間の睡眠不足が大きい休日などにしっかり回復したい場合は、1サイクルを完結させる「90分仮眠」を選ぶと目覚めのだるさを抑えやすくなります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "毎日何サイクル（何時間）眠るのが理想的ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "多くの成人にとって適切な睡眠時間は7〜9時間程度とされており、90分サイクルに当てはめると「5サイクル（7.5時間）」または「6サイクル（9時間）」が推奨の目安になります。ただし最適な睡眠時間には個人差があるため、日中に眠気が出ない時間を目安にしてください。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/tools/sleep-cycle-calculator/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/tools/sleep-cycle-calculator/" lang="en">EN</a>
+        <a href="/es/tools/sleep-cycle-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="パンくずリスト">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">睡眠サイクル計算機</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>睡眠サイクル計算機</h1>
+        <p>起きる時間からの逆算・今から寝る場合の起床時刻・パワーナップ（仮眠）の目安を、90分サイクルと入眠時間から一括計算します。</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">睡眠サイクル計算フォーム</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="計算モードの切り替え">
+          <button type="button" class="mode-tab" role="tab" id="tab-wake" data-mode="wake" aria-selected="true">起きたい時刻から逆算</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-sleep" data-mode="sleep" aria-selected="false">今から寝る・就寝指定</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-nap" data-mode="nap" aria-selected="false">仮眠（パワーナップ）</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="base-time" id="time-label">起きたい時刻（24時間表記）</label>
+              <div class="time-input-row">
+                <input id="base-time" type="time" value="07:00" required>
+                <button type="button" id="set-now-btn" class="now-btn" hidden>現在時刻をセット</button>
+              </div>
+              <span class="field-hint" id="time-hint">例：朝 07:00 に起きたい場合、何時にベッドに入るべきかを逆算します。</span>
+              <div class="preset-row" id="wake-presets" aria-label="よくある起床時刻のプリセット">
+                <button type="button" class="preset-btn" data-time="06:00">06:00</button>
+                <button type="button" class="preset-btn" data-time="06:30">06:30</button>
+                <button type="button" class="preset-btn is-active" data-time="07:00">07:00</button>
+                <button type="button" class="preset-btn" data-time="07:30">07:30</button>
+                <button type="button" class="preset-btn" data-time="08:00">08:00</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="advanced-settings" id="advanced-settings">
+            <summary>詳細設定（入眠時間：15分 ／ 1サイクル：90分）</summary>
+            <div class="advanced-body">
+              <div class="form-grid form-grid--2col" style="margin-top: 10px;">
+                <div class="form-field">
+                  <label for="latency-min">入眠にかかる時間</label>
+                  <div class="input-with-unit">
+                    <input id="latency-min" type="number" min="0" max="60" step="1" value="15" inputmode="numeric">
+                    <span class="input-unit">分</span>
+                  </div>
+                  <span class="field-hint">0〜60分（標準：15分）</span>
+                </div>
+                <div class="form-field">
+                  <label for="cycle-min">1サイクルの長さ</label>
+                  <div class="input-with-unit">
+                    <input id="cycle-min" type="number" min="75" max="110" step="5" value="90" inputmode="numeric">
+                    <span class="input-unit">分</span>
+                  </div>
+                  <span class="field-hint">75〜110分（標準：90分）</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">計算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">初期値に戻す</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">おすすめの就寝時刻（ベッドに入る目安）</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="cycle-grid" class="cycle-grid"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol>
+          <li>上部のタブから<strong>「起きたい時刻から逆算」「今から寝る・就寝指定」「仮眠（パワーナップ）」</strong>の3つのモードを選びます。</li>
+          <li>時刻を入力します（プリセット時刻や「現在時刻をセット」ボタンも利用できます）。必要に応じて「詳細設定」から入眠時間（0〜60分）や1サイクルの長さ（75〜110分）を調整してください。</li>
+          <li><strong>「計算する」</strong>を押すと、6〜3サイクル（仮眠モードでは20分・90分）の時刻候補がカード形式で表示されます。アラーム設定のメモとして使いたい場合は<strong>「結果をコピー」</strong>ボタンで一覧をそのままコピーできます。</li>
+        </ol>
+        <div class="notice-box">
+          <strong>ご注意：</strong>本ツールの計算結果は、一般的な睡眠サイクルの平均値（90分）をもとにした生活リズム作りの目安です。医療的な診断や治療を目的としたものではありません。強い不眠や日中の過度な眠気が続く場合は、医療機関へご相談ください。
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式・仕組みの解説</h2>
+        <p>人の睡眠は、脳と体を深く休める<strong>「ノンレム睡眠」</strong>と、記憶の整理などを行う浅い<strong>「レム睡眠」</strong>が交互に繰り返されます。この1セットが<strong>「睡眠サイクル」</strong>と呼ばれ、成人ではおよそ90分がひとつの目安とされています。</p>
+        <p>深いノンレム睡眠の途中で無理に起きると強いだるさ（睡眠慣性）を感じやすいため、サイクルの終わりに近い浅い眠りのタイミングでアラームを鳴らすと、比較的すっきり目覚めやすくなります。さらに、ベッドに入ってから実際に眠りにつくまでの時間（<strong>入眠潜時：平均約15分</strong>）を加味して計算しています。</p>
+        <div class="formula-box">
+          <strong>起きたい時刻から逆算：</strong> 就寝時刻 ＝ 起床時刻 −（サイクル数 × 1サイクルの長さ ＋ 入眠時間）<br>
+          <strong>寝る時刻から計算：</strong> 起床時刻 ＝ 就寝時刻 ＋ 入眠時間 ＋（サイクル数 × 1サイクルの長さ）<br>
+          <strong>仮眠（パワーナップ）：</strong> 起床時刻 ＝ 仮眠開始時刻 ＋ 入眠時間 ＋ 20分（または1サイクル）
+        </div>
+        <p><strong>計算例：</strong>朝 <strong>07:00</strong> に起きたい場合（1サイクル90分・入眠15分）、成人に推奨される5サイクル（7時間30分）を確保するには 7時間45分前にベッドに入る必要があるため、前日の <strong>23:15</strong> がおすすめの就寝時刻になります。</p>
+      </section>
+
+      <section class="content-section">
+        <h2>よくある質問（FAQ）</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>睡眠サイクルは本当に誰でも90分なのですか？</summary>
+            <div class="faq-answer">90分はあくまで成人の一般的な平均値です。実際には個人差やその日の体調によって75分〜110分程度の幅があります。本ツールの詳細設定から1サイクルの長さを変更できるため、ご自身の目覚めやすい間隔に合わせて微調整して活用してください。</div>
+          </details>
+          <details class="faq-item">
+            <summary>なぜ「寝つくまでの時間（15分）」を計算に含めるのですか？</summary>
+            <div class="faq-answer">布団やベッドに入ってから実際に眠りにつくまでの時間（入眠潜時）は、健康な成人で平均10〜20分程度といわれています。ベッドに入る時刻と入眠時刻のズレをあらかじめ15分見込んでおくことで、サイクルの区切りに近いタイミングで目覚めやすくなります。</div>
+          </details>
+          <details class="faq-item">
+            <summary>昼寝（パワーナップ）は20分と90分のどちらを選ぶべきですか？</summary>
+            <div class="faq-answer">仕事や勉強の合間に頭をすっきりさせたい場合は、深い眠りに入る前に起きる「20分（パワーナップ）」がおすすめです。夜間の睡眠不足が大きい休日などにしっかり回復したい場合は、1サイクルを完結させる「90分仮眠」を選ぶと目覚めのだるさを抑えやすくなります。</div>
+          </details>
+          <details class="faq-item">
+            <summary>毎日何サイクル（何時間）眠るのが理想的ですか？</summary>
+            <div class="faq-answer">多くの成人にとって適切な睡眠時間は7〜9時間程度とされており、90分サイクルに当てはめると「5サイクル（7.5時間）」または「6サイクル（9時間）」が推奨の目安になります。ただし最適な睡眠時間には個人差があるため、日中に眠気が出ない時間を目安にしてください。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/birthday-analyzer/">
+            <span class="tool-card-tag">日付・診断</span>
+            <h3>生年月日チェッカー</h3>
+            <p>生まれた曜日・満年齢・次の誕生日までの日数・12星座・干支・和暦をまとめて算出します。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">買物・税金</span>
+            <h3>割引・セール価格計算機</h3>
+            <p>割引率（%OFF）・重ね割引クーポン・消費税込みの最終支払金額を瞬時に計算します。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/screen-size-checker/">
+            <span class="tool-card-tag">画面・開発</span>
+            <h3>画面サイズ・アスペクト比チェッカー</h3>
+            <p>今の画面解像度・Viewport・アスペクト比・DPRを自動検出し、比率計算もできます。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var mode = 'wake';
+      var form = document.getElementById('tool-form');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.mode-tab'));
+      var baseTimeInput = document.getElementById('base-time');
+      var timeLabel = document.getElementById('time-label');
+      var timeHint = document.getElementById('time-hint');
+      var setNowBtn = document.getElementById('set-now-btn');
+      var wakePresets = document.getElementById('wake-presets');
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset-btn'));
+      var latencyInput = document.getElementById('latency-min');
+      var cycleInput = document.getElementById('cycle-min');
+      var advSummary = document.querySelector('#advanced-settings summary');
+      var errorEl = document.getElementById('form-error');
+      var resultPanel = document.getElementById('result-panel');
+      var resultLabel = document.getElementById('result-label');
+      var resultValue = document.getElementById('result-value');
+      var resultSub = document.getElementById('result-sub');
+      var cycleGrid = document.getElementById('cycle-grid');
+      var copyBtn = document.getElementById('copy-result-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var lastCopyText = '';
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function getNowTimeStr() {
+        var now = new Date();
+        return pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      }
+
+      function parseTimeToMin(str) {
+        if (!str || str.indexOf(':') === -1) return null;
+        var parts = str.split(':');
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return h * 60 + m;
+      }
+
+      function formatTime24(totalMin) {
+        var norm = ((totalMin % 1440) + 1440) % 1440;
+        var h = Math.floor(norm / 60);
+        var m = norm % 60;
+        return pad2(h) + ':' + pad2(m);
+      }
+
+      function formatDurationJa(mins) {
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        if (h === 0) return m + '分';
+        if (m === 0) return h + '時間';
+        return h + '時間' + m + '分';
+      }
+
+      function setMascot(state) {
+        if (window.Mascot) {
+          window.Mascot.setState(state);
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function updateAdvSummary() {
+        var lat = latencyInput.value || '15';
+        var cyc = cycleInput.value || '90';
+        advSummary.textContent = '詳細設定（入眠時間：' + lat + '分 ／ 1サイクル：' + cyc + '分）';
+      }
+
+      function updatePresetHighlight() {
+        var val = baseTimeInput.value;
+        presetBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-time') === val);
+        });
+      }
+
+      function switchMode(newMode, triggerMascot) {
+        mode = newMode;
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t.getAttribute('data-mode') === mode ? 'true' : 'false');
+        });
+        if (mode === 'wake') {
+          timeLabel.textContent = '起きたい時刻（24時間表記）';
+          timeHint.textContent = '例：朝 07:00 に起きたい場合、何時にベッドに入るべきかを逆算します。';
+          setNowBtn.hidden = true;
+          wakePresets.hidden = false;
+          if (!baseTimeInput.value) baseTimeInput.value = '07:00';
+        } else if (mode === 'sleep') {
+          timeLabel.textContent = '寝る時刻（ベッドに入る時刻）';
+          timeHint.textContent = '「現在時刻をセット」を押すと、今すぐ寝る場合のベストな起床時刻を計算します。';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = '現在時刻をセット（今すぐ寝る）';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        } else {
+          timeLabel.textContent = '仮眠を始める時刻';
+          timeHint.textContent = '20分のパワーナップと、90分（1サイクル）仮眠の推奨起床時刻を算出します。';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = '現在時刻をセット（今すぐ仮眠）';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetHighlight();
+        calculate(false);
+        if (triggerMascot) setMascot('working');
+      }
+
+      function calculate(markDone) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+
+        var baseMin = parseTimeToMin(baseTimeInput.value);
+        var latency = parseInt(latencyInput.value, 10);
+        var cycleLen = parseInt(cycleInput.value, 10);
+
+        if (baseMin === null) {
+          errorEl.textContent = '有効な時刻を入力してください。';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(latency) || latency < 0 || latency > 60) {
+          errorEl.textContent = '入眠にかかる時間は 0〜60分 の範囲で入力してください。';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(cycleLen) || cycleLen < 75 || cycleLen > 110) {
+          errorEl.textContent = '1サイクルの長さは 75〜110分 の範囲で入力してください。';
+          errorEl.hidden = false;
+          return;
+        }
+
+        updateAdvSummary();
+        cycleGrid.innerHTML = '';
+        var copyLines = [];
+
+        if (mode === 'wake') {
+          resultLabel.textContent = 'おすすめの就寝時刻（ベッドに入る目安）';
+          var cycles = [6, 5, 4, 3];
+          var recTimes = [];
+          copyLines.push('【睡眠サイクル計算結果（起床 ' + baseTimeInput.value + ' から逆算）】');
+          copyLines.push('設定：1サイクル ' + cycleLen + '分 ／ 入眠 ' + latency + '分');
+
+          cycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawBed = baseMin - (sleepMin + latency);
+            var dayTag = rawBed < 0 ? '前日' : '当日';
+            var timeStr = formatTime24(rawBed);
+            var isRec = c === 5 || c === 6;
+            if (isRec) recTimes.push(dayTag + ' ' + timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + 'サイクル（睡眠 ' + formatDurationJa(sleepMin) + '）</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">推奨</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? '成人に推奨される十分な睡眠時間です。' : '短めの睡眠です。忙しい日の目安に。') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('・' + c + 'サイクル（' + formatDurationJa(sleepMin) + '）：' + dayTag + ' ' + timeStr + (isRec ? ' 【推奨】' : ''));
+          });
+
+          resultValue.textContent = recTimes.join(' ／ ');
+          resultSub.textContent = baseTimeInput.value + ' 起床の場合（入眠時間 ' + latency + '分・1サイクル ' + cycleLen + '分で計算）';
+        } else if (mode === 'sleep') {
+          resultLabel.textContent = 'おすすめの起床時刻（アラーム設定の目安）';
+          var sleepCycles = [6, 5, 4, 3];
+          var wakeRecs = [];
+          copyLines.push('【睡眠サイクル計算結果（就寝 ' + baseTimeInput.value + ' から計算）】');
+          copyLines.push('設定：1サイクル ' + cycleLen + '分 ／ 入眠 ' + latency + '分');
+
+          sleepCycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawWake = baseMin + latency + sleepMin;
+            var dayTag = rawWake >= 1440 ? '翌日' : '当日';
+            var timeStr = formatTime24(rawWake);
+            var isRec = c === 5 || c === 6;
+            if (isRec) wakeRecs.push(dayTag + ' ' + timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + 'サイクル（睡眠 ' + formatDurationJa(sleepMin) + '）</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">推奨</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? '成人に推奨される十分な睡眠時間です。' : '短めの睡眠です。すっきり起きやすい区切りです。') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('・' + c + 'サイクル（' + formatDurationJa(sleepMin) + '）：' + dayTag + ' ' + timeStr + (isRec ? ' 【推奨】' : ''));
+          });
+
+          resultValue.textContent = wakeRecs.join(' ／ ');
+          resultSub.textContent = baseTimeInput.value + ' にベッドに入る場合（入眠時間 ' + latency + '分・1サイクル ' + cycleLen + '分で計算）';
+        } else {
+          resultLabel.textContent = '仮眠（パワーナップ）のおすすめ起床時刻';
+          var naps = [
+            {
+              title: 'パワーナップ（20分）',
+              badge: '午後のリフレッシュに推奨',
+              mins: 20,
+              desc: '深い眠りに入る前に起きることで、だるさを残さず集中力を回復します。'
+            },
+            {
+              title: '1サイクル仮眠（' + cycleLen + '分）',
+              badge: '睡眠不足の回復に',
+              mins: cycleLen,
+              desc: 'ノンレム・レム睡眠を1周して起きるため、しっかり疲れを取りたい日に向いています。'
+            }
+          ];
+          copyLines.push('【仮眠（パワーナップ）計算結果（開始 ' + baseTimeInput.value + '）】');
+          copyLines.push('設定：入眠 ' + latency + '分 ／ 1サイクル ' + cycleLen + '分');
+
+          var napSummary = [];
+          naps.forEach(function (n, idx) {
+            var rawWake = baseMin + latency + n.mins;
+            var dayTag = rawWake >= 1440 ? '翌日' : '当日';
+            var timeStr = formatTime24(rawWake);
+            napSummary.push(n.mins + '分：' + timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (idx === 0 ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + n.title + '</span>' +
+                '<span class="cycle-badge' + (idx === 0 ? ' cycle-badge--rec' : '') + '">' + n.badge + '</span>' +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' + n.desc + '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('・' + n.title + '：' + dayTag + ' ' + timeStr);
+          });
+
+          resultValue.textContent = napSummary.join(' ／ ');
+          resultSub.textContent = baseTimeInput.value + ' に仮眠開始（入眠時間 ' + latency + '分を含む目安。すぐ寝つける場合は詳細設定で調整できます）';
+        }
+
+        lastCopyText = copyLines.join('\n');
+        resultPanel.hidden = false;
+        if (markDone) setMascot('done');
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchMode(tab.getAttribute('data-mode'), true);
+        });
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          baseTimeInput.value = btn.getAttribute('data-time');
+          updatePresetHighlight();
+          calculate(true);
+        });
+      });
+
+      setNowBtn.addEventListener('click', function () {
+        baseTimeInput.value = getNowTimeStr();
+        calculate(true);
+      });
+
+      baseTimeInput.addEventListener('input', function () {
+        updatePresetHighlight();
+        calculate(false);
+        setMascot('working');
+      });
+
+      latencyInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      cycleInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        latencyInput.value = '15';
+        cycleInput.value = '90';
+        updateAdvSummary();
+        if (mode === 'wake') {
+          baseTimeInput.value = '07:00';
+        } else {
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetHighlight();
+        calculate(false);
+        setMascot('working');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        function showCopied() {
+          var orig = copyBtn.textContent;
+          copyBtn.textContent = 'コピーしました';
+          copyBtn.classList.add('copied');
+          setMascot('done');
+          setTimeout(function () {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(showCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = lastCopyText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          showCopied();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+
+      // Initial render without changing mascot from idle
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>

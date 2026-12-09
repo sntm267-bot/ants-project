@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleep Cycle Calculator | Best Bedtime &amp; Wake-Up Time｜ants project</title>
+  <meta name="description" content="Calculate your ideal bedtime or wake-up time based on 90-minute sleep cycles and 15-minute sleep latency. Includes a Power Nap (20 min / 90 min) calculator and 12h/24h format toggle.">
+  <link rel="canonical" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <meta property="og:title" content="Sleep Cycle Calculator | Best Bedtime &amp; Wake-Up Time — ants project">
+  <meta property="og:description" content="Find the best time to fall asleep, wake up refreshed, or take a 20-minute power nap based on natural 90-minute sleep cycles.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    @media (min-width: 560px) {
+      .mode-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .format-toggle {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .format-toggle button {
+      appearance: none;
+      min-height: 32px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .format-toggle button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .time-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .time-input-row input[type="time"] {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+    .now-btn {
+      appearance: none;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .now-btn:hover {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 36px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .advanced-settings {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+    .advanced-settings summary {
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .advanced-settings summary::-webkit-details-marker {
+      display: none;
+    }
+    .advanced-settings summary::after {
+      content: "+";
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    .advanced-settings[open] summary::after {
+      content: "−";
+    }
+    .advanced-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 48px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 560px) {
+      .cycle-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .cycle-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cycle-card--recommended {
+      border-color: var(--accent);
+      border-width: 1.5px;
+    }
+    .cycle-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .cycle-badge--rec {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .cycle-time-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-day {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .cycle-time {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .cycle-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .formula-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      margin: 12px 0;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Sleep Cycle Calculator",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": "https://ants-tools.com/en/tools/sleep-cycle-calculator/",
+        "description": "Calculate your ideal bedtime or wake-up time based on 90-minute sleep cycles and 15-minute sleep latency. Includes a Power Nap calculator and 12h/24h format toggle.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is every sleep cycle always exactly 90 minutes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "90 minutes is a widely used average for healthy adults, though individual cycles naturally range between 75 and 110 minutes depending on age and sleep stage. You can adjust the cycle length under Advanced Settings to fine-tune the results to your own rhythm."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the calculator add 15 minutes to fall asleep?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Most healthy adults take about 10 to 20 minutes to fall asleep after getting into bed, known as sleep latency. Including a 15-minute buffer helps align your alarm with the end of a light sleep phase rather than waking you mid-cycle."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many hours or cycles of sleep do adults need?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Public health guidelines such as the CDC recommend 7 to 9 hours of sleep per night for most adults. Using 90-minute cycles, that corresponds to 5 cycles (7.5 hours) or 6 cycles (9 hours), which are highlighted as Recommended in this calculator."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I take a 20-minute power nap or a 90-minute nap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A 20-minute power nap keeps you in light sleep so you wake up alert without grogginess—ideal for an afternoon boost. A 90-minute nap completes one full sleep cycle (including deep and REM sleep) and is better when catching up on heavier sleep debt."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/tools/sleep-cycle-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/sleep-cycle-calculator/" aria-current="page" lang="en">EN</a>
+        <a href="/es/tools/sleep-cycle-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Sleep Cycle Calculator</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Sleep Cycle Calculator</h1>
+        <p>Find the best bedtime for your alarm, the ideal wake-up times if you sleep now, or optimal 20-min and 90-min power nap timers.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Sleep Cycle Calculator Form</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Calculation mode">
+          <button type="button" class="mode-tab" role="tab" id="tab-wake" data-mode="wake" aria-selected="true">Wake-Up Time</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-sleep" data-mode="sleep" aria-selected="false">Sleep Now / Bedtime</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-nap" data-mode="nap" aria-selected="false">Power Nap Timer</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <div class="toolbar-row">
+            <label for="base-time" id="time-label" style="font-size:0.9rem;font-weight:700;color:var(--text);">What time do you want to wake up?</label>
+            <div class="format-toggle" role="group" aria-label="Time display format">
+              <button type="button" id="fmt-12" aria-pressed="true">12h (AM/PM)</button>
+              <button type="button" id="fmt-24" aria-pressed="false">24h</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <div class="time-input-row">
+                <input id="base-time" type="time" value="07:00" required aria-labelledby="time-label">
+                <button type="button" id="set-now-btn" class="now-btn" hidden>Use Current Time</button>
+              </div>
+              <span class="field-hint" id="time-hint">Example: To wake up at 7:00 AM, see the best times to get into bed.</span>
+              <div class="preset-row" id="wake-presets" aria-label="Common wake-up times">
+                <button type="button" class="preset-btn" data-time="06:00">6:00 AM</button>
+                <button type="button" class="preset-btn" data-time="06:30">6:30 AM</button>
+                <button type="button" class="preset-btn is-active" data-time="07:00">7:00 AM</button>
+                <button type="button" class="preset-btn" data-time="07:30">7:30 AM</button>
+                <button type="button" class="preset-btn" data-time="08:00">8:00 AM</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="advanced-settings" id="advanced-settings">
+            <summary>Advanced Settings (Fall asleep: 15 min / Cycle: 90 min)</summary>
+            <div class="advanced-body">
+              <div class="form-grid form-grid--2col" style="margin-top: 10px;">
+                <div class="form-field">
+                  <label for="latency-min">Time to fall asleep</label>
+                  <div class="input-with-unit">
+                    <input id="latency-min" type="number" min="0" max="60" step="1" value="15" inputmode="numeric">
+                    <span class="input-unit">min</span>
+                  </div>
+                  <span class="field-hint">0–60 min (Default: 15 min)</span>
+                </div>
+                <div class="form-field">
+                  <label for="cycle-min">Sleep cycle length</label>
+                  <div class="input-with-unit">
+                    <input id="cycle-min" type="number" min="75" max="110" step="5" value="90" inputmode="numeric">
+                    <span class="input-unit">min</span>
+                  </div>
+                  <span class="field-hint">75–110 min (Default: 90 min)</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">Calculate</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Best Bedtimes (Get into bed at)</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copy Result</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="cycle-grid" class="cycle-grid"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>How to Use This Calculator</h2>
+        <ol>
+          <li>Choose one of three modes: <strong>Wake-Up Time</strong> (work backward from your alarm), <strong>Sleep Now / Bedtime</strong> (find the best alarm times), or <strong>Power Nap Timer</strong> (20-minute or 90-minute naps).</li>
+          <li>Enter your target time, tap a quick preset, or click <strong>Use Current Time</strong>. Switch between <strong>12h (AM/PM)</strong> and <strong>24h</strong> display anytime, and customize sleep latency or cycle length in Advanced Settings if desired.</li>
+          <li>Click <strong>Calculate</strong> to view cycle options from 6 cycles down to 3 cycles. Tap <strong>Copy Result</strong> to save the schedule as an alarm memo.</li>
+        </ol>
+        <div class="notice-box">
+          <strong>Disclaimer:</strong> This calculator provides general lifestyle estimates based on average 90-minute sleep cycles. It is not medical advice or a diagnostic tool. If you experience chronic insomnia or persistent daytime fatigue, please consult a qualified healthcare professional.
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Formula &amp; How Sleep Cycles Work</h2>
+        <p>During the night, your brain cycles through stages of <strong>non-REM sleep</strong> (light and deep restorative sleep) and <strong>REM sleep</strong> (dreaming and memory consolidation). One complete cycle averages about <strong>90 minutes</strong>. Waking up at the end of a cycle—when sleep is lightest—helps reduce morning grogginess (sleep inertia).</p>
+        <p>According to CDC guidelines, most adults need <strong>7 to 9 hours of sleep</strong> per night, which aligns with <strong>5 cycles (7.5 hours)</strong> or <strong>6 cycles (9 hours)</strong>. Because the average person takes about <strong>15 minutes</strong> to fall asleep (sleep latency), this calculator automatically factors that buffer into every bedtime and wake-up time.</p>
+        <div class="formula-box">
+          <strong>Bedtime from Wake-Up:</strong> Bedtime = Wake-Up Time − (Cycles × Cycle Length + Sleep Latency)<br>
+          <strong>Wake-Up from Bedtime:</strong> Wake-Up Time = Bedtime + Sleep Latency + (Cycles × Cycle Length)<br>
+          <strong>Power Nap:</strong> Wake-Up Time = Nap Start + Sleep Latency + 20 min (or 1 Full Cycle)
+        </div>
+        <p><strong>Example:</strong> If you need to wake up at <strong>7:00 AM</strong> with default settings (90-minute cycles, 15-minute latency), getting 5 full cycles (7.5 hours of sleep) means getting into bed at <strong>11:15 PM</strong> the night before.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Is every sleep cycle always exactly 90 minutes?</summary>
+            <div class="faq-answer">90 minutes is a widely used average for healthy adults, though individual cycles naturally range between 75 and 110 minutes depending on age and sleep stage. You can adjust the cycle length under Advanced Settings to fine-tune the results to your own rhythm.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Why does the calculator add 15 minutes to fall asleep?</summary>
+            <div class="faq-answer">Most healthy adults take about 10 to 20 minutes to fall asleep after getting into bed, known as sleep latency. Including a 15-minute buffer helps align your alarm with the end of a light sleep phase rather than waking you mid-cycle.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How many hours or cycles of sleep do adults need?</summary>
+            <div class="faq-answer">Public health guidelines such as the CDC recommend 7 to 9 hours of sleep per night for most adults. Using 90-minute cycles, that corresponds to 5 cycles (7.5 hours) or 6 cycles (9 hours), which are highlighted as Recommended in this calculator.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Should I take a 20-minute power nap or a 90-minute nap?</summary>
+            <div class="faq-answer">A 20-minute power nap keeps you in light sleep so you wake up alert without grogginess—ideal for an afternoon boost. A 90-minute nap completes one full sleep cycle (including deep and REM sleep) and is better when catching up on heavier sleep debt.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Date &amp; Age</span>
+            <h3>Birthday Calculator</h3>
+            <p>Find the day of the week you were born, exact age, countdown to your next birthday, and zodiac sign.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Shopping &amp; Tax</span>
+            <h3>Discount &amp; Sales Tax Calculator</h3>
+            <p>Calculate final price with stacked % off discounts, extra coupons, and US sales tax.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/screen-size-checker/">
+            <span class="tool-card-tag">Screen &amp; Dev</span>
+            <h3>Screen Size &amp; Aspect Ratio Checker</h3>
+            <p>Instantly detect your screen resolution, live viewport, aspect ratio, and DPR.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var mode = 'wake';
+      var use24h = false;
+      var form = document.getElementById('tool-form');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.mode-tab'));
+      var fmt12Btn = document.getElementById('fmt-12');
+      var fmt24Btn = document.getElementById('fmt-24');
+      var baseTimeInput = document.getElementById('base-time');
+      var timeLabel = document.getElementById('time-label');
+      var timeHint = document.getElementById('time-hint');
+      var setNowBtn = document.getElementById('set-now-btn');
+      var wakePresets = document.getElementById('wake-presets');
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset-btn'));
+      var latencyInput = document.getElementById('latency-min');
+      var cycleInput = document.getElementById('cycle-min');
+      var advSummary = document.querySelector('#advanced-settings summary');
+      var errorEl = document.getElementById('form-error');
+      var resultPanel = document.getElementById('result-panel');
+      var resultLabel = document.getElementById('result-label');
+      var resultValue = document.getElementById('result-value');
+      var resultSub = document.getElementById('result-sub');
+      var cycleGrid = document.getElementById('cycle-grid');
+      var copyBtn = document.getElementById('copy-result-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var lastCopyText = '';
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function getNowTimeStr() {
+        var now = new Date();
+        return pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      }
+
+      function parseTimeToMin(str) {
+        if (!str || str.indexOf(':') === -1) return null;
+        var parts = str.split(':');
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return h * 60 + m;
+      }
+
+      function formatTime(totalMin) {
+        var norm = ((totalMin % 1440) + 1440) % 1440;
+        var h = Math.floor(norm / 60);
+        var m = norm % 60;
+        if (use24h) {
+          return pad2(h) + ':' + pad2(m);
+        }
+        var period = h >= 12 ? 'PM' : 'AM';
+        var h12 = h % 12;
+        if (h12 === 0) h12 = 12;
+        return h12 + ':' + pad2(m) + ' ' + period;
+      }
+
+      function formatDurationEn(mins) {
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        if (h === 0) return m + ' min';
+        if (m === 0) return h + ' hr';
+        return h + ' hr ' + m + ' min';
+      }
+
+      function setMascot(state) {
+        if (window.Mascot) {
+          window.Mascot.setState(state);
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function updateAdvSummary() {
+        var lat = latencyInput.value || '15';
+        var cyc = cycleInput.value || '90';
+        advSummary.textContent = 'Advanced Settings (Fall asleep: ' + lat + ' min / Cycle: ' + cyc + ' min)';
+      }
+
+      function updatePresetLabels() {
+        presetBtns.forEach(function (btn) {
+          var t = btn.getAttribute('data-time');
+          var mins = parseTimeToMin(t);
+          if (mins !== null) btn.textContent = formatTime(mins);
+          btn.classList.toggle('is-active', t === baseTimeInput.value);
+        });
+      }
+
+      function switchMode(newMode, triggerMascot) {
+        mode = newMode;
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t.getAttribute('data-mode') === mode ? 'true' : 'false');
+        });
+        if (mode === 'wake') {
+          timeLabel.textContent = 'What time do you want to wake up?';
+          timeHint.textContent = 'Example: To wake up at 7:00 AM, see the best times to get into bed.';
+          setNowBtn.hidden = true;
+          wakePresets.hidden = false;
+          if (!baseTimeInput.value) baseTimeInput.value = '07:00';
+        } else if (mode === 'sleep') {
+          timeLabel.textContent = 'Bedtime (when you get into bed)';
+          timeHint.textContent = 'Tap "Use Current Time" to see the best wake-up times if you sleep right now.';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = 'Use Current Time (Sleep Now)';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        } else {
+          timeLabel.textContent = 'Nap start time';
+          timeHint.textContent = 'Get recommended alarm times for a 20-minute power nap or a full 90-minute cycle nap.';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = 'Use Current Time (Nap Now)';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetLabels();
+        calculate(false);
+        if (triggerMascot) setMascot('working');
+      }
+
+      function calculate(markDone) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+
+        var baseMin = parseTimeToMin(baseTimeInput.value);
+        var latency = parseInt(latencyInput.value, 10);
+        var cycleLen = parseInt(cycleInput.value, 10);
+
+        if (baseMin === null) {
+          errorEl.textContent = 'Please enter a valid time.';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(latency) || latency < 0 || latency > 60) {
+          errorEl.textContent = 'Time to fall asleep must be between 0 and 60 minutes.';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(cycleLen) || cycleLen < 75 || cycleLen > 110) {
+          errorEl.textContent = 'Sleep cycle length must be between 75 and 110 minutes.';
+          errorEl.hidden = false;
+          return;
+        }
+
+        updateAdvSummary();
+        cycleGrid.innerHTML = '';
+        var copyLines = [];
+        var baseFormatted = formatTime(baseMin);
+
+        if (mode === 'wake') {
+          resultLabel.textContent = 'Best Bedtimes (Get into bed at)';
+          var cycles = [6, 5, 4, 3];
+          var recTimes = [];
+          copyLines.push('Sleep Cycle Calculator (Wake-up: ' + baseFormatted + ')');
+          copyLines.push('Settings: ' + cycleLen + ' min cycle / ' + latency + ' min to fall asleep');
+
+          cycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawBed = baseMin - (sleepMin + latency);
+            var dayTag = rawBed < 0 ? 'Prev night' : 'Same day';
+            var timeStr = formatTime(rawBed);
+            var isRec = c === 5 || c === 6;
+            if (isRec) recTimes.push(timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + ' cycles (' + formatDurationEn(sleepMin) + ')</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">Recommended</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? 'Meets CDC adult guideline (7–9 hrs of sleep).' : 'Shorter rest — useful on tight schedules.') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + c + ' cycles (' + formatDurationEn(sleepMin) + '): ' + timeStr + ' (' + dayTag + ')' + (isRec ? ' [Recommended]' : ''));
+          });
+
+          resultValue.textContent = recTimes.join(' or ');
+          resultSub.textContent = 'For waking up at ' + baseFormatted + ' (includes ' + latency + ' min to fall asleep, ' + cycleLen + ' min cycles)';
+        } else if (mode === 'sleep') {
+          resultLabel.textContent = 'Best Wake-Up Times (Set alarm for)';
+          var sleepCycles = [6, 5, 4, 3];
+          var wakeRecs = [];
+          copyLines.push('Sleep Cycle Calculator (Bedtime: ' + baseFormatted + ')');
+          copyLines.push('Settings: ' + cycleLen + ' min cycle / ' + latency + ' min to fall asleep');
+
+          sleepCycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawWake = baseMin + latency + sleepMin;
+            var dayTag = rawWake >= 1440 ? 'Next day' : 'Same day';
+            var timeStr = formatTime(rawWake);
+            var isRec = c === 5 || c === 6;
+            if (isRec) wakeRecs.push(timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + ' cycles (' + formatDurationEn(sleepMin) + ')</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">Recommended</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? 'Meets CDC adult guideline (7–9 hrs of sleep).' : 'Shorter rest — aligned with end of a cycle.') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + c + ' cycles (' + formatDurationEn(sleepMin) + '): ' + timeStr + ' (' + dayTag + ')' + (isRec ? ' [Recommended]' : ''));
+          });
+
+          resultValue.textContent = wakeRecs.join(' or ');
+          resultSub.textContent = 'If going to bed at ' + baseFormatted + ' (includes ' + latency + ' min to fall asleep, ' + cycleLen + ' min cycles)';
+        } else {
+          resultLabel.textContent = 'Recommended Nap Alarm Times';
+          var naps = [
+            {
+              title: 'Power Nap (20 min)',
+              badge: 'Best for quick boost',
+              mins: 20,
+              desc: 'Wake before deep sleep starts to boost alertness without grogginess.'
+            },
+            {
+              title: 'Full Cycle Nap (' + cycleLen + ' min)',
+              badge: 'Deep recovery',
+              mins: cycleLen,
+              desc: 'Completes one full REM + non-REM cycle—ideal for heavy sleep debt.'
+            }
+          ];
+          copyLines.push('Power Nap Timer (Start: ' + baseFormatted + ')');
+          copyLines.push('Settings: ' + latency + ' min to fall asleep / ' + cycleLen + ' min cycle');
+
+          var napSummary = [];
+          naps.forEach(function (n, idx) {
+            var rawWake = baseMin + latency + n.mins;
+            var dayTag = rawWake >= 1440 ? 'Next day' : 'Same day';
+            var timeStr = formatTime(rawWake);
+            napSummary.push(n.mins + ' min: ' + timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (idx === 0 ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + n.title + '</span>' +
+                '<span class="cycle-badge' + (idx === 0 ? ' cycle-badge--rec' : '') + '">' + n.badge + '</span>' +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' + n.desc + '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + n.title + ': ' + timeStr + ' (' + dayTag + ')');
+          });
+
+          resultValue.textContent = napSummary.join(' / ');
+          resultSub.textContent = 'Starting nap at ' + baseFormatted + ' (includes ' + latency + ' min to fall asleep; adjust in Advanced Settings if you fall asleep faster)';
+        }
+
+        lastCopyText = copyLines.join('\n');
+        resultPanel.hidden = false;
+        if (markDone) setMascot('done');
+      }
+
+      fmt12Btn.addEventListener('click', function () {
+        use24h = false;
+        fmt12Btn.setAttribute('aria-pressed', 'true');
+        fmt24Btn.setAttribute('aria-pressed', 'false');
+        updatePresetLabels();
+        calculate(false);
+        setMascot('working');
+      });
+
+      fmt24Btn.addEventListener('click', function () {
+        use24h = true;
+        fmt12Btn.setAttribute('aria-pressed', 'false');
+        fmt24Btn.setAttribute('aria-pressed', 'true');
+        updatePresetLabels();
+        calculate(false);
+        setMascot('working');
+      });
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchMode(tab.getAttribute('data-mode'), true);
+        });
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          baseTimeInput.value = btn.getAttribute('data-time');
+          updatePresetLabels();
+          calculate(true);
+        });
+      });
+
+      setNowBtn.addEventListener('click', function () {
+        baseTimeInput.value = getNowTimeStr();
+        calculate(true);
+      });
+
+      baseTimeInput.addEventListener('input', function () {
+        updatePresetLabels();
+        calculate(false);
+        setMascot('working');
+      });
+
+      latencyInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      cycleInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        latencyInput.value = '15';
+        cycleInput.value = '90';
+        updateAdvSummary();
+        if (mode === 'wake') {
+          baseTimeInput.value = '07:00';
+        } else {
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetLabels();
+        calculate(false);
+        setMascot('working');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        function showCopied() {
+          var orig = copyBtn.textContent;
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          setMascot('done');
+          setTimeout(function () {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(showCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = lastCopyText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          showCopied();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+
+      updatePresetLabels();
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>

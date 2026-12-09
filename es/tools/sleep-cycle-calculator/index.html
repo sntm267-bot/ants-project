@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Ciclos de Sueño | Hora Ideal para Dormir y Despertar｜ants project</title>
+  <meta name="description" content="Calcula la mejor hora para acostarte o despertar según los ciclos de sueño de 90 minutos y 15 minutos para conciliar el sueño. Incluye modo Siesta (20 min y 90 min).">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/sleep-cycle-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/sleep-cycle-calculator/">
+  <meta property="og:title" content="Calculadora de Ciclos de Sueño | Hora Ideal para Dormir y Despertar — ants project">
+  <meta property="og:description" content="Descubre a qué hora acostarte, a qué hora poner la alarma si duermes ahora o cuánto debe durar tu siesta (20 min / 90 min).">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    @media (min-width: 560px) {
+      .mode-tabs {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .time-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .time-input-row input[type="time"] {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+    .now-btn {
+      appearance: none;
+      min-height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .now-btn:hover {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 36px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .advanced-settings {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+    }
+    .advanced-settings summary {
+      padding: 11px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .advanced-settings summary::-webkit-details-marker {
+      display: none;
+    }
+    .advanced-settings summary::after {
+      content: "+";
+      font-size: 1rem;
+      color: var(--text-muted);
+    }
+    .advanced-settings[open] summary::after {
+      content: "−";
+    }
+    .advanced-body {
+      padding: 4px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 48px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fff1f0;
+      border: 1px solid #f4b3ac;
+      color: #b52b1d;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (min-width: 560px) {
+      .cycle-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .cycle-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cycle-card--recommended {
+      border-color: var(--accent);
+      border-width: 1.5px;
+    }
+    .cycle-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+    .cycle-badge--rec {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .cycle-time-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cycle-day {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .cycle-time {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .cycle-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .formula-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      margin: 12px 0;
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Calculadora de Ciclos de Sueño",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "es",
+        "url": "https://ants-tools.com/es/tools/sleep-cycle-calculator/",
+        "description": "Calcula la mejor hora para acostarte o despertar según ciclos de sueño de 90 minutos y 15 minutos para conciliar el sueño. Incluye calculadora de siesta (20 min y 90 min).",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Todos los ciclos de sueño duran exactamente 90 minutos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "90 minutos es el promedio general en adultos sanos, pero la duración real puede variar entre 75 y 110 minutos según la persona y la fase de la noche. En los ajustes avanzados puedes modificar la duración del ciclo para adaptarla a tu propio ritmo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por qué se suman 15 minutos para quedarse dormido?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Una persona sana tarda de media entre 10 y 20 minutos en conciliar el sueño desde que se acuesta (latencia del sueño). Incluir estos 15 minutos ayuda a que la alarma suene al final de un ciclo y no en mitad del sueño profundo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Es mejor una siesta de 20 minutos o de 90 minutos?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La siesta corta de 20 minutos evita entrar en sueño profundo y te permite despertar despejado para continuar el día. La siesta de 90 minutos completa un ciclo entero (sueño no REM y REM) y resulta útil cuando arrastras falta de sueño acumulada."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuántos ciclos de sueño son recomendables para un adulto?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La mayoría de los adultos necesitan entre 7 y 9 horas de descanso nocturno, lo que equivale a 5 ciclos (7,5 horas) o 6 ciclos (9 horas). Ambas opciones aparecen destacadas como recomendadas en esta calculadora."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/tools/sleep-cycle-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/sleep-cycle-calculator/" lang="en">EN</a>
+        <a href="/es/tools/sleep-cycle-calculator/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Ciclos de Sueño</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Ciclos de Sueño</h1>
+        <p>Calcula la mejor hora para acostarte, la alarma ideal si te duermes ahora o el tiempo perfecto para tu siesta (20 min / 90 min).</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Formulario de ciclos de sueño</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de cálculo">
+          <button type="button" class="mode-tab" role="tab" id="tab-wake" data-mode="wake" aria-selected="true">Hora de despertar</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-sleep" data-mode="sleep" aria-selected="false">Dormir ahora / Acostarse</button>
+          <button type="button" class="mode-tab" role="tab" id="tab-nap" data-mode="nap" aria-selected="false">Siesta (20 / 90 min)</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="base-time" id="time-label">¿A qué hora quieres despertar? (formato 24 h)</label>
+              <div class="time-input-row">
+                <input id="base-time" type="time" value="07:00" required>
+                <button type="button" id="set-now-btn" class="now-btn" hidden>Usar hora actual</button>
+              </div>
+              <span class="field-hint" id="time-hint">Ejemplo: si deseas despertar a las 07:00 h, te indicamos a qué hora acostarte.</span>
+              <div class="preset-row" id="wake-presets" aria-label="Horas habituales de despertar">
+                <button type="button" class="preset-btn" data-time="06:00">06:00 h</button>
+                <button type="button" class="preset-btn" data-time="06:30">06:30 h</button>
+                <button type="button" class="preset-btn is-active" data-time="07:00">07:00 h</button>
+                <button type="button" class="preset-btn" data-time="07:30">07:30 h</button>
+                <button type="button" class="preset-btn" data-time="08:00">08:00 h</button>
+              </div>
+            </div>
+          </div>
+
+          <details class="advanced-settings" id="advanced-settings">
+            <summary>Ajustes avanzados (Conciliar sueño: 15 min / Ciclo: 90 min)</summary>
+            <div class="advanced-body">
+              <div class="form-grid form-grid--2col" style="margin-top: 10px;">
+                <div class="form-field">
+                  <label for="latency-min">Tiempo para dormirse</label>
+                  <div class="input-with-unit">
+                    <input id="latency-min" type="number" min="0" max="60" step="1" value="15" inputmode="numeric">
+                    <span class="input-unit">min</span>
+                  </div>
+                  <span class="field-hint">0–60 min (Estándar: 15 min)</span>
+                </div>
+                <div class="form-field">
+                  <label for="cycle-min">Duración de 1 ciclo</label>
+                  <div class="input-with-unit">
+                    <input id="cycle-min" type="number" min="75" max="110" step="5" value="90" inputmode="numeric">
+                    <span class="input-unit">min</span>
+                  </div>
+                  <span class="field-hint">75–110 min (Estándar: 90 min)</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Mejores horas para acostarte</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="cycle-grid" class="cycle-grid"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+          <li>Selecciona uno de los tres modos: <strong>Hora de despertar</strong> (calcula cuándo acostarte), <strong>Dormir ahora / Acostarse</strong> (calcula cuándo poner la alarma) o <strong>Siesta (20 / 90 min)</strong>.</li>
+          <li>Introduce la hora deseada o pulsa <strong>Usar hora actual</strong>. Si lo necesitas, abre los ajustes avanzados para personalizar el tiempo para conciliar el sueño (0–60 min) o la duración de cada ciclo (75–110 min).</li>
+          <li>Pulsa <strong>Calcular</strong> para ver las opciones recomendadas de 6 a 3 ciclos y utiliza el botón <strong>Copiar resultado</strong> para guardar las horas como recordatorio de alarma.</li>
+        </ol>
+        <div class="notice-box">
+          <strong>Aviso:</strong> Los resultados de esta calculadora son orientativos para organizar tus horarios de descanso a partir de ciclos promedio de 90 minutos y no sustituyen el diagnóstico ni el consejo médico. Si sufres insomnio persistente o somnolencia excesiva, consulta con un profesional de la salud.
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y cómo funcionan los ciclos de sueño</h2>
+        <p>Mientras dormimos, el cuerpo alterna fases de <strong>sueño no REM</strong> (sueño ligero y sueño profundo reparador) y <strong>sueño REM</strong> (consolidación de la memoria y sueños). Cada ciclo completo dura aproximadamente <strong>90 minutos</strong>. Despertar al finalizar un ciclo, cuando el sueño es más ligero, reduce la sensación de pesadez matutina (inercia del sueño).</p>
+        <p>Además, una persona adulta suele tardar unos <strong>15 minutos en quedarse dormida</strong> (latencia del sueño). Esta calculadora añade ese margen automáticamente para que las horas sugeridas correspondan al momento real de acostarse.</p>
+        <div class="formula-box">
+          <strong>Hora de acostarse:</strong> Hora de despertar − (Ciclos × Duración del ciclo + Latencia)<br>
+          <strong>Hora de despertar:</strong> Hora de acostarse + Latencia + (Ciclos × Duración del ciclo)<br>
+          <strong>Siesta:</strong> Hora de inicio + Latencia + 20 min (siesta corta) o 1 ciclo completo
+        </div>
+        <p><strong>Ejemplo:</strong> Si necesitas levantarte a las <strong>07:00 h</strong> (ciclos de 90 min y 15 min para dormirte), para completar 5 ciclos recomendados (7 h 30 min de sueño) conviene acostarse a las <strong>23:15 h</strong> de la noche anterior.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Todos los ciclos de sueño duran exactamente 90 minutos?</summary>
+            <div class="faq-answer">90 minutos es el promedio general en adultos sanos, pero la duración real puede variar entre 75 y 110 minutos según la persona y la fase de la noche. En los ajustes avanzados puedes modificar la duración del ciclo para adaptarla a tu propio ritmo.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué se suman 15 minutos para quedarse dormido?</summary>
+            <div class="faq-answer">Una persona sana tarda de media entre 10 y 20 minutos en conciliar el sueño desde que se acuesta (latencia del sueño). Incluir estos 15 minutos ayuda a que la alarma suene al final de un ciclo y no en mitad del sueño profundo.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Es mejor una siesta de 20 minutos o de 90 minutos?</summary>
+            <div class="faq-answer">La siesta corta de 20 minutos evita entrar en sueño profundo y te permite despertar despejado para continuar el día. La siesta de 90 minutos completa un ciclo entero (sueño no REM y REM) y resulta útil cuando arrastras falta de sueño acumulada.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuántos ciclos de sueño son recomendables para un adulto?</summary>
+            <div class="faq-answer">La mayoría de los adultos necesitan entre 7 y 9 horas de descanso nocturno, lo que equivale a 5 ciclos (7,5 horas) o 6 ciclos (9 horas). Ambas opciones aparecen destacadas como recomendadas en esta calculadora.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Fecha y Edad</span>
+            <h3>Calculadora de Fecha de Nacimiento</h3>
+            <p>Descubre el día de la semana en que naciste, tu edad exacta, días hasta tu cumpleaños y signo del zodiaco.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Compras e IVA</span>
+            <h3>Calculadora de Descuentos e IVA</h3>
+            <p>Calcula el precio final con doble descuento, cupones e IVA o calcula el % de descuento a la inversa.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/screen-size-checker/">
+            <span class="tool-card-tag">Pantalla y Web</span>
+            <h3>Tamaño de Pantalla y Relación de Aspecto</h3>
+            <p>Detecta tu resolución, Viewport, relación de aspecto y DPR al instante.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var mode = 'wake';
+      var form = document.getElementById('tool-form');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.mode-tab'));
+      var baseTimeInput = document.getElementById('base-time');
+      var timeLabel = document.getElementById('time-label');
+      var timeHint = document.getElementById('time-hint');
+      var setNowBtn = document.getElementById('set-now-btn');
+      var wakePresets = document.getElementById('wake-presets');
+      var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset-btn'));
+      var latencyInput = document.getElementById('latency-min');
+      var cycleInput = document.getElementById('cycle-min');
+      var advSummary = document.querySelector('#advanced-settings summary');
+      var errorEl = document.getElementById('form-error');
+      var resultPanel = document.getElementById('result-panel');
+      var resultLabel = document.getElementById('result-label');
+      var resultValue = document.getElementById('result-value');
+      var resultSub = document.getElementById('result-sub');
+      var cycleGrid = document.getElementById('cycle-grid');
+      var copyBtn = document.getElementById('copy-result-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var lastCopyText = '';
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function getNowTimeStr() {
+        var now = new Date();
+        return pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      }
+
+      function parseTimeToMin(str) {
+        if (!str || str.indexOf(':') === -1) return null;
+        var parts = str.split(':');
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return h * 60 + m;
+      }
+
+      function formatTimeEs(totalMin) {
+        var norm = ((totalMin % 1440) + 1440) % 1440;
+        var h = Math.floor(norm / 60);
+        var m = norm % 60;
+        return pad2(h) + ':' + pad2(m) + ' h';
+      }
+
+      function formatDurationEs(mins) {
+        var h = Math.floor(mins / 60);
+        var m = mins % 60;
+        if (h === 0) return m + ' min';
+        if (m === 0) return h + ' h';
+        return h + ' h ' + m + ' min';
+      }
+
+      function setMascot(state) {
+        if (window.Mascot) {
+          window.Mascot.setState(state);
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function updateAdvSummary() {
+        var lat = latencyInput.value || '15';
+        var cyc = cycleInput.value || '90';
+        advSummary.textContent = 'Ajustes avanzados (Conciliar sueño: ' + lat + ' min / Ciclo: ' + cyc + ' min)';
+      }
+
+      function updatePresetHighlight() {
+        var val = baseTimeInput.value;
+        presetBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-time') === val);
+        });
+      }
+
+      function switchMode(newMode, triggerMascot) {
+        mode = newMode;
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t.getAttribute('data-mode') === mode ? 'true' : 'false');
+        });
+        if (mode === 'wake') {
+          timeLabel.textContent = '¿A qué hora quieres despertar? (formato 24 h)';
+          timeHint.textContent = 'Ejemplo: si deseas despertar a las 07:00 h, te indicamos a qué hora acostarte.';
+          setNowBtn.hidden = true;
+          wakePresets.hidden = false;
+          if (!baseTimeInput.value) baseTimeInput.value = '07:00';
+        } else if (mode === 'sleep') {
+          timeLabel.textContent = 'Hora de acostarse (formato 24 h)';
+          timeHint.textContent = 'Pulsa "Usar hora actual" para calcular a qué hora poner la alarma si te acuestas ahora.';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = 'Usar hora actual (Dormir ahora)';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        } else {
+          timeLabel.textContent = 'Hora de inicio de la siesta';
+          timeHint.textContent = 'Calcula la hora recomendada para despertar tras una siesta corta (20 min) o completa (90 min).';
+          setNowBtn.hidden = false;
+          setNowBtn.textContent = 'Usar hora actual (Siesta ahora)';
+          wakePresets.hidden = true;
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetHighlight();
+        calculate(false);
+        if (triggerMascot) setMascot('working');
+      }
+
+      function calculate(markDone) {
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+
+        var baseMin = parseTimeToMin(baseTimeInput.value);
+        var latency = parseInt(latencyInput.value, 10);
+        var cycleLen = parseInt(cycleInput.value, 10);
+
+        if (baseMin === null) {
+          errorEl.textContent = 'Introduce una hora válida.';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(latency) || latency < 0 || latency > 60) {
+          errorEl.textContent = 'El tiempo para dormirse debe estar entre 0 y 60 minutos.';
+          errorEl.hidden = false;
+          return;
+        }
+        if (isNaN(cycleLen) || cycleLen < 75 || cycleLen > 110) {
+          errorEl.textContent = 'La duración del ciclo debe estar entre 75 y 110 minutos.';
+          errorEl.hidden = false;
+          return;
+        }
+
+        updateAdvSummary();
+        cycleGrid.innerHTML = '';
+        var copyLines = [];
+        var baseStr = formatTimeEs(baseMin);
+
+        if (mode === 'wake') {
+          resultLabel.textContent = 'Mejores horas para acostarte';
+          var cycles = [6, 5, 4, 3];
+          var recTimes = [];
+          copyLines.push('Calculadora de Ciclos de Sueño (Despertar: ' + baseStr + ')');
+          copyLines.push('Ajustes: ciclo de ' + cycleLen + ' min / latencia de ' + latency + ' min');
+
+          cycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawBed = baseMin - (sleepMin + latency);
+            var dayTag = rawBed < 0 ? 'Noche anterior' : 'Mismo día';
+            var timeStr = formatTimeEs(rawBed);
+            var isRec = c === 5 || c === 6;
+            if (isRec) recTimes.push(timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + ' ciclos (' + formatDurationEs(sleepMin) + ')</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">Recomendado</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? 'Descanso óptimo recomendado para adultos (7–9 h).' : 'Descanso más corto, útil en días con poco margen.') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + c + ' ciclos (' + formatDurationEs(sleepMin) + '): ' + timeStr + ' (' + dayTag + ')' + (isRec ? ' [Recomendado]' : ''));
+          });
+
+          resultValue.textContent = recTimes.join(' o ');
+          resultSub.textContent = 'Para despertar a las ' + baseStr + ' (incluye ' + latency + ' min para conciliar el sueño y ciclos de ' + cycleLen + ' min)';
+        } else if (mode === 'sleep') {
+          resultLabel.textContent = 'Mejores horas para despertar (alarma)';
+          var sleepCycles = [6, 5, 4, 3];
+          var wakeRecs = [];
+          copyLines.push('Calculadora de Ciclos de Sueño (Acostarse: ' + baseStr + ')');
+          copyLines.push('Ajustes: ciclo de ' + cycleLen + ' min / latencia de ' + latency + ' min');
+
+          sleepCycles.forEach(function (c) {
+            var sleepMin = c * cycleLen;
+            var rawWake = baseMin + latency + sleepMin;
+            var dayTag = rawWake >= 1440 ? 'Día siguiente' : 'Mismo día';
+            var timeStr = formatTimeEs(rawWake);
+            var isRec = c === 5 || c === 6;
+            if (isRec) wakeRecs.push(timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (isRec ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + c + ' ciclos (' + formatDurationEs(sleepMin) + ')</span>' +
+                (isRec ? '<span class="cycle-badge cycle-badge--rec">Recomendado</span>' : '') +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' +
+                (isRec ? 'Descanso óptimo recomendado para adultos (7–9 h).' : 'Opción más corta alineada con el final de un ciclo.') +
+              '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + c + ' ciclos (' + formatDurationEs(sleepMin) + '): ' + timeStr + ' (' + dayTag + ')' + (isRec ? ' [Recomendado]' : ''));
+          });
+
+          resultValue.textContent = wakeRecs.join(' o ');
+          resultSub.textContent = 'Si te acuestas a las ' + baseStr + ' (incluye ' + latency + ' min para dormirte y ciclos de ' + cycleLen + ' min)';
+        } else {
+          resultLabel.textContent = 'Hora recomendada para despertar de la siesta';
+          var naps = [
+            {
+              title: 'Siesta corta (20 min)',
+              badge: 'Ideal para recargar energía',
+              mins: 20,
+              desc: 'Despiertas antes del sueño profundo para despejar la mente sin sensación de pesadez.'
+            },
+            {
+              title: 'Siesta completa (' + cycleLen + ' min)',
+              badge: '1 ciclo completo',
+              mins: cycleLen,
+              desc: 'Completa un ciclo entero de sueño no REM y REM, ideal si llevas sueño acumulado.'
+            }
+          ];
+          copyLines.push('Calculadora de Siesta (Inicio: ' + baseStr + ')');
+          copyLines.push('Ajustes: latencia ' + latency + ' min / ciclo ' + cycleLen + ' min');
+
+          var napSummary = [];
+          naps.forEach(function (n, idx) {
+            var rawWake = baseMin + latency + n.mins;
+            var dayTag = rawWake >= 1440 ? 'Día siguiente' : 'Mismo día';
+            var timeStr = formatTimeEs(rawWake);
+            napSummary.push(n.mins + ' min: ' + timeStr);
+
+            var card = document.createElement('div');
+            card.className = 'cycle-card' + (idx === 0 ? ' cycle-card--recommended' : '');
+            card.innerHTML =
+              '<div class="cycle-card-top">' +
+                '<span class="cycle-badge">' + n.title + '</span>' +
+                '<span class="cycle-badge' + (idx === 0 ? ' cycle-badge--rec' : '') + '">' + n.badge + '</span>' +
+              '</div>' +
+              '<div class="cycle-time-wrap">' +
+                '<span class="cycle-time">' + timeStr + '</span>' +
+                '<span class="cycle-day">' + dayTag + '</span>' +
+              '</div>' +
+              '<div class="cycle-meta">' + n.desc + '</div>';
+            cycleGrid.appendChild(card);
+
+            copyLines.push('- ' + n.title + ': ' + timeStr + ' (' + dayTag + ')');
+          });
+
+          resultValue.textContent = napSummary.join(' / ');
+          resultSub.textContent = 'Inicio de siesta a las ' + baseStr + ' (incluye ' + latency + ' min para conciliar el sueño; puedes ajustarlo en Ajustes avanzados)';
+        }
+
+        lastCopyText = copyLines.join('\n');
+        resultPanel.hidden = false;
+        if (markDone) setMascot('done');
+      }
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          switchMode(tab.getAttribute('data-mode'), true);
+        });
+      });
+
+      presetBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          baseTimeInput.value = btn.getAttribute('data-time');
+          updatePresetHighlight();
+          calculate(true);
+        });
+      });
+
+      setNowBtn.addEventListener('click', function () {
+        baseTimeInput.value = getNowTimeStr();
+        calculate(true);
+      });
+
+      baseTimeInput.addEventListener('input', function () {
+        updatePresetHighlight();
+        calculate(false);
+        setMascot('working');
+      });
+
+      latencyInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      cycleInput.addEventListener('input', function () {
+        updateAdvSummary();
+        calculate(false);
+        setMascot('working');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        latencyInput.value = '15';
+        cycleInput.value = '90';
+        updateAdvSummary();
+        if (mode === 'wake') {
+          baseTimeInput.value = '07:00';
+        } else {
+          baseTimeInput.value = getNowTimeStr();
+        }
+        updatePresetHighlight();
+        calculate(false);
+        setMascot('working');
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastCopyText) return;
+        function showCopied() {
+          var orig = copyBtn.textContent;
+          copyBtn.textContent = '¡Copiado!';
+          copyBtn.classList.add('copied');
+          setMascot('done');
+          setTimeout(function () {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastCopyText).then(showCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = lastCopyText;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          showCopied();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) {
+          window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        }
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindMascot);
+      } else {
+        bindMascot();
+      }
+
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>
