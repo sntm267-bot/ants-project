@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora para Dividir la Cuenta y Propina | Fácil y Rápida — ants project</title>
+  <meta name="description" content="Divide la cuenta de restaurante o cena al instante en partes iguales o por proporción personalizada (con/sin alcohol). Incluye propina rápida (0%, 10%, 15%, 20%), redondeo y resumen listo para enviar por WhatsApp.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/split-bill-tip-calculator/">
+  <meta property="og:title" content="Calculadora para Dividir la Cuenta y Propina | Fácil y Rápida — ants project">
+  <meta property="og:description" content="Calcula cuánto paga cada persona en segundos, con propina opcional, reparto proporcional y mensaje listo para WhatsApp.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .inline-group {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .inline-group .input-with-prefix {
+      flex: 1;
+      min-width: 0;
+    }
+    .segmented-mini {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-shrink: 0;
+    }
+    .segmented-mini button {
+      appearance: none;
+      min-height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .segmented-mini button[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .input-with-prefix {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-prefix input {
+      padding-left: 32px;
+    }
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 44px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .stepper-group {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .stepper-group input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    .stepper-btn {
+      appearance: none;
+      width: 44px;
+      min-height: 46px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stepper-btn:hover {
+      background: #eef0f2;
+      border-color: var(--accent);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 34px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .ratio-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .ratio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ratio-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .group-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .group-card input[type="text"],
+    .group-card input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .group-remove-btn {
+      appearance: none;
+      min-height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .group-remove-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .group-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .group-sublabel {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .add-group-btn {
+      margin-top: 10px;
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .add-group-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .group-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .group-result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+    .group-result-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .group-result-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .group-result-amount {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .result-metric {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+    .result-metric-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .result-metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .memo-box {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .memo-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .memo-box-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .memo-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .example-box {
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    @media (min-width: 640px) {
+      .result-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Calculadora para Dividir la Cuenta y Propina",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "es",
+        "url": "https://ants-tools.com/es/tools/split-bill-tip-calculator/",
+        "description": "Calculadora gratuita para dividir cuentas de restaurantes y cenas en partes iguales o personalizadas, con propina, redondeo y resumen listo para WhatsApp.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cuánta propina se acostumbra dejar en España y en Latinoamérica?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En España la propina es totalmente voluntaria y suele bastar con 0% o redondear la cuenta hacia arriba (dejar el cambio). En Latinoamérica, lo habitual es dejar entre un 10% y un 15% por buen servicio (por ejemplo, 10% en Chile, Colombia y Argentina, y 10%–15% en México)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo funciona el reparto personalizado si unos tomaron alcohol y otros no?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En la pestaña de Reparto personalizado puedes asignar un factor proporcional a cada grupo (por ejemplo, 1.5x para quienes pidieron bebidas, 1.0x para el consumo estándar y 0.5x para quienes comieron menos o no tomaron alcohol). La herramienta calcula automáticamente cuánto corresponde a cada grupo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Por qué conviene redondear hacia arriba al dividir la cuenta?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Redondear hacia arriba al entero (1) o a múltiplos de 5 evita pagar con monedas pequeñas y garantiza que quien adelanta el pago no pierda dinero por decimales. Además, el sobrante exacto se muestra con total claridad para dejarlo como propina o fondo común."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Puedo compartir el desglose directamente en un grupo de WhatsApp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Sí. Pulsa el botón Copiar resultado y obtendrás un mensaje limpio con el total, la propina, cuánto paga cada persona o grupo y el total recaudado, listo para pegar en WhatsApp o Bizum."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/tools/split-bill-tip-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/split-bill-tip-calculator/" lang="en">EN</a>
+        <a href="/es/tools/split-bill-tip-calculator/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora para Dividir la Cuenta y Propina</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora para Dividir la Cuenta y Propina</h1>
+        <p>Calcula cuánto paga cada persona en segundos, en partes iguales o con reparto personalizado. Compatible con $ y €, propinas rápidas (0%–20%), redondeo y copia directa para WhatsApp.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Formulario para dividir la cuenta</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de reparto">
+          <button type="button" class="mode-tab" id="tab-even" role="tab" aria-selected="true" aria-controls="panel-even">Partes iguales</button>
+          <button type="button" class="mode-tab" id="tab-weighted" role="tab" aria-selected="false" aria-controls="panel-weighted">Reparto personalizado</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <div class="form-field">
+              <label for="bill-total">Total de la cuenta</label>
+              <div class="inline-group">
+                <div class="input-with-prefix">
+                  <span class="input-prefix" id="currency-prefix">$</span>
+                  <input id="bill-total" type="number" inputmode="decimal" min="0" step="0.01" value="120.00" placeholder="Ej.: 120.00" required>
+                </div>
+                <div class="segmented-mini" role="group" aria-label="Moneda">
+                  <button type="button" id="curr-usd" aria-pressed="true">$</button>
+                  <button type="button" id="curr-eur" aria-pressed="false">€</button>
+                </div>
+              </div>
+              <span class="field-hint">Elige $ (pesos/dólares) o € (euros)</span>
+            </div>
+
+            <div class="form-field" id="even-people-field">
+              <label for="people-count">Número de personas</label>
+              <div class="stepper-group">
+                <button type="button" class="stepper-btn" id="people-minus" aria-label="Restar una persona">−</button>
+                <input id="people-count" type="number" inputmode="numeric" min="1" max="200" step="1" value="4" required>
+                <button type="button" class="stepper-btn" id="people-plus" aria-label="Sumar una persona">+</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="tip-percent">Propina (%)</label>
+              <div class="input-with-unit">
+                <input id="tip-percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="10" placeholder="10">
+                <span class="input-unit">%</span>
+              </div>
+              <div class="preset-row" aria-label="Propina rápida">
+                <button type="button" class="preset-btn" data-tip="0">0%</button>
+                <button type="button" class="preset-btn is-active" data-tip="10">10%</button>
+                <button type="button" class="preset-btn" data-tip="15">15%</button>
+                <button type="button" class="preset-btn" data-tip="20">20%</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="round-unit">Redondeo por persona</label>
+              <select id="round-unit">
+                <option value="0.01" selected>Exacto (0,01)</option>
+                <option value="1">Redondear al entero (1)</option>
+                <option value="5">Múltiplos de 5</option>
+                <option value="10">Múltiplos de 10</option>
+              </select>
+              <div class="preset-row" aria-label="Tipo de redondeo">
+                <button type="button" class="preset-btn is-active" data-round-method="ceil">Hacia arriba</button>
+                <button type="button" class="preset-btn" data-round-method="round">Estándar</button>
+                <button type="button" class="preset-btn" data-round-method="floor">Hacia abajo</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-weighted" class="ratio-section" hidden>
+            <div class="ratio-header">
+              <span class="ratio-title">Grupos y proporciones</span>
+              <span class="field-hint">Ej.: Con bebidas 1.5x / Estándar 1.0x / Sin alcohol 0.5x</span>
+            </div>
+            <div id="group-list" class="group-list"></div>
+            <button type="button" id="add-group-btn" class="add-group-btn">+ Añadir grupo</button>
+          </div>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Total por persona</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="group-results" class="group-results" hidden></div>
+          <div id="result-grid" class="result-grid"></div>
+          <div class="memo-box">
+            <div class="memo-box-head">
+              <span class="memo-box-title">Mensaje listo para WhatsApp</span>
+            </div>
+            <pre id="memo-text" class="memo-text"></pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+          <li><strong>Partes iguales</strong>: Ingresa el total de la cuenta, selecciona la moneda ($ o €), ajusta el número de personas y elige la propina (0% si es opcional o 10%–20% en restaurantes).</li>
+          <li><strong>Reparto personalizado</strong>: Cambia a la pestaña <strong>Reparto personalizado</strong> para ajustar proporciones (por ejemplo, 1.5x para quienes pidieron bebidas y 0.5x para quienes consumieron menos).</li>
+          <li><strong>Comparte en WhatsApp</strong>: Selecciona si deseas redondear al entero para facilitar el pago y pulsa <strong>Copiar resultado</strong> para pegar el desglose directamente en el grupo.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+        <p>Primero se suma la propina al total de la cuenta. En el modo personalizado, el total final se reparte según la suma ponderada de todos los grupos (personas × factor) y luego se aplica el redondeo seleccionado.</p>
+        <div class="example-box">
+          <strong>Ejemplo: Cuenta de $120,00 + 10% de propina ($12,00) = $132,00 (4 personas, reparto personalizado)</strong><br>
+          • Con bebidas (1.5x) × 1 + Estándar (1.0x) × 2 + Sin alcohol (0.5x) × 1<br>
+          1. Suma de pesos = 1,5 + 2,0 + 0,5 = <strong>4,0</strong><br>
+          2. Cuota base (1.0x) = $132,00 ÷ 4,0 = <strong>$33,00</strong><br>
+          3. Con bebidas (1.5x) = $33,00 × 1,5 = <strong>$49,50</strong><br>
+          4. Sin alcohol (0.5x) = $33,00 × 0,5 = <strong>$16,50</strong><br>
+          5. Total recaudado = $49,50 + ($33,00 × 2) + $16,50 = <strong>$132,00</strong>
+        </div>
+        <ul>
+          <li><strong>Total con propina</strong>: Total de la cuenta × (1 + Propina % ÷ 100)</li>
+          <li><strong>Cuota por grupo</strong>: Total con propina × (Factor del grupo ÷ Suma total de factores)</li>
+          <li><strong>Ventaja del redondeo hacia arriba</strong>: Evita faltantes para la persona que paga con tarjeta y muestra la diferencia exacta (sobrante o faltante) de forma transparente.</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cuánta propina se acostumbra dejar en España y en Latinoamérica?</summary>
+            <div class="faq-answer">En España la propina es totalmente voluntaria y suele bastar con 0% o redondear la cuenta hacia arriba (dejar el cambio). En Latinoamérica, lo habitual es dejar entre un 10% y un 15% por buen servicio (por ejemplo, 10% en Chile, Colombia y Argentina, y 10%–15% en México).</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo funciona el reparto personalizado si unos tomaron alcohol y otros no?</summary>
+            <div class="faq-answer">En la pestaña de Reparto personalizado puedes asignar un factor proporcional a cada grupo (por ejemplo, 1.5x para quienes pidieron bebidas, 1.0x para el consumo estándar y 0.5x para quienes comieron menos o no tomaron alcohol). La herramienta calcula automáticamente cuánto corresponde a cada grupo.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué conviene redondear hacia arriba al dividir la cuenta?</summary>
+            <div class="faq-answer">Redondear hacia arriba al entero (1) o a múltiplos de 5 evita pagar con monedas pequeñas y garantiza que quien adelanta el pago no pierda dinero por decimales. Además, el sobrante exacto se muestra con total claridad para dejarlo como propina o fondo común.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Puedo compartir el desglose directamente en un grupo de WhatsApp?</summary>
+            <div class="faq-answer">Sí. Pulsa el botón Copiar resultado y obtendrás un mensaje limpio con el total, la propina, cuánto paga cada persona o grupo y el total recaudado, listo para pegar en WhatsApp o Bizum.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Compras e IVA</span>
+            <h3>Calculadora de Descuentos e IVA</h3>
+            <p>Calcula el precio final con doble descuento, cupones e IVA (21%, 16%, 10% o libre).</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/sleep-cycle-calculator/">
+            <span class="tool-card-tag">Sueño y Salud</span>
+            <h3>Calculadora de Ciclos de Sueño</h3>
+            <p>Calcula la hora ideal para acostarte o despertar según ciclos de 90 minutos.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Todas</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Explora más calculadoras y conversores gratuitos en ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var form = document.getElementById('tool-form');
+      var tabEven = document.getElementById('tab-even');
+      var tabWeighted = document.getElementById('tab-weighted');
+      var evenPeopleField = document.getElementById('even-people-field');
+      var panelWeighted = document.getElementById('panel-weighted');
+      var billInput = document.getElementById('bill-total');
+      var currencyPrefix = document.getElementById('currency-prefix');
+      var currUsdBtn = document.getElementById('curr-usd');
+      var currEurBtn = document.getElementById('curr-eur');
+      var peopleInput = document.getElementById('people-count');
+      var peopleMinus = document.getElementById('people-minus');
+      var peoplePlus = document.getElementById('people-plus');
+      var tipInput = document.getElementById('tip-percent');
+      var tipPresets = Array.prototype.slice.call(document.querySelectorAll('[data-tip]'));
+      var roundUnitSel = document.getElementById('round-unit');
+      var roundMethodBtns = Array.prototype.slice.call(document.querySelectorAll('[data-round-method]'));
+      var groupListEl = document.getElementById('group-list');
+      var addGroupBtn = document.getElementById('add-group-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var errorEl = document.getElementById('form-error');
+      var resultLabel = document.getElementById('result-label');
+      var resultValue = document.getElementById('result-value');
+      var resultSub = document.getElementById('result-sub');
+      var groupResultsEl = document.getElementById('group-results');
+      var resultGrid = document.getElementById('result-grid');
+      var memoTextEl = document.getElementById('memo-text');
+      var copyBtn = document.getElementById('copy-result-btn');
+
+      var mode = 'even';
+      var currency = '$';
+      var roundMethod = 'ceil';
+      var lastMemo = '';
+      var fmt = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      var defaultGroups = [
+        { name: 'Con bebidas / Más', count: 1, ratio: 1.5 },
+        { name: 'Estándar', count: 2, ratio: 1.0 },
+        { name: 'Sin alcohol / Menos', count: 1, ratio: 0.5 }
+      ];
+      var groups = cloneGroups(defaultGroups);
+
+      function cloneGroups(list) {
+        return list.map(function (g) {
+          return { name: g.name, count: g.count, ratio: g.ratio };
+        });
+      }
+
+      function markWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function markDone() {
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function formatMoney(n) {
+        var clean = Math.round(n * 100) / 100;
+        if (Object.is(clean, -0)) clean = 0;
+        var numStr = fmt.format(clean);
+        return currency === '€' ? (numStr + ' €') : ('$' + numStr);
+      }
+
+      function applyRounding(val, unit, method) {
+        var scaled = Math.round((val / unit) * 1e6) / 1e6;
+        var rounded;
+        if (method === 'ceil') {
+          rounded = Math.ceil(scaled);
+        } else if (method === 'floor') {
+          rounded = Math.floor(scaled);
+        } else {
+          rounded = Math.round(scaled);
+        }
+        return Math.round(rounded * unit * 100) / 100;
+      }
+
+      function getRoundLabel(unit, method) {
+        if (unit <= 0.011) return 'Exacto (0,01)';
+        var m = method === 'ceil' ? 'Hacia arriba' : (method === 'floor' ? 'Hacia abajo' : 'Estándar');
+        return m + ' (' + unit + ')';
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      function updateTipPresetUI() {
+        var val = parseFloat(tipInput.value);
+        tipPresets.forEach(function (btn) {
+          btn.classList.toggle('is-active', !isNaN(val) && parseFloat(btn.getAttribute('data-tip')) === val);
+        });
+      }
+
+      function updateRoundMethodUI() {
+        roundMethodBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-round-method') === roundMethod);
+        });
+      }
+
+      function setCurrency(sym, triggerMascot) {
+        currency = sym;
+        currencyPrefix.textContent = sym;
+        currUsdBtn.setAttribute('aria-pressed', sym === '$' ? 'true' : 'false');
+        currEurBtn.setAttribute('aria-pressed', sym === '€' ? 'true' : 'false');
+        if (triggerMascot) markWorking();
+        calculate(false);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderGroups() {
+        groupListEl.innerHTML = '';
+        groups.forEach(function (g, idx) {
+          var card = document.createElement('div');
+          card.className = 'group-card';
+
+          var top = document.createElement('div');
+          top.className = 'group-top';
+
+          var nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = g.name;
+          nameInput.placeholder = 'Nombre del grupo (ej.: Con bebidas)';
+          nameInput.setAttribute('aria-label', 'Nombre del grupo ' + (idx + 1));
+          nameInput.addEventListener('input', function () {
+            groups[idx].name = nameInput.value;
+            markWorking();
+            calculate(false);
+          });
+          top.appendChild(nameInput);
+
+          if (groups.length > 2) {
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'group-remove-btn';
+            removeBtn.textContent = 'Quitar';
+            removeBtn.addEventListener('click', function () {
+              groups.splice(idx, 1);
+              markWorking();
+              renderGroups();
+              calculate(false);
+            });
+            top.appendChild(removeBtn);
+          }
+
+          var metrics = document.createElement('div');
+          metrics.className = 'group-metrics';
+
+          var countWrap = document.createElement('div');
+          var countLbl = document.createElement('span');
+          countLbl.className = 'group-sublabel';
+          countLbl.textContent = 'Personas';
+          var countIn = document.createElement('input');
+          countIn.type = 'number';
+          countIn.inputMode = 'numeric';
+          countIn.min = '0';
+          countIn.max = '200';
+          countIn.step = '1';
+          countIn.value = g.count;
+          countIn.setAttribute('aria-label', 'Personas del grupo ' + (idx + 1));
+          countIn.addEventListener('input', function () {
+            groups[idx].count = parseInt(countIn.value, 10);
+            if (isNaN(groups[idx].count)) groups[idx].count = 0;
+            markWorking();
+            calculate(false);
+          });
+          countWrap.appendChild(countLbl);
+          countWrap.appendChild(countIn);
+
+          var ratioWrap = document.createElement('div');
+          var ratioLbl = document.createElement('span');
+          ratioLbl.className = 'group-sublabel';
+          ratioLbl.textContent = 'Factor (ej.: 1.5 / 1.0 / 0.5)';
+          var ratioIn = document.createElement('input');
+          ratioIn.type = 'number';
+          ratioIn.inputMode = 'decimal';
+          ratioIn.min = '0';
+          ratioIn.max = '10';
+          ratioIn.step = '0.1';
+          ratioIn.value = g.ratio;
+          ratioIn.setAttribute('aria-label', 'Factor del grupo ' + (idx + 1));
+          ratioIn.addEventListener('input', function () {
+            groups[idx].ratio = parseFloat(ratioIn.value);
+            if (isNaN(groups[idx].ratio)) groups[idx].ratio = 0;
+            updateGroupPresetButtons();
+            markWorking();
+            calculate(false);
+          });
+          ratioWrap.appendChild(ratioLbl);
+          ratioWrap.appendChild(ratioIn);
+
+          metrics.appendChild(countWrap);
+          metrics.appendChild(ratioWrap);
+
+          var presetRow = document.createElement('div');
+          presetRow.className = 'preset-row';
+          var presetValues = [1.5, 1.2, 1.0, 0.7, 0.5];
+          var pBtns = [];
+          presetValues.forEach(function (pv) {
+            var pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'preset-btn' + (Math.abs(g.ratio - pv) < 0.001 ? ' is-active' : '');
+            pb.textContent = pv.toFixed(1) + 'x';
+            pb.addEventListener('click', function () {
+              groups[idx].ratio = pv;
+              ratioIn.value = pv;
+              updateGroupPresetButtons();
+              markWorking();
+              calculate(false);
+            });
+            pBtns.push({ btn: pb, val: pv });
+            presetRow.appendChild(pb);
+          });
+
+          function updateGroupPresetButtons() {
+            pBtns.forEach(function (item) {
+              item.btn.classList.toggle('is-active', Math.abs(groups[idx].ratio - item.val) < 0.001);
+            });
+          }
+
+          card.appendChild(top);
+          card.appendChild(metrics);
+          card.appendChild(presetRow);
+          groupListEl.appendChild(card);
+        });
+
+        addGroupBtn.hidden = groups.length >= 6;
+      }
+
+      function setMode(nextMode, triggerMascot) {
+        mode = nextMode;
+        var isEven = mode === 'even';
+        tabEven.setAttribute('aria-selected', isEven ? 'true' : 'false');
+        tabWeighted.setAttribute('aria-selected', isEven ? 'false' : 'true');
+        evenPeopleField.hidden = !isEven;
+        panelWeighted.hidden = isEven;
+        if (triggerMascot) markWorking();
+        calculate(false);
+      }
+
+      function renderMetrics(bill, tipAmount, tipPct, grandTotal, collectedTotal, totalPeople) {
+        var diff = Math.round((collectedTotal - grandTotal) * 100) / 100;
+        var diffText;
+        if (diff > 0.001) {
+          diffText = '+' + formatMoney(diff) + ' (Sobrante)';
+        } else if (diff < -0.001) {
+          diffText = '-' + formatMoney(Math.abs(diff)) + ' (Faltante)';
+        } else {
+          diffText = formatMoney(0) + ' (Exacto)';
+        }
+
+        var tipText = tipPct > 0
+          ? 'Total con propina ' + tipPct + '% (' + formatMoney(tipAmount) + ')'
+          : 'Total de la cuenta (sin propina)';
+
+        resultGrid.innerHTML =
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">' + tipText + '</span>' +
+            '<span class="result-metric-val">' + formatMoney(grandTotal) + '</span>' +
+          '</div>' +
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">Total recaudado (' + totalPeople + (totalPeople === 1 ? ' persona' : ' personas') + ')</span>' +
+            '<span class="result-metric-val">' + formatMoney(collectedTotal) + '</span>' +
+          '</div>' +
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">Diferencia (sobrante / faltante)</span>' +
+            '<span class="result-metric-val">' + diffText + '</span>' +
+          '</div>';
+      }
+
+      function calculate(isExplicitSubmit) {
+        clearError();
+        var bill = parseFloat(billInput.value);
+        var tipPct = parseFloat(tipInput.value);
+        if (isNaN(tipPct)) tipPct = 0;
+        var unit = parseFloat(roundUnitSel.value) || 0.01;
+
+        if (isNaN(bill) || bill <= 0) {
+          showError('Ingresa un total de cuenta mayor que 0.');
+          return false;
+        }
+        if (tipPct < 0 || tipPct > 100) {
+          showError('La propina debe estar entre 0% y 100%.');
+          return false;
+        }
+
+        var tipAmount = Math.round(bill * (tipPct / 100) * 100) / 100;
+        var grandTotal = Math.round((bill + tipAmount) * 100) / 100;
+        var roundLabel = getRoundLabel(unit, roundMethod);
+
+        if (mode === 'even') {
+          var people = parseInt(peopleInput.value, 10);
+          if (isNaN(people) || people < 1 || people > 200) {
+            showError('Ingresa un número de personas válido (entre 1 y 200).');
+            return false;
+          }
+          var rawEach = grandTotal / people;
+          var perPerson = applyRounding(rawEach, unit, roundMethod);
+          var collected = Math.round(perPerson * people * 100) / 100;
+          var diff = Math.round((collected - grandTotal) * 100) / 100;
+
+          resultLabel.textContent = 'Total por persona (Partes iguales)';
+          resultValue.textContent = formatMoney(perPerson);
+          resultSub.textContent = 'Dividido entre ' + people + (people === 1 ? ' persona' : ' personas') + ' · ' + roundLabel;
+          groupResultsEl.hidden = true;
+          groupResultsEl.innerHTML = '';
+
+          renderMetrics(bill, tipAmount, tipPct, grandTotal, collected, people);
+
+          var diffLine = diff > 0.001 ? 'Sobrante: +' + formatMoney(diff) : (diff < -0.001 ? 'Faltante: -' + formatMoney(Math.abs(diff)) : 'Exacto');
+          var totalDetail = tipPct > 0
+            ? formatMoney(grandTotal) + ' (Cuenta ' + formatMoney(bill) + ' + Propina ' + tipPct + '% ' + formatMoney(tipAmount) + ')'
+            : formatMoney(grandTotal);
+          lastMemo = [
+            'Resumen de la cuenta (' + people + (people === 1 ? ' persona' : ' personas') + ')',
+            'Total: ' + totalDetail,
+            '• Cada persona: ' + formatMoney(perPerson),
+            'Total recaudado: ' + formatMoney(collected) + ' (' + diffLine + ')',
+            '¡Gracias!'
+          ].join('\n');
+          memoTextEl.textContent = lastMemo;
+        } else {
+          var totalPeople = 0;
+          var totalWeight = 0;
+          for (var i = 0; i < groups.length; i++) {
+            var c = groups[i].count;
+            var r = groups[i].ratio;
+            if (isNaN(c) || c < 0) {
+              showError('El número de personas en cada grupo debe ser 0 o mayor.');
+              return false;
+            }
+            if (isNaN(r) || r < 0) {
+              showError('El factor en cada grupo debe ser 0 o mayor.');
+              return false;
+            }
+            totalPeople += c;
+            totalWeight += c * r;
+          }
+          if (totalPeople < 1) {
+            showError('Debe haber al menos 1 persona en total.');
+            return false;
+          }
+          if (totalWeight <= 0) {
+            showError('La suma de factores debe ser mayor que 0.');
+            return false;
+          }
+
+          var baseUnitAmount = grandTotal / totalWeight;
+          var collectedTotal = 0;
+          var rowsHtml = '';
+          var totalDetailW = tipPct > 0
+            ? formatMoney(grandTotal) + ' (Cuenta ' + formatMoney(bill) + ' + Propina ' + tipPct + '% ' + formatMoney(tipAmount) + ')'
+            : formatMoney(grandTotal);
+          var memoLines = [
+            'Resumen de la cuenta (' + totalPeople + (totalPeople === 1 ? ' persona' : ' personas') + ')',
+            'Total: ' + totalDetailW
+          ];
+
+          groups.forEach(function (g, idx) {
+            if (g.count <= 0) return;
+            var label = (g.name && g.name.trim()) ? g.name.trim() : ('Grupo ' + (idx + 1));
+            var perP = applyRounding(baseUnitAmount * g.ratio, unit, roundMethod);
+            var subTotal = Math.round(perP * g.count * 100) / 100;
+            collectedTotal = Math.round((collectedTotal + subTotal) * 100) / 100;
+            rowsHtml +=
+              '<div class="group-result-row">' +
+                '<div>' +
+                  '<div class="group-result-name">' + escapeHtml(label) + '</div>' +
+                  '<div class="group-result-meta">' + g.count + (g.count === 1 ? ' persona' : ' personas') + ' · ' + g.ratio + 'x (Subtotal ' + formatMoney(subTotal) + ')</div>' +
+                '</div>' +
+                '<div class="group-result-amount">' + formatMoney(perP) + ' / persona</div>' +
+              '</div>';
+            memoLines.push('• ' + label + ' (' + g.count + '): ' + formatMoney(perP) + ' c/u');
+          });
+
+          var diffW = Math.round((collectedTotal - grandTotal) * 100) / 100;
+          var diffLineW = diffW > 0.001 ? 'Sobrante: +' + formatMoney(diffW) : (diffW < -0.001 ? 'Faltante: -' + formatMoney(Math.abs(diffW)) : 'Exacto');
+          memoLines.push('Total recaudado: ' + formatMoney(collectedTotal) + ' (' + diffLineW + ')');
+          memoLines.push('¡Gracias!');
+
+          resultLabel.textContent = 'Total por persona según grupo';
+          resultValue.textContent = totalPeople + ' personas · ' + formatMoney(collectedTotal) + ' recaudados';
+          resultSub.textContent = 'Reparto personalizado · ' + roundLabel;
+          groupResultsEl.innerHTML = rowsHtml;
+          groupResultsEl.hidden = false;
+
+          renderMetrics(bill, tipAmount, tipPct, grandTotal, collectedTotal, totalPeople);
+          lastMemo = memoLines.join('\n');
+          memoTextEl.textContent = lastMemo;
+        }
+
+        if (isExplicitSubmit) {
+          markDone();
+        }
+        return true;
+      }
+
+      tabEven.addEventListener('click', function () { setMode('even', true); });
+      tabWeighted.addEventListener('click', function () { setMode('weighted', true); });
+      currUsdBtn.addEventListener('click', function () { setCurrency('$', true); });
+      currEurBtn.addEventListener('click', function () { setCurrency('€', true); });
+
+      peopleMinus.addEventListener('click', function () {
+        var v = parseInt(peopleInput.value, 10) || 1;
+        peopleInput.value = Math.max(1, v - 1);
+        markWorking();
+        calculate(false);
+      });
+      peoplePlus.addEventListener('click', function () {
+        var v = parseInt(peopleInput.value, 10) || 1;
+        peopleInput.value = Math.min(200, v + 1);
+        markWorking();
+        calculate(false);
+      });
+
+      [billInput, peopleInput, roundUnitSel].forEach(function (el) {
+        el.addEventListener('input', function () {
+          markWorking();
+          calculate(false);
+        });
+        el.addEventListener('change', function () {
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      tipInput.addEventListener('input', function () {
+        updateTipPresetUI();
+        markWorking();
+        calculate(false);
+      });
+
+      tipPresets.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tipInput.value = btn.getAttribute('data-tip');
+          updateTipPresetUI();
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      roundMethodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          roundMethod = btn.getAttribute('data-round-method');
+          updateRoundMethodUI();
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      addGroupBtn.addEventListener('click', function () {
+        if (groups.length >= 6) return;
+        groups.push({ name: 'Grupo ' + (groups.length + 1), count: 1, ratio: 1.0 });
+        markWorking();
+        renderGroups();
+        calculate(false);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        billInput.value = '120.00';
+        peopleInput.value = '4';
+        tipInput.value = '10';
+        roundUnitSel.value = '0.01';
+        roundMethod = 'ceil';
+        setCurrency('$', false);
+        updateTipPresetUI();
+        updateRoundMethodUI();
+        groups = cloneGroups(defaultGroups);
+        renderGroups();
+        setMode('even', false);
+        clearError();
+        calculate(false);
+        markWorking();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastMemo) return;
+        function onCopied() {
+          copyBtn.textContent = '¡Copiado!';
+          copyBtn.classList.add('copied');
+          markDone();
+          setTimeout(function () {
+            copyBtn.textContent = 'Copiar resultado';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastMemo).then(onCopied, function () {
+            fallbackCopy(lastMemo);
+            onCopied();
+          });
+        } else {
+          fallbackCopy(lastMemo);
+          onCopied();
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      if (window.Mascot) {
+        window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        });
+      }
+
+      renderGroups();
+      updateTipPresetUI();
+      updateRoundMethodUI();
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>

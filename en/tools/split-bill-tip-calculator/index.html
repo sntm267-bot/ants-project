@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Split Bill &amp; Tip Calculator | Evenly or Custom Ratios — ants project</title>
+  <meta name="description" content="Instantly split a restaurant or group bill evenly or by custom ratios (1.5x, 1.0x, 0.5x). Includes 15%, 18%, 20%, and 25% tip presets, $1/$5 rounding options, and one-click SMS/chat summary copy.">
+  <link rel="canonical" href="https://ants-tools.com/en/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/split-bill-tip-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/split-bill-tip-calculator/">
+  <meta property="og:title" content="Split Bill &amp; Tip Calculator | Evenly or Custom Ratios — ants project">
+  <meta property="og:description" content="Split dinner bills evenly or with custom ratios, add tip presets (15%–25%), round up to $1 or $5, and copy a clean summary to text your group.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      appearance: none;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .mode-tab:hover {
+      color: var(--text);
+    }
+    .mode-tab[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    .input-with-prefix {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-prefix input {
+      padding-left: 32px;
+    }
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-unit input {
+      padding-right: 44px;
+    }
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .stepper-group {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .stepper-group input {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+    .stepper-btn {
+      appearance: none;
+      width: 44px;
+      min-height: 46px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .stepper-btn:hover {
+      background: #eef0f2;
+      border-color: var(--accent);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 34px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .ratio-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .ratio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ratio-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .group-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .group-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+    .group-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .group-card input[type="text"],
+    .group-card input[type="number"] {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+    }
+    .group-remove-btn {
+      appearance: none;
+      min-height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .group-remove-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .group-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .group-sublabel {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .add-group-btn {
+      margin-top: 10px;
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .add-group-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+    .form-error {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .group-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .group-result-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      flex-wrap: wrap;
+    }
+    .group-result-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .group-result-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .group-result-amount {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .result-metric {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+    }
+    .result-metric-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+    .result-metric-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .memo-box {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .memo-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .memo-box-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .memo-text {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      font-size: 0.86rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .example-box {
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    @media (min-width: 640px) {
+      .result-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Split Bill & Tip Calculator",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": "https://ants-tools.com/en/tools/split-bill-tip-calculator/",
+        "description": "Free online split bill and tip calculator supporting even splits, custom group ratios, $1/$5 rounding, and one-click shareable summaries.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is the standard restaurant tip percentage in the US?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For sit-down dining in the United States, 18% to 20% is the standard tip for good service, while 15% is typically used for basic service and 25% for exceptional service. For large parties of 6 or more, check your receipt first because an automatic gratuity (usually 18%–20%) may already be included."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I calculate tip on the pre-tax subtotal or the total after tax?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Traditional etiquette recommends calculating tip on the pre-tax subtotal, though many modern POS terminals and diners calculate it on the final post-tax total for convenience. This calculator works with whichever bill amount you enter."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Custom Split (Ratios) work when some people had drinks and others didn't?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each group is assigned a multiplier (for example, 1.5x for diners who ordered drinks, 1.0x for standard, and 0.5x for someone who only had an appetizer). The calculator sums all weighted shares and distributes the bill plus tip proportionally so everyone pays a fair share."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why round up to the nearest $1 or $5?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Rounding up each person's share to the nearest $1 or $5 makes Venmo, Zelle, or cash payments cleaner and guarantees the person paying the check is never left short by cents or rounding differences. Any small surplus is clearly displayed."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/tools/split-bill-tip-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/split-bill-tip-calculator/" aria-current="page" lang="en">EN</a>
+        <a href="/es/tools/split-bill-tip-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Split Bill &amp; Tip Calculator</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Split Bill &amp; Tip Calculator</h1>
+        <p>Split dinner or group bills evenly or with custom ratios (1.5x, 1.0x, 0.5x). Includes one-tap tip presets, $1/$5 rounding, and a ready-to-paste summary for text or group chats.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Split Bill &amp; Tip Form</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Split mode">
+          <button type="button" class="mode-tab" id="tab-even" role="tab" aria-selected="true" aria-controls="panel-even">Split Evenly</button>
+          <button type="button" class="mode-tab" id="tab-weighted" role="tab" aria-selected="false" aria-controls="panel-weighted">Custom Split (Ratios)</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-grid form-grid--2col">
+            <div class="form-field">
+              <label for="bill-total">Bill Total</label>
+              <div class="input-with-prefix">
+                <span class="input-prefix">$</span>
+                <input id="bill-total" type="number" inputmode="decimal" min="0" step="0.01" value="120.00" placeholder="e.g. 120.00" required>
+              </div>
+              <span class="field-hint">Enter pre-tax subtotal or final check total</span>
+            </div>
+
+            <div class="form-field" id="even-people-field">
+              <label for="people-count">Number of People</label>
+              <div class="stepper-group">
+                <button type="button" class="stepper-btn" id="people-minus" aria-label="Decrease people">−</button>
+                <input id="people-count" type="number" inputmode="numeric" min="1" max="200" step="1" value="4" required>
+                <button type="button" class="stepper-btn" id="people-plus" aria-label="Increase people">+</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="tip-percent">Tip Percentage</label>
+              <div class="input-with-unit">
+                <input id="tip-percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="18" placeholder="18">
+                <span class="input-unit">%</span>
+              </div>
+              <div class="preset-row" aria-label="Tip presets">
+                <button type="button" class="preset-btn" data-tip="15">15%</button>
+                <button type="button" class="preset-btn is-active" data-tip="18">18%</button>
+                <button type="button" class="preset-btn" data-tip="20">20%</button>
+                <button type="button" class="preset-btn" data-tip="25">25%</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="round-unit">Rounding</label>
+              <select id="round-unit">
+                <option value="0.01" selected>Exact ($0.01)</option>
+                <option value="1">Round to $1</option>
+                <option value="5">Round to $5</option>
+              </select>
+              <div class="preset-row" aria-label="Rounding direction">
+                <button type="button" class="preset-btn is-active" data-round-method="ceil">Round up</button>
+                <button type="button" class="preset-btn" data-round-method="round">Nearest</button>
+                <button type="button" class="preset-btn" data-round-method="floor">Round down</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-weighted" class="ratio-section" hidden>
+            <div class="ratio-header">
+              <span class="ratio-title">Custom Groups &amp; Ratios</span>
+              <span class="field-hint">Example: Drinks 1.5x / Standard 1.0x / Light 0.5x</span>
+            </div>
+            <div id="group-list" class="group-list"></div>
+            <button type="button" id="add-group-btn" class="add-group-btn">+ Add Group</button>
+          </div>
+
+          <div id="form-error" class="form-error" role="alert" hidden></div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary" id="calc-btn">Calculate</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Per Person</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copy Result</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div id="group-results" class="group-results" hidden></div>
+          <div id="result-grid" class="result-grid"></div>
+          <div class="memo-box">
+            <div class="memo-box-head">
+              <span class="memo-box-title">Shareable Split Summary (SMS / Group Chat)</span>
+            </div>
+            <pre id="memo-text" class="memo-text"></pre>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>How to Use</h2>
+        <ol>
+          <li><strong>Even Split</strong>: Enter the bill total, adjust the number of people, and tap a tip preset (15%, 18%, 20%, or 25%) or enter any custom tip percentage.</li>
+          <li><strong>Custom Split (Ratios)</strong>: Switch to the <strong>Custom Split</strong> tab when some people ordered drinks or extra dishes. Assign a multiplier such as 1.5x, 1.0x, or 0.5x to each group.</li>
+          <li><strong>Round &amp; Share</strong>: Choose Exact ($0.01), $1, or $5 rounding, then click <strong>Copy Result</strong> to paste a clean breakdown directly into iMessage, SMS, Slack, or WhatsApp.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Formula &amp; How It Works</h2>
+        <p>First, the calculator adds the selected tip percentage to the bill total. For custom splits, it computes the total weighted shares across all groups and allocates the grand total proportionally before applying your chosen rounding rule.</p>
+        <div class="example-box">
+          <strong>Example: $120.00 bill + 18% tip ($21.60) = $141.60 total (4 people, Custom Split)</strong><br>
+          • Drinks / Extra (1.5x) × 1 + Standard (1.0x) × 2 + Light (0.5x) × 1<br>
+          1. Total weighted shares = 1.5 + 2.0 + 0.5 = <strong>4.0</strong><br>
+          2. Base 1.0x share = $141.60 ÷ 4.0 = <strong>$35.40</strong><br>
+          3. Drinks / Extra (1.5x) = $35.40 × 1.5 = <strong>$53.10</strong><br>
+          4. Light / No Drinks (0.5x) = $35.40 × 0.5 = <strong>$17.70</strong><br>
+          5. Total collected = $53.10 + ($35.40 × 2) + $17.70 = <strong>$141.60</strong>
+        </div>
+        <ul>
+          <li><strong>Total with Tip</strong>: Bill Total × (1 + Tip % ÷ 100)</li>
+          <li><strong>Custom Group Share</strong>: Total with Tip × (Group Ratio ÷ Sum of All Group Shares)</li>
+          <li><strong>Rounding Up Protection</strong>: Choosing "Round up" with $1 or $5 increments ensures the host who paid the tab never comes up short, while displaying any extra change transparently.</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>What is the standard restaurant tip percentage in the US?</summary>
+            <div class="faq-answer">For sit-down dining in the United States, 18% to 20% is the standard tip for good service, while 15% is typically used for basic service and 25% for exceptional service. For large parties of 6 or more, check your receipt first because an automatic gratuity (usually 18%–20%) may already be included.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Should I calculate tip on the pre-tax subtotal or the total after tax?</summary>
+            <div class="faq-answer">Traditional etiquette recommends calculating tip on the pre-tax subtotal, though many modern POS terminals and diners calculate it on the final post-tax total for convenience. This calculator works with whichever bill amount you enter.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How does Custom Split (Ratios) work when some people had drinks and others didn't?</summary>
+            <div class="faq-answer">Each group is assigned a multiplier (for example, 1.5x for diners who ordered drinks, 1.0x for standard, and 0.5x for someone who only had an appetizer). The calculator sums all weighted shares and distributes the bill plus tip proportionally so everyone pays a fair share.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Why round up to the nearest $1 or $5?</summary>
+            <div class="faq-answer">Rounding up each person's share to the nearest $1 or $5 makes Venmo, Zelle, or cash payments cleaner and guarantees the person paying the check is never left short by cents or rounding differences. Any small surplus is clearly displayed.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Shopping &amp; Tax</span>
+            <h3>Discount &amp; Sales Tax Calculator</h3>
+            <p>Calculate final price with stacked % off discounts, extra coupons, and US sales tax.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/sleep-cycle-calculator/">
+            <span class="tool-card-tag">Sleep &amp; Health</span>
+            <h3>Sleep Cycle Calculator</h3>
+            <p>Find the best bedtime or wake-up time based on 90-minute sleep cycles and power naps.</p>
+          </a>
+          <a class="tool-card-link" href="/en/">
+            <span class="tool-card-tag">All Tools</span>
+            <h3>Browse All Tools</h3>
+            <p>Explore more free, fast browser-only calculators on ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var form = document.getElementById('tool-form');
+      var tabEven = document.getElementById('tab-even');
+      var tabWeighted = document.getElementById('tab-weighted');
+      var evenPeopleField = document.getElementById('even-people-field');
+      var panelWeighted = document.getElementById('panel-weighted');
+      var billInput = document.getElementById('bill-total');
+      var peopleInput = document.getElementById('people-count');
+      var peopleMinus = document.getElementById('people-minus');
+      var peoplePlus = document.getElementById('people-plus');
+      var tipInput = document.getElementById('tip-percent');
+      var tipPresets = Array.prototype.slice.call(document.querySelectorAll('[data-tip]'));
+      var roundUnitSel = document.getElementById('round-unit');
+      var roundMethodBtns = Array.prototype.slice.call(document.querySelectorAll('[data-round-method]'));
+      var groupListEl = document.getElementById('group-list');
+      var addGroupBtn = document.getElementById('add-group-btn');
+      var resetBtn = document.getElementById('reset-btn');
+      var errorEl = document.getElementById('form-error');
+      var resultLabel = document.getElementById('result-label');
+      var resultValue = document.getElementById('result-value');
+      var resultSub = document.getElementById('result-sub');
+      var groupResultsEl = document.getElementById('group-results');
+      var resultGrid = document.getElementById('result-grid');
+      var memoTextEl = document.getElementById('memo-text');
+      var copyBtn = document.getElementById('copy-result-btn');
+
+      var mode = 'even';
+      var roundMethod = 'ceil';
+      var lastMemo = '';
+      var fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+      var defaultGroups = [
+        { name: 'Drinks / Extra', count: 1, ratio: 1.5 },
+        { name: 'Standard', count: 2, ratio: 1.0 },
+        { name: 'Light / No Drinks', count: 1, ratio: 0.5 }
+      ];
+      var groups = cloneGroups(defaultGroups);
+
+      function cloneGroups(list) {
+        return list.map(function (g) {
+          return { name: g.name, count: g.count, ratio: g.ratio };
+        });
+      }
+
+      function markWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function markDone() {
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function formatUSD(n) {
+        var clean = Math.round(n * 100) / 100;
+        if (Object.is(clean, -0)) clean = 0;
+        return fmt.format(clean);
+      }
+
+      function applyRounding(val, unit, method) {
+        var scaled = Math.round((val / unit) * 1e6) / 1e6;
+        var rounded;
+        if (method === 'ceil') {
+          rounded = Math.ceil(scaled);
+        } else if (method === 'floor') {
+          rounded = Math.floor(scaled);
+        } else {
+          rounded = Math.round(scaled);
+        }
+        return Math.round(rounded * unit * 100) / 100;
+      }
+
+      function getRoundLabel(unit, method) {
+        if (unit <= 0.011) return 'Exact ($0.01)';
+        var m = method === 'ceil' ? 'Round up' : (method === 'floor' ? 'Round down' : 'Nearest');
+        return m + ' to $' + unit;
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.hidden = false;
+      }
+
+      function clearError() {
+        errorEl.textContent = '';
+        errorEl.hidden = true;
+      }
+
+      function updateTipPresetUI() {
+        var val = parseFloat(tipInput.value);
+        tipPresets.forEach(function (btn) {
+          btn.classList.toggle('is-active', !isNaN(val) && parseFloat(btn.getAttribute('data-tip')) === val);
+        });
+      }
+
+      function updateRoundMethodUI() {
+        roundMethodBtns.forEach(function (btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-round-method') === roundMethod);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderGroups() {
+        groupListEl.innerHTML = '';
+        groups.forEach(function (g, idx) {
+          var card = document.createElement('div');
+          card.className = 'group-card';
+
+          var top = document.createElement('div');
+          top.className = 'group-top';
+
+          var nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = g.name;
+          nameInput.placeholder = 'Group name (e.g. Drinks, Standard)';
+          nameInput.setAttribute('aria-label', 'Group ' + (idx + 1) + ' name');
+          nameInput.addEventListener('input', function () {
+            groups[idx].name = nameInput.value;
+            markWorking();
+            calculate(false);
+          });
+          top.appendChild(nameInput);
+
+          if (groups.length > 2) {
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'group-remove-btn';
+            removeBtn.textContent = 'Remove';
+            removeBtn.addEventListener('click', function () {
+              groups.splice(idx, 1);
+              markWorking();
+              renderGroups();
+              calculate(false);
+            });
+            top.appendChild(removeBtn);
+          }
+
+          var metrics = document.createElement('div');
+          metrics.className = 'group-metrics';
+
+          var countWrap = document.createElement('div');
+          var countLbl = document.createElement('span');
+          countLbl.className = 'group-sublabel';
+          countLbl.textContent = 'People';
+          var countIn = document.createElement('input');
+          countIn.type = 'number';
+          countIn.inputMode = 'numeric';
+          countIn.min = '0';
+          countIn.max = '200';
+          countIn.step = '1';
+          countIn.value = g.count;
+          countIn.setAttribute('aria-label', 'Group ' + (idx + 1) + ' people');
+          countIn.addEventListener('input', function () {
+            groups[idx].count = parseInt(countIn.value, 10);
+            if (isNaN(groups[idx].count)) groups[idx].count = 0;
+            markWorking();
+            calculate(false);
+          });
+          countWrap.appendChild(countLbl);
+          countWrap.appendChild(countIn);
+
+          var ratioWrap = document.createElement('div');
+          var ratioLbl = document.createElement('span');
+          ratioLbl.className = 'group-sublabel';
+          ratioLbl.textContent = 'Ratio (e.g. 1.5 / 1.0 / 0.5)';
+          var ratioIn = document.createElement('input');
+          ratioIn.type = 'number';
+          ratioIn.inputMode = 'decimal';
+          ratioIn.min = '0';
+          ratioIn.max = '10';
+          ratioIn.step = '0.1';
+          ratioIn.value = g.ratio;
+          ratioIn.setAttribute('aria-label', 'Group ' + (idx + 1) + ' ratio');
+          ratioIn.addEventListener('input', function () {
+            groups[idx].ratio = parseFloat(ratioIn.value);
+            if (isNaN(groups[idx].ratio)) groups[idx].ratio = 0;
+            updateGroupPresetButtons();
+            markWorking();
+            calculate(false);
+          });
+          ratioWrap.appendChild(ratioLbl);
+          ratioWrap.appendChild(ratioIn);
+
+          metrics.appendChild(countWrap);
+          metrics.appendChild(ratioWrap);
+
+          var presetRow = document.createElement('div');
+          presetRow.className = 'preset-row';
+          var presetValues = [1.5, 1.2, 1.0, 0.7, 0.5];
+          var pBtns = [];
+          presetValues.forEach(function (pv) {
+            var pb = document.createElement('button');
+            pb.type = 'button';
+            pb.className = 'preset-btn' + (Math.abs(g.ratio - pv) < 0.001 ? ' is-active' : '');
+            pb.textContent = pv.toFixed(1) + 'x';
+            pb.addEventListener('click', function () {
+              groups[idx].ratio = pv;
+              ratioIn.value = pv;
+              updateGroupPresetButtons();
+              markWorking();
+              calculate(false);
+            });
+            pBtns.push({ btn: pb, val: pv });
+            presetRow.appendChild(pb);
+          });
+
+          function updateGroupPresetButtons() {
+            pBtns.forEach(function (item) {
+              item.btn.classList.toggle('is-active', Math.abs(groups[idx].ratio - item.val) < 0.001);
+            });
+          }
+
+          card.appendChild(top);
+          card.appendChild(metrics);
+          card.appendChild(presetRow);
+          groupListEl.appendChild(card);
+        });
+
+        addGroupBtn.hidden = groups.length >= 6;
+      }
+
+      function setMode(nextMode, triggerMascot) {
+        mode = nextMode;
+        var isEven = mode === 'even';
+        tabEven.setAttribute('aria-selected', isEven ? 'true' : 'false');
+        tabWeighted.setAttribute('aria-selected', isEven ? 'false' : 'true');
+        evenPeopleField.hidden = !isEven;
+        panelWeighted.hidden = isEven;
+        if (triggerMascot) markWorking();
+        calculate(false);
+      }
+
+      function renderMetrics(bill, tipAmount, tipPct, grandTotal, collectedTotal, totalPeople) {
+        var diff = Math.round((collectedTotal - grandTotal) * 100) / 100;
+        var diffText;
+        if (diff > 0.001) {
+          diffText = '+' + formatUSD(diff) + ' (Extra)';
+        } else if (diff < -0.001) {
+          diffText = '-' + formatUSD(Math.abs(diff)) + ' (Short)';
+        } else {
+          diffText = '$0.00 (Exact)';
+        }
+
+        resultGrid.innerHTML =
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">Total with ' + tipPct + '% Tip (' + formatUSD(tipAmount) + ')</span>' +
+            '<span class="result-metric-val">' + formatUSD(grandTotal) + '</span>' +
+          '</div>' +
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">Total Collected (' + totalPeople + ' people)</span>' +
+            '<span class="result-metric-val">' + formatUSD(collectedTotal) + '</span>' +
+          '</div>' +
+          '<div class="result-metric">' +
+            '<span class="result-metric-label">Difference (Surplus / Short)</span>' +
+            '<span class="result-metric-val">' + diffText + '</span>' +
+          '</div>';
+      }
+
+      function calculate(isExplicitSubmit) {
+        clearError();
+        var bill = parseFloat(billInput.value);
+        var tipPct = parseFloat(tipInput.value);
+        if (isNaN(tipPct)) tipPct = 0;
+        var unit = parseFloat(roundUnitSel.value) || 0.01;
+
+        if (isNaN(bill) || bill <= 0) {
+          showError('Please enter a bill total greater than $0.');
+          return false;
+        }
+        if (tipPct < 0 || tipPct > 100) {
+          showError('Tip percentage must be between 0% and 100%.');
+          return false;
+        }
+
+        var tipAmount = Math.round(bill * (tipPct / 100) * 100) / 100;
+        var grandTotal = Math.round((bill + tipAmount) * 100) / 100;
+        var roundLabel = getRoundLabel(unit, roundMethod);
+
+        if (mode === 'even') {
+          var people = parseInt(peopleInput.value, 10);
+          if (isNaN(people) || people < 1 || people > 200) {
+            showError('Please enter a valid number of people (1–200).');
+            return false;
+          }
+          var rawEach = grandTotal / people;
+          var perPerson = applyRounding(rawEach, unit, roundMethod);
+          var collected = Math.round(perPerson * people * 100) / 100;
+          var diff = Math.round((collected - grandTotal) * 100) / 100;
+
+          resultLabel.textContent = 'Per Person (Even Split)';
+          resultValue.textContent = formatUSD(perPerson);
+          resultSub.textContent = 'Split among ' + people + (people === 1 ? ' person' : ' people') + ' · ' + roundLabel;
+          groupResultsEl.hidden = true;
+          groupResultsEl.innerHTML = '';
+
+          renderMetrics(bill, tipAmount, tipPct, grandTotal, collected, people);
+
+          var diffLine = diff > 0.001 ? 'Extra: +' + formatUSD(diff) : (diff < -0.001 ? 'Short: -' + formatUSD(Math.abs(diff)) : 'Exact');
+          lastMemo = [
+            'Bill Split Summary',
+            'Total: ' + formatUSD(grandTotal) + ' (' + formatUSD(bill) + ' + ' + tipPct + '% tip ' + formatUSD(tipAmount) + ')',
+            'Split evenly (' + people + (people === 1 ? ' person' : ' people') + '): ' + formatUSD(perPerson) + ' each',
+            'Total collected: ' + formatUSD(collected) + ' (' + diffLine + ')'
+          ].join('\n');
+          memoTextEl.textContent = lastMemo;
+        } else {
+          var totalPeople = 0;
+          var totalWeight = 0;
+          for (var i = 0; i < groups.length; i++) {
+            var c = groups[i].count;
+            var r = groups[i].ratio;
+            if (isNaN(c) || c < 0) {
+              showError('People count in each group must be 0 or more.');
+              return false;
+            }
+            if (isNaN(r) || r < 0) {
+              showError('Ratio in each group must be 0 or more.');
+              return false;
+            }
+            totalPeople += c;
+            totalWeight += c * r;
+          }
+          if (totalPeople < 1) {
+            showError('Total number of people must be at least 1.');
+            return false;
+          }
+          if (totalWeight <= 0) {
+            showError('Total weighted ratio must be greater than 0.');
+            return false;
+          }
+
+          var baseUnitAmount = grandTotal / totalWeight;
+          var collectedTotal = 0;
+          var rowsHtml = '';
+          var memoLines = [
+            'Bill Split Summary (Custom Ratios)',
+            'Total: ' + formatUSD(grandTotal) + ' (' + formatUSD(bill) + ' + ' + tipPct + '% tip ' + formatUSD(tipAmount) + ')'
+          ];
+
+          groups.forEach(function (g, idx) {
+            if (g.count <= 0) return;
+            var label = (g.name && g.name.trim()) ? g.name.trim() : ('Group ' + (idx + 1));
+            var perP = applyRounding(baseUnitAmount * g.ratio, unit, roundMethod);
+            var subTotal = Math.round(perP * g.count * 100) / 100;
+            collectedTotal = Math.round((collectedTotal + subTotal) * 100) / 100;
+            rowsHtml +=
+              '<div class="group-result-row">' +
+                '<div>' +
+                  '<div class="group-result-name">' + escapeHtml(label) + '</div>' +
+                  '<div class="group-result-meta">' + g.count + (g.count === 1 ? ' person' : ' people') + ' · ' + g.ratio + 'x (Subtotal ' + formatUSD(subTotal) + ')</div>' +
+                '</div>' +
+                '<div class="group-result-amount">' + formatUSD(perP) + ' / person</div>' +
+              '</div>';
+            memoLines.push('• ' + label + ' (' + g.count + '): ' + formatUSD(perP) + ' each');
+          });
+
+          var diffW = Math.round((collectedTotal - grandTotal) * 100) / 100;
+          var diffLineW = diffW > 0.001 ? 'Extra: +' + formatUSD(diffW) : (diffW < -0.001 ? 'Short: -' + formatUSD(Math.abs(diffW)) : 'Exact');
+          memoLines.push('Total collected: ' + formatUSD(collectedTotal) + ' (' + diffLineW + ')');
+
+          resultLabel.textContent = 'Per Person by Group';
+          resultValue.textContent = totalPeople + ' people · ' + formatUSD(collectedTotal) + ' collected';
+          resultSub.textContent = 'Custom split · ' + roundLabel;
+          groupResultsEl.innerHTML = rowsHtml;
+          groupResultsEl.hidden = false;
+
+          renderMetrics(bill, tipAmount, tipPct, grandTotal, collectedTotal, totalPeople);
+          lastMemo = memoLines.join('\n');
+          memoTextEl.textContent = lastMemo;
+        }
+
+        if (isExplicitSubmit) {
+          markDone();
+        }
+        return true;
+      }
+
+      tabEven.addEventListener('click', function () { setMode('even', true); });
+      tabWeighted.addEventListener('click', function () { setMode('weighted', true); });
+
+      peopleMinus.addEventListener('click', function () {
+        var v = parseInt(peopleInput.value, 10) || 1;
+        peopleInput.value = Math.max(1, v - 1);
+        markWorking();
+        calculate(false);
+      });
+      peoplePlus.addEventListener('click', function () {
+        var v = parseInt(peopleInput.value, 10) || 1;
+        peopleInput.value = Math.min(200, v + 1);
+        markWorking();
+        calculate(false);
+      });
+
+      [billInput, peopleInput, roundUnitSel].forEach(function (el) {
+        el.addEventListener('input', function () {
+          markWorking();
+          calculate(false);
+        });
+        el.addEventListener('change', function () {
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      tipInput.addEventListener('input', function () {
+        updateTipPresetUI();
+        markWorking();
+        calculate(false);
+      });
+
+      tipPresets.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          tipInput.value = btn.getAttribute('data-tip');
+          updateTipPresetUI();
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      roundMethodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          roundMethod = btn.getAttribute('data-round-method');
+          updateRoundMethodUI();
+          markWorking();
+          calculate(false);
+        });
+      });
+
+      addGroupBtn.addEventListener('click', function () {
+        if (groups.length >= 6) return;
+        groups.push({ name: 'Group ' + (groups.length + 1), count: 1, ratio: 1.0 });
+        markWorking();
+        renderGroups();
+        calculate(false);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        calculate(true);
+      });
+
+      resetBtn.addEventListener('click', function () {
+        billInput.value = '120.00';
+        peopleInput.value = '4';
+        tipInput.value = '18';
+        roundUnitSel.value = '0.01';
+        roundMethod = 'ceil';
+        updateTipPresetUI();
+        updateRoundMethodUI();
+        groups = cloneGroups(defaultGroups);
+        renderGroups();
+        setMode('even', false);
+        clearError();
+        calculate(false);
+        markWorking();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        if (!lastMemo) return;
+        function onCopied() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('copied');
+          markDone();
+          setTimeout(function () {
+            copyBtn.textContent = 'Copy Result';
+            copyBtn.classList.remove('copied');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastMemo).then(onCopied, function () {
+            fallbackCopy(lastMemo);
+            onCopied();
+          });
+        } else {
+          fallbackCopy(lastMemo);
+          onCopied();
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      if (window.Mascot) {
+        window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        });
+      }
+
+      renderGroups();
+      updateTipPresetUI();
+      updateRoundMethodUI();
+      calculate(false);
+    })();
+  </script>
+</body>
+</html>
