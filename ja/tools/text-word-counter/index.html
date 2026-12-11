@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文字数カウント＆読了時間チェッカー｜原稿用紙換算・SNS文字数対応｜ants project</title>
+  <meta name="description" content="文章を貼るだけで文字数（空白・改行あり/なし）、単語数、行数・段落数、400字詰め原稿用紙換算、読了時間・スピーチ時間、X（旧Twitter）やSEOメタディスクリプションの文字数制限をリアルタイム計測。ブラウザ完結で外部送信なし。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/text-word-counter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/text-word-counter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/text-word-counter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/text-word-counter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/text-word-counter/">
+  <meta property="og:title" content="文字数カウント＆読了時間チェッカー｜原稿用紙換算・SNS文字数対応 — ants project">
+  <meta property="og:description" content="文字数・原稿用紙換算・読了時間・スピーチ時間・SNS制限をリアルタイム計測。外部送信なしの安全な無料ツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .text-editor {
+      width: 100%;
+      min-height: 210px;
+      padding: 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.65;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .text-editor:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-chip {
+      appearance: none;
+      min-height: 40px;
+      padding: 6px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .action-chip:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+    .action-chip.is-done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .metric-card--highlight {
+      border-color: var(--accent);
+    }
+    .metric-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .metric-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .speed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .speed-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 34px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .limits-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .limits-title {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .limit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .limit-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .limit-item.is-over {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .limit-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+    .limit-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .limit-count {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .limit-item.is-over .limit-count {
+      color: #991b1b;
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+    .limit-item.is-over .progress-fill {
+      background: #dc2626;
+    }
+    .example-box {
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    @media (min-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "文字数カウント＆読了時間チェッカー",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "ja",
+        "url": "https://ants-tools.com/ja/tools/text-word-counter/",
+        "description": "文章を入力または貼り付けるだけで、文字数（空白あり/なし）、単語数、行数・段落数、400字詰め原稿用紙換算、読了時間、スピーチ時間、SNS文字数制限をリアルタイム計測するブラウザ完結ツール。",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "1分間のスピーチやプレゼンに適切な文字数はどのくらいですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "日本語のスピーチやナレーションでは、聞き取りやすい標準速度が「1分間あたり約300文字」とされています。3分間のスピーチなら約900文字、5分間のプレゼン原稿なら約1,500文字を目安にすると、早口にならず余裕を持って話せます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "SEOのタイトルやメタディスクリプションの推奨文字数は？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Google検索結果で途中で省略されずに表示されやすい目安は、ページタイトル（titleタグ）が30〜32文字前後、メタディスクリプション（説明文）がPC・スマホ共通で100〜120文字以内です。特に重要なキーワードは前半に配置するのが効果的です。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "X（旧Twitter）の日本語140文字制限はどのように計算していますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Xの仕様に合わせて、日本語などの全角文字を2ポイント、半角英数字や半角記号を1ポイントとしてカウントし、合計280ポイント（全角140文字相当）を上限として判定しています。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "入力した文章が外部サーバーに送信されたり保存されたりしませんか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "一切送信・保存されません。すべてのカウントや整形処理はお使いのブラウザ内（JavaScript）だけで完結するため、下書き中の原稿や社内文書、エントリーシートなどでも安心してご利用いただけます。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語切替">
+        <a href="/ja/tools/text-word-counter/" aria-current="page" lang="ja">日本語</a>
+        <a href="/en/tools/text-word-counter/" lang="en">EN</a>
+        <a href="/es/tools/text-word-counter/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="パンくずリスト">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">文字数カウント＆読了時間チェッカー</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>文字数カウント＆読了時間チェッカー</h1>
+        <p>文章を入力・貼り付けするだけで、文字数・400字詰め原稿用紙換算・読了時間・スピーチ時間・SNS文字数制限をリアルタイムで計測します。</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">文字数カウントフォーム</h2>
+
+        <div class="privacy-badge">入力した文章はブラウザ内のみで処理され、サーバーへ送信されません</div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-field">
+            <label for="text-input">カウントしたい文章を入力・貼り付け</label>
+            <textarea
+              id="text-input"
+              class="text-editor"
+              placeholder="ここに文章を入力または貼り付けてください（リアルタイムで自動計測されます）"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" id="format-btn" class="action-chip">余分な空行・空白を整理</button>
+            <button type="button" id="copy-text-btn" class="action-chip">テキストをコピー</button>
+            <button type="button" id="clear-btn" class="action-chip">クリア</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">リアルタイム計測結果</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card metric-card--highlight">
+              <span class="metric-label">文字数（空白・改行込み）</span>
+              <span class="metric-val" id="m-chars-all">0</span>
+              <span class="metric-sub">文字</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">文字数（空白・改行なし）</span>
+              <span class="metric-val" id="m-chars-no-space">0</span>
+              <span class="metric-sub">文字</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">400字詰め原稿用紙</span>
+              <span class="metric-val" id="m-manuscript">0.0 枚</span>
+              <span class="metric-sub" id="m-manuscript-sub">切り上げ 0枚</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">単語数</span>
+              <span class="metric-val" id="m-words">0</span>
+              <span class="metric-sub">語（英単語・区切り）</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">行数</span>
+              <span class="metric-val" id="m-lines">0</span>
+              <span class="metric-sub">行</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">段落数</span>
+              <span class="metric-val" id="m-paragraphs">0</span>
+              <span class="metric-sub">段落</span>
+            </div>
+          </div>
+
+          <div class="speed-bar">
+            <span class="speed-title">読了時間・スピーチ時間の速度設定</span>
+            <div class="preset-row" role="group" aria-label="読む速さ・話す速さ">
+              <button type="button" class="preset-btn" data-speed="slow">遅い</button>
+              <button type="button" class="preset-btn is-active" data-speed="normal">普通（標準）</button>
+              <button type="button" class="preset-btn" data-speed="fast">速い</button>
+            </div>
+          </div>
+
+          <div class="time-grid">
+            <div class="metric-card">
+              <span class="metric-label">読了時間の目安</span>
+              <span class="metric-val" id="m-read-time">0秒</span>
+              <span class="metric-sub" id="m-read-rate">500文字 / 分</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">スピーチ（朗読）時間</span>
+              <span class="metric-val" id="m-speak-time">0秒</span>
+              <span class="metric-sub" id="m-speak-rate">300文字 / 分</span>
+            </div>
+          </div>
+
+          <div class="limits-section">
+            <h3 class="limits-title">SNS・Web文字数制限チェッカー</h3>
+            <div class="limit-list">
+              <div class="limit-item" id="limit-x">
+                <div class="limit-head">
+                  <span class="limit-name">X（旧Twitter・全角140字 / 半角280字換算）</span>
+                  <span class="limit-count" id="limit-x-text">0 / 140字相当</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-x-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-meta">
+                <div class="limit-head">
+                  <span class="limit-name">SEOメタディスクリプション（推奨 120字）</span>
+                  <span class="limit-count" id="limit-meta-text">0 / 120文字</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-meta-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-title">
+                <div class="limit-head">
+                  <span class="limit-name">SEOタイトル（推奨 32字）</span>
+                  <span class="limit-count" id="limit-title-text">0 / 32文字</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-title-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-ig">
+                <div class="limit-head">
+                  <span class="limit-name">Instagramキャプション（上限 2,200字）</span>
+                  <span class="limit-count" id="limit-ig-text">0 / 2,200文字</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-ig-bar"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol>
+          <li><strong>文章を入力・貼り付け</strong>：上の入力欄に文章を書き込むか、レポート・SNS投稿・スピーチ原稿などを貼り付けると、瞬時に文字数や原稿用紙枚数が更新されます。</li>
+          <li><strong>文章の整形とコピー</strong>：余分な空行や行末のスペースが気になるときは「余分な空行・空白を整理」ボタンを押すと一括できれいに整えられます。</li>
+          <li><strong>読了時間・SNS制限を確認</strong>：速度ボタン（遅い・普通・速い）で読む時間や話す時間を調整でき、XやSEO文字数上限を超えるとバーが赤色に変わってお知らせします。「結果をコピー」で計測サマリーもワンクリック保存できます。</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>計算ロジック・カウント基準の解説</h2>
+        <p>本ツールでは、絵文字や結合文字も1文字として正しく数えられるようUnicode基準でカウントしています。各指標の計算基準は以下のとおりです。</p>
+        <div class="example-box">
+          <strong>具体例：空白・改行なしの本文が 1,200文字 の場合</strong><br>
+          ・400字詰め原稿用紙：1,200 ÷ 400 ＝ <strong>3.0枚</strong><br>
+          ・読了時間（標準 500文字/分）：1,200 ÷ 500 ＝ <strong>2分24秒</strong><br>
+          ・スピーチ時間（標準 300文字/分）：1,200 ÷ 300 ＝ <strong>4分0秒</strong>
+        </div>
+        <ul>
+          <li><strong>空白・改行の扱い</strong>：「空白・改行込み」は改行（CRLFは1文字換算）や半角・全角スペースを含めた総文字数、「空白・改行なし」はすべての空白文字と改行を除いた実質の文字数です。</li>
+          <li><strong>読了時間・スピーチ時間</strong>：日本語の平均的な黙読速度（約500文字/分）と、聞き取りやすいスピーチ速度（約300文字/分）を標準値とし、空白・改行を除いた文字数から秒単位で算出しています。</li>
+          <li><strong>X（旧Twitter）の全角・半角換算</strong>：半角英数字・記号（ASCII）は重み1、日本語のひらがな・カタカナ・漢字などの全角文字は重み2として計算し、上限280（全角140文字相当）に対する割合を表示します。</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>よくある質問（FAQ）</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>1分間のスピーチやプレゼンに適切な文字数はどのくらいですか？</summary>
+            <div class="faq-answer">日本語のスピーチやナレーションでは、聞き取りやすい標準速度が「1分間あたり約300文字」とされています。3分間のスピーチなら約900文字、5分間のプレゼン原稿なら約1,500文字を目安にすると、早口にならず余裕を持って話せます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>SEOのタイトルやメタディスクリプションの推奨文字数は？</summary>
+            <div class="faq-answer">Google検索結果で途中で省略されずに表示されやすい目安は、ページタイトル（titleタグ）が30〜32文字前後、メタディスクリプション（説明文）がPC・スマホ共通で100〜120文字以内です。特に重要なキーワードは前半に配置するのが効果的です。</div>
+          </details>
+          <details class="faq-item">
+            <summary>X（旧Twitter）の日本語140文字制限はどのように計算していますか？</summary>
+            <div class="faq-answer">Xの仕様に合わせて、日本語などの全角文字を2ポイント、半角英数字や半角記号を1ポイントとしてカウントし、合計280ポイント（全角140文字相当）を上限として判定しています。</div>
+          </details>
+          <details class="faq-item">
+            <summary>入力した文章が外部サーバーに送信されたり保存されたりしませんか？</summary>
+            <div class="faq-answer">一切送信・保存されません。すべてのカウントや整形処理はお使いのブラウザ内（JavaScript）だけで完結するため、下書き中の原稿や社内文書、エントリーシートなどでも安心してご利用いただけます。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">食事・精算</span>
+            <h3>割り勘計算機</h3>
+            <p>均等割り・傾斜配分・端数切り上げに対応。LINE案内メモをワンクリックでコピーできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">買物・税金</span>
+            <h3>割引・セール価格計算機</h3>
+            <p>割引率（%OFF）・重ね割引クーポン・消費税（8%・10%）込みの最終価格を計算。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/">
+            <span class="tool-card-tag">ツール一覧</span>
+            <h3>すべてのツールを見る</h3>
+            <p>ants project の無料計算機・変換ツール一覧へ戻ります。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var form = document.getElementById('tool-form');
+      var textarea = document.getElementById('text-input');
+      var formatBtn = document.getElementById('format-btn');
+      var copyTextBtn = document.getElementById('copy-text-btn');
+      var clearBtn = document.getElementById('clear-btn');
+      var copyResultBtn = document.getElementById('copy-result-btn');
+      var speedBtns = Array.prototype.slice.call(document.querySelectorAll('[data-speed]'));
+
+      var elCharsAll = document.getElementById('m-chars-all');
+      var elCharsNoSpace = document.getElementById('m-chars-no-space');
+      var elManuscript = document.getElementById('m-manuscript');
+      var elManuscriptSub = document.getElementById('m-manuscript-sub');
+      var elWords = document.getElementById('m-words');
+      var elLines = document.getElementById('m-lines');
+      var elParagraphs = document.getElementById('m-paragraphs');
+      var elReadTime = document.getElementById('m-read-time');
+      var elReadRate = document.getElementById('m-read-rate');
+      var elSpeakTime = document.getElementById('m-speak-time');
+      var elSpeakRate = document.getElementById('m-speak-rate');
+
+      var elLimitX = document.getElementById('limit-x');
+      var elLimitXText = document.getElementById('limit-x-text');
+      var elLimitXBar = document.getElementById('limit-x-bar');
+      var elLimitMeta = document.getElementById('limit-meta');
+      var elLimitMetaText = document.getElementById('limit-meta-text');
+      var elLimitMetaBar = document.getElementById('limit-meta-bar');
+      var elLimitTitle = document.getElementById('limit-title');
+      var elLimitTitleText = document.getElementById('limit-title-text');
+      var elLimitTitleBar = document.getElementById('limit-title-bar');
+      var elLimitIg = document.getElementById('limit-ig');
+      var elLimitIgText = document.getElementById('limit-ig-text');
+      var elLimitIgBar = document.getElementById('limit-ig-bar');
+
+      var fmt = new Intl.NumberFormat('ja-JP');
+      var segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? new Intl.Segmenter('ja', { granularity: 'grapheme' })
+        : null;
+
+      var SPEEDS = {
+        slow: { read: 400, speak: 250 },
+        normal: { read: 500, speak: 300 },
+        fast: { read: 650, speak: 360 }
+      };
+      var currentSpeed = 'normal';
+      var typingDoneTimer = null;
+      var lastSummary = '';
+
+      function countGraphemes(str) {
+        if (!str) return 0;
+        if (segmenter) {
+          var count = 0;
+          var iter = segmenter.segment(str);
+          for (var _ of iter) count++;
+          return count;
+        }
+        return Array.from(str).length;
+      }
+
+      function countXWeight(str) {
+        if (!str) return 0;
+        var weight = 0;
+        var chars = Array.from(str);
+        for (var i = 0; i < chars.length; i++) {
+          var cp = chars[i].codePointAt(0);
+          weight += (cp <= 0x007f) ? 1 : 2;
+        }
+        return weight;
+      }
+
+      function countWords(str) {
+        var trimmed = str.trim();
+        if (!trimmed) return 0;
+        var matches = trimmed.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu);
+        return matches ? matches.length : 0;
+      }
+
+      function formatDuration(chars, perMin) {
+        if (chars <= 0) return '0秒';
+        var totalSec = Math.max(1, Math.ceil((chars / perMin) * 60));
+        var mins = Math.floor(totalSec / 60);
+        var secs = totalSec % 60;
+        if (mins === 0) return secs + '秒';
+        return mins + '分' + (secs > 0 ? secs + '秒' : '');
+      }
+
+      function updateBar(wrapper, textEl, barEl, current, max, labelText) {
+        var pct = Math.min(100, (current / max) * 100);
+        var isOver = current > max;
+        wrapper.classList.toggle('is-over', isOver);
+        textEl.textContent = labelText + (isOver ? '（超過）' : '');
+        barEl.style.width = pct + '%';
+      }
+
+      function markWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function markDone() {
+        if (typingDoneTimer) {
+          clearTimeout(typingDoneTimer);
+          typingDoneTimer = null;
+        }
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function scheduleTypingDone() {
+        if (typingDoneTimer) clearTimeout(typingDoneTimer);
+        if (!textarea.value.trim()) return;
+        typingDoneTimer = setTimeout(function () {
+          typingDoneTimer = null;
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+        }, 1500);
+      }
+
+      function updateStats() {
+        var normalized = textarea.value.replace(/\r\n/g, '\n');
+        var charsAll = countGraphemes(normalized);
+        var noSpaceStr = normalized.replace(/[\s\u3000]/g, '');
+        var charsNoSpace = countGraphemes(noSpaceStr);
+        var words = countWords(normalized);
+        var lines = normalized.length === 0 ? 0 : normalized.split('\n').length;
+        var paragraphs = normalized.trim() === ''
+          ? 0
+          : normalized.split(/\n\s*\n+/).filter(function (p) { return p.trim().length > 0; }).length;
+
+        var sheetsExact = charsNoSpace / 400;
+        var sheetsCeil = Math.ceil(sheetsExact);
+
+        var sp = SPEEDS[currentSpeed];
+        var readStr = formatDuration(charsNoSpace, sp.read);
+        var speakStr = formatDuration(charsNoSpace, sp.speak);
+
+        elCharsAll.textContent = fmt.format(charsAll);
+        elCharsNoSpace.textContent = fmt.format(charsNoSpace);
+        elManuscript.textContent = sheetsExact.toFixed(1) + ' 枚';
+        elManuscriptSub.textContent = '切り上げ ' + fmt.format(sheetsCeil) + '枚';
+        elWords.textContent = fmt.format(words);
+        elLines.textContent = fmt.format(lines);
+        elParagraphs.textContent = fmt.format(paragraphs);
+        elReadTime.textContent = readStr;
+        elReadRate.textContent = sp.read + '文字 / 分';
+        elSpeakTime.textContent = speakStr;
+        elSpeakRate.textContent = sp.speak + '文字 / 分';
+
+        var xWeight = countXWeight(normalized);
+        var xJaEquiv = Math.ceil(xWeight / 2);
+        updateBar(
+          elLimitX,
+          elLimitXText,
+          elLimitXBar,
+          xWeight,
+          280,
+          fmt.format(xJaEquiv) + ' / 140字相当'
+        );
+        updateBar(
+          elLimitMeta,
+          elLimitMetaText,
+          elLimitMetaBar,
+          charsAll,
+          120,
+          fmt.format(charsAll) + ' / 120文字'
+        );
+        updateBar(
+          elLimitTitle,
+          elLimitTitleText,
+          elLimitTitleBar,
+          charsAll,
+          32,
+          fmt.format(charsAll) + ' / 32文字'
+        );
+        updateBar(
+          elLimitIg,
+          elLimitIgText,
+          elLimitIgBar,
+          charsAll,
+          2200,
+          fmt.format(charsAll) + ' / 2,200文字'
+        );
+
+        lastSummary = [
+          '文字数（空白・改行込み）: ' + fmt.format(charsAll) + '文字',
+          '文字数（空白・改行なし）: ' + fmt.format(charsNoSpace) + '文字',
+          '400字詰め原稿用紙: ' + sheetsExact.toFixed(1) + '枚（切り上げ ' + fmt.format(sheetsCeil) + '枚）',
+          '単語数: ' + fmt.format(words) + ' / 行数: ' + fmt.format(lines) + ' / 段落数: ' + fmt.format(paragraphs),
+          '読了時間: ' + readStr + ' / スピーチ時間: ' + speakStr
+        ].join('\n');
+      }
+
+      function copyToClipboard(text, btn, defaultLabel, doneLabel, triggerDone) {
+        function finish() {
+          btn.textContent = doneLabel;
+          btn.classList.add('copied', 'is-done');
+          if (triggerDone) markDone();
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('copied', 'is-done');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish, function () {
+            fallbackCopy(text);
+            finish();
+          });
+        } else {
+          fallbackCopy(text);
+          finish();
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      textarea.addEventListener('input', function () {
+        updateStats();
+        markWorking();
+        scheduleTypingDone();
+      });
+
+      speedBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentSpeed = btn.getAttribute('data-speed');
+          speedBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          updateStats();
+          markWorking();
+          scheduleTypingDone();
+        });
+      });
+
+      formatBtn.addEventListener('click', function () {
+        var raw = textarea.value.replace(/\r\n/g, '\n');
+        var formatted = raw
+          .split('\n')
+          .map(function (line) { return line.trim(); })
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        textarea.value = formatted;
+        updateStats();
+        formatBtn.textContent = '整形しました！';
+        formatBtn.classList.add('is-done');
+        markDone();
+        setTimeout(function () {
+          formatBtn.textContent = '余分な空行・空白を整理';
+          formatBtn.classList.remove('is-done');
+        }, 1500);
+      });
+
+      copyTextBtn.addEventListener('click', function () {
+        if (!textarea.value) return;
+        copyToClipboard(textarea.value, copyTextBtn, 'テキストをコピー', 'コピーしました！', true);
+      });
+
+      clearBtn.addEventListener('click', function () {
+        if (typingDoneTimer) {
+          clearTimeout(typingDoneTimer);
+          typingDoneTimer = null;
+        }
+        textarea.value = '';
+        updateStats();
+        markWorking();
+        textarea.focus();
+      });
+
+      copyResultBtn.addEventListener('click', function () {
+        copyToClipboard(lastSummary, copyResultBtn, '結果をコピー', 'コピーしました！', true);
+      });
+
+      if (window.Mascot) {
+        window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        });
+      }
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>

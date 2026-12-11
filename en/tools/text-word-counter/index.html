@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word &amp; Character Counter | Reading Time &amp; Speaking Time Calculator — ants project</title>
+  <meta name="description" content="Count words, characters (with and without spaces), lines, and paragraphs in real time. Includes reading time (225 WPM), speaking time (130 WPM), and social media/SEO limit bars. 100% private in your browser.">
+  <link rel="canonical" href="https://ants-tools.com/en/tools/text-word-counter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/text-word-counter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/text-word-counter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/text-word-counter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/text-word-counter/">
+  <meta property="og:title" content="Word &amp; Character Counter | Reading Time &amp; Speaking Time Calculator — ants project">
+  <meta property="og:description" content="Instant word count, character count, reading &amp; speaking time, and X/SEO/LinkedIn/Instagram character limit bars. Runs 100% locally in your browser.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .text-editor {
+      width: 100%;
+      min-height: 210px;
+      padding: 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 1rem;
+      line-height: 1.65;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .text-editor:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-ring);
+    }
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .action-chip {
+      appearance: none;
+      min-height: 40px;
+      padding: 6px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .action-chip:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+    .action-chip.is-done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .hero-metric {
+      background: #ffffff;
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-top: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-metric-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .hero-metric-val {
+      font-size: clamp(1.8rem, 6vw, 2.3rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .metric-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .metric-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+    .metric-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+    .speed-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .speed-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .preset-btn {
+      appearance: none;
+      min-height: 34px;
+      padding: 4px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent);
+    }
+    .preset-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .time-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .limits-section {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .limits-title {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .limit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .limit-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+    .limit-item.is-over {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .limit-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+    }
+    .limit-name {
+      font-weight: 700;
+      color: var(--text);
+    }
+    .limit-count {
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .limit-item.is-over .limit-count {
+      color: #991b1b;
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+    .limit-item.is-over .progress-fill {
+      background: #dc2626;
+    }
+    .example-box {
+      padding: 14px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    @media (min-width: 640px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Word & Character Counter",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "url": "https://ants-tools.com/en/tools/text-word-counter/",
+        "description": "Free browser-only word and character counter with reading time, speaking time, text cleanup, and social media/SEO character limit bars.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many words is a 1-minute speech?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A clear, conversational presentation pace in English averages around 130 words per minute (WPM). That means a 1-minute speech is roughly 130 words, a 3-minute talk is about 390 words, and a 5-minute speech is around 650 words."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the recommended lengths for SEO titles and meta descriptions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For Google search snippets, aim for 50–60 characters for page titles and 120–160 characters for meta descriptions so your key message displays cleanly without getting truncated on desktop or mobile."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are reading time and speaking time calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Reading time divides your word count by 225 WPM (the typical adult silent reading speed), while speaking time divides by 130 WPM. You can switch between Slow, Normal, and Fast presets to match your audience."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is my text sent to a server or stored anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Every calculation and cleanup action runs 100% locally inside your browser using JavaScript. Your text never leaves your device, making it safe for private drafts, essays, and work documents."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language switcher">
+        <a href="/ja/tools/text-word-counter/" lang="ja">日本語</a>
+        <a href="/en/tools/text-word-counter/" aria-current="page" lang="en">EN</a>
+        <a href="/es/tools/text-word-counter/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Word &amp; Character Counter</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Word &amp; Character Counter</h1>
+        <p>Count words, characters, lines, paragraphs, reading time, speaking time, and social/SEO character limits in real time—100% privately in your browser.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Word and Character Counter Form</h2>
+
+        <div class="privacy-badge">Processed 100% locally in your browser — your text is never sent to a server</div>
+
+        <form id="tool-form" novalidate>
+          <div class="form-field">
+            <label for="text-input">Type or paste your text</label>
+            <textarea
+              id="text-input"
+              class="text-editor"
+              placeholder="Start typing or paste your article, essay, speech, or social post here..."
+            ></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" id="format-btn" class="action-chip">Clean Whitespace &amp; Blank Lines</button>
+            <button type="button" id="copy-text-btn" class="action-chip">Copy Text</button>
+            <button type="button" id="clear-btn" class="action-chip">Clear</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" aria-live="polite">
+          <div class="result-header">
+            <span class="result-label">Live Count Summary</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copy Result</button>
+          </div>
+
+          <div class="hero-metric">
+            <span class="hero-metric-label">Words</span>
+            <span class="hero-metric-val" id="m-words">0</span>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">Characters (with spaces)</span>
+              <span class="metric-val" id="m-chars-all">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Characters (no spaces)</span>
+              <span class="metric-val" id="m-chars-no-space">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Lines</span>
+              <span class="metric-val" id="m-lines">0</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Paragraphs</span>
+              <span class="metric-val" id="m-paragraphs">0</span>
+            </div>
+          </div>
+
+          <div class="speed-bar">
+            <span class="speed-title">Reading &amp; Speaking Pace</span>
+            <div class="preset-row" role="group" aria-label="Reading and speaking pace">
+              <button type="button" class="preset-btn" data-speed="slow">Slow</button>
+              <button type="button" class="preset-btn is-active" data-speed="normal">Normal</button>
+              <button type="button" class="preset-btn" data-speed="fast">Fast</button>
+            </div>
+          </div>
+
+          <div class="time-grid">
+            <div class="metric-card">
+              <span class="metric-label">Reading Time</span>
+              <span class="metric-val" id="m-read-time">0s</span>
+              <span class="metric-sub" id="m-read-rate">225 WPM</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">Speaking Time</span>
+              <span class="metric-val" id="m-speak-time">0s</span>
+              <span class="metric-sub" id="m-speak-rate">130 WPM</span>
+            </div>
+          </div>
+
+          <div class="limits-section">
+            <h3 class="limits-title">Social Media &amp; SEO Character Limits</h3>
+            <div class="limit-list">
+              <div class="limit-item" id="limit-x">
+                <div class="limit-head">
+                  <span class="limit-name">X (Twitter) Post</span>
+                  <span class="limit-count" id="limit-x-text">0 / 280 chars</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-x-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-meta">
+                <div class="limit-head">
+                  <span class="limit-name">SEO Meta Description</span>
+                  <span class="limit-count" id="limit-meta-text">0 / 160 chars</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-meta-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-li">
+                <div class="limit-head">
+                  <span class="limit-name">LinkedIn Post</span>
+                  <span class="limit-count" id="limit-li-text">0 / 3,000 chars</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-li-bar"></div></div>
+              </div>
+              <div class="limit-item" id="limit-ig">
+                <div class="limit-head">
+                  <span class="limit-name">Instagram Caption</span>
+                  <span class="limit-count" id="limit-ig-text">0 / 2,200 chars</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="limit-ig-bar"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>How to Use</h2>
+        <ol>
+          <li><strong>Type or Paste</strong>: Enter or paste any text into the editor above. Word count, character count, lines, paragraphs, and platform limit bars update instantly.</li>
+          <li><strong>Clean &amp; Format</strong>: Click <strong>Clean Whitespace &amp; Blank Lines</strong> to strip extra leading/trailing spaces and collapse multiple blank lines in one click.</li>
+          <li><strong>Estimate Delivery Time &amp; Copy</strong>: Toggle Slow, Normal, or Fast pace to check reading and speaking time, then click <strong>Copy Result</strong> to copy a compact stats summary.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Counting Logic &amp; Formulas</h2>
+        <p>This counter uses Unicode-aware word and grapheme segmentation so contractions (like "don't"), hyphenated words, numbers, accents, and emojis are counted accurately without splitting multi-byte characters.</p>
+        <div class="example-box">
+          <strong>Example: A 450-word article or speech</strong><br>
+          • Reading Time (Normal 225 WPM): 450 ÷ 225 = <strong>2m</strong><br>
+          • Speaking Time (Normal 130 WPM): 450 ÷ 130 = <strong>3m 28s</strong>
+        </div>
+        <ul>
+          <li><strong>Characters (with vs. without spaces)</strong>: "With spaces" counts all visible characters, spaces, and line breaks (CRLF normalized to 1); "No spaces" strips all spaces, tabs, and line breaks.</li>
+          <li><strong>Words &amp; Paragraphs</strong>: Words match continuous letter/number sequences including internal apostrophes and hyphens. Paragraphs are blocks of non-empty text separated by blank lines.</li>
+          <li><strong>WPM Benchmarks</strong>: Standard silent reading is modeled at 225 WPM (Slow 180 / Fast 280), and clear spoken delivery at 130 WPM (Slow 110 / Fast 160).</li>
+        </ul>
+      </section>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>How many words is a 1-minute speech?</summary>
+            <div class="faq-answer">A clear, conversational presentation pace in English averages around 130 words per minute (WPM). That means a 1-minute speech is roughly 130 words, a 3-minute talk is about 390 words, and a 5-minute speech is around 650 words.</div>
+          </details>
+          <details class="faq-item">
+            <summary>What are the recommended lengths for SEO titles and meta descriptions?</summary>
+            <div class="faq-answer">For Google search snippets, aim for 50–60 characters for page titles and 120–160 characters for meta descriptions so your key message displays cleanly without getting truncated on desktop or mobile.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How are reading time and speaking time calculated?</summary>
+            <div class="faq-answer">Reading time divides your word count by 225 WPM (the typical adult silent reading speed), while speaking time divides by 130 WPM. You can switch between Slow, Normal, and Fast presets to match your audience.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Is my text sent to a server or stored anywhere?</summary>
+            <div class="faq-answer">No. Every calculation and cleanup action runs 100% locally inside your browser using JavaScript. Your text never leaves your device, making it safe for private drafts, essays, and work documents.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">Dining &amp; Money</span>
+            <h3>Split Bill &amp; Tip Calculator</h3>
+            <p>Split dinner bills evenly or with custom ratios, tip presets, and one-click SMS copy.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Shopping &amp; Tax</span>
+            <h3>Discount &amp; Sales Tax Calculator</h3>
+            <p>Calculate final price with stacked % off discounts, extra coupons, and US sales tax.</p>
+          </a>
+          <a class="tool-card-link" href="/en/">
+            <span class="tool-card-tag">All Tools</span>
+            <h3>Browse All Tools</h3>
+            <p>Explore more free, fast browser-only calculators on ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var form = document.getElementById('tool-form');
+      var textarea = document.getElementById('text-input');
+      var formatBtn = document.getElementById('format-btn');
+      var copyTextBtn = document.getElementById('copy-text-btn');
+      var clearBtn = document.getElementById('clear-btn');
+      var copyResultBtn = document.getElementById('copy-result-btn');
+      var speedBtns = Array.prototype.slice.call(document.querySelectorAll('[data-speed]'));
+
+      var elWords = document.getElementById('m-words');
+      var elCharsAll = document.getElementById('m-chars-all');
+      var elCharsNoSpace = document.getElementById('m-chars-no-space');
+      var elLines = document.getElementById('m-lines');
+      var elParagraphs = document.getElementById('m-paragraphs');
+      var elReadTime = document.getElementById('m-read-time');
+      var elReadRate = document.getElementById('m-read-rate');
+      var elSpeakTime = document.getElementById('m-speak-time');
+      var elSpeakRate = document.getElementById('m-speak-rate');
+
+      var elLimitX = document.getElementById('limit-x');
+      var elLimitXText = document.getElementById('limit-x-text');
+      var elLimitXBar = document.getElementById('limit-x-bar');
+      var elLimitMeta = document.getElementById('limit-meta');
+      var elLimitMetaText = document.getElementById('limit-meta-text');
+      var elLimitMetaBar = document.getElementById('limit-meta-bar');
+      var elLimitLi = document.getElementById('limit-li');
+      var elLimitLiText = document.getElementById('limit-li-text');
+      var elLimitLiBar = document.getElementById('limit-li-bar');
+      var elLimitIg = document.getElementById('limit-ig');
+      var elLimitIgText = document.getElementById('limit-ig-text');
+      var elLimitIgBar = document.getElementById('limit-ig-bar');
+
+      var fmt = new Intl.NumberFormat('en-US');
+      var segmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? new Intl.Segmenter('en', { granularity: 'grapheme' })
+        : null;
+
+      var SPEEDS = {
+        slow: { read: 180, speak: 110 },
+        normal: { read: 225, speak: 130 },
+        fast: { read: 280, speak: 160 }
+      };
+      var currentSpeed = 'normal';
+      var typingDoneTimer = null;
+      var lastSummary = '';
+
+      function countGraphemes(str) {
+        if (!str) return 0;
+        if (segmenter) {
+          var count = 0;
+          var iter = segmenter.segment(str);
+          for (var _ of iter) count++;
+          return count;
+        }
+        return Array.from(str).length;
+      }
+
+      function countWords(str) {
+        var trimmed = str.trim();
+        if (!trimmed) return 0;
+        var matches = trimmed.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu);
+        return matches ? matches.length : 0;
+      }
+
+      function formatDuration(words, wpm) {
+        if (words <= 0) return '0s';
+        var totalSec = Math.max(1, Math.ceil((words / wpm) * 60));
+        var mins = Math.floor(totalSec / 60);
+        var secs = totalSec % 60;
+        if (mins === 0) return secs + 's';
+        return mins + 'm' + (secs > 0 ? ' ' + secs + 's' : '');
+      }
+
+      function updateBar(wrapper, textEl, barEl, current, max) {
+        var pct = Math.min(100, (current / max) * 100);
+        var isOver = current > max;
+        wrapper.classList.toggle('is-over', isOver);
+        textEl.textContent = fmt.format(current) + ' / ' + fmt.format(max) + ' chars' + (isOver ? ' (Over limit)' : '');
+        barEl.style.width = pct + '%';
+      }
+
+      function markWorking() {
+        if (window.Mascot) {
+          window.Mascot.setState('working');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function markDone() {
+        if (typingDoneTimer) {
+          clearTimeout(typingDoneTimer);
+          typingDoneTimer = null;
+        }
+        if (window.Mascot) {
+          window.Mascot.setState('done');
+          window.Mascot.scheduleIdle(8000);
+        }
+      }
+
+      function scheduleTypingDone() {
+        if (typingDoneTimer) clearTimeout(typingDoneTimer);
+        if (!textarea.value.trim()) return;
+        typingDoneTimer = setTimeout(function () {
+          typingDoneTimer = null;
+          if (window.Mascot) {
+            window.Mascot.setState('done');
+            window.Mascot.scheduleIdle(8000);
+          }
+        }, 1500);
+      }
+
+      function updateStats() {
+        var normalized = textarea.value.replace(/\r\n/g, '\n');
+        var charsAll = countGraphemes(normalized);
+        var noSpaceStr = normalized.replace(/[\s\u3000]/g, '');
+        var charsNoSpace = countGraphemes(noSpaceStr);
+        var words = countWords(normalized);
+        var lines = normalized.length === 0 ? 0 : normalized.split('\n').length;
+        var paragraphs = normalized.trim() === ''
+          ? 0
+          : normalized.split(/\n\s*\n+/).filter(function (p) { return p.trim().length > 0; }).length;
+
+        var sp = SPEEDS[currentSpeed];
+        var readStr = formatDuration(words, sp.read);
+        var speakStr = formatDuration(words, sp.speak);
+
+        elWords.textContent = fmt.format(words);
+        elCharsAll.textContent = fmt.format(charsAll);
+        elCharsNoSpace.textContent = fmt.format(charsNoSpace);
+        elLines.textContent = fmt.format(lines);
+        elParagraphs.textContent = fmt.format(paragraphs);
+        elReadTime.textContent = readStr;
+        elReadRate.textContent = sp.read + ' WPM';
+        elSpeakTime.textContent = speakStr;
+        elSpeakRate.textContent = sp.speak + ' WPM';
+
+        updateBar(elLimitX, elLimitXText, elLimitXBar, charsAll, 280);
+        updateBar(elLimitMeta, elLimitMetaText, elLimitMetaBar, charsAll, 160);
+        updateBar(elLimitLi, elLimitLiText, elLimitLiBar, charsAll, 3000);
+        updateBar(elLimitIg, elLimitIgText, elLimitIgBar, charsAll, 2200);
+
+        lastSummary = [
+          'Words: ' + fmt.format(words),
+          'Characters (with spaces): ' + fmt.format(charsAll) + ' / No spaces: ' + fmt.format(charsNoSpace),
+          'Lines: ' + fmt.format(lines) + ' / Paragraphs: ' + fmt.format(paragraphs),
+          'Reading Time: ' + readStr + ' (' + sp.read + ' WPM) / Speaking Time: ' + speakStr + ' (' + sp.speak + ' WPM)'
+        ].join('\n');
+      }
+
+      function copyToClipboard(text, btn, defaultLabel, doneLabel, triggerDone) {
+        function finish() {
+          btn.textContent = doneLabel;
+          btn.classList.add('copied', 'is-done');
+          if (triggerDone) markDone();
+          setTimeout(function () {
+            btn.textContent = defaultLabel;
+            btn.classList.remove('copied', 'is-done');
+          }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(finish, function () {
+            fallbackCopy(text);
+            finish();
+          });
+        } else {
+          fallbackCopy(text);
+          finish();
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      textarea.addEventListener('input', function () {
+        updateStats();
+        markWorking();
+        scheduleTypingDone();
+      });
+
+      speedBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentSpeed = btn.getAttribute('data-speed');
+          speedBtns.forEach(function (b) {
+            b.classList.toggle('is-active', b === btn);
+          });
+          updateStats();
+          markWorking();
+          scheduleTypingDone();
+        });
+      });
+
+      formatBtn.addEventListener('click', function () {
+        var raw = textarea.value.replace(/\r\n/g, '\n');
+        var formatted = raw
+          .split('\n')
+          .map(function (line) { return line.trim(); })
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        textarea.value = formatted;
+        updateStats();
+        formatBtn.textContent = 'Cleaned!';
+        formatBtn.classList.add('is-done');
+        markDone();
+        setTimeout(function () {
+          formatBtn.textContent = 'Clean Whitespace & Blank Lines';
+          formatBtn.classList.remove('is-done');
+        }, 1500);
+      });
+
+      copyTextBtn.addEventListener('click', function () {
+        if (!textarea.value) return;
+        copyToClipboard(textarea.value, copyTextBtn, 'Copy Text', 'Copied!', true);
+      });
+
+      clearBtn.addEventListener('click', function () {
+        if (typingDoneTimer) {
+          clearTimeout(typingDoneTimer);
+          typingDoneTimer = null;
+        }
+        textarea.value = '';
+        updateStats();
+        markWorking();
+        textarea.focus();
+      });
+
+      copyResultBtn.addEventListener('click', function () {
+        copyToClipboard(lastSummary, copyResultBtn, 'Copy Result', 'Copied!', true);
+      });
+
+      if (window.Mascot) {
+        window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      } else {
+        window.addEventListener('DOMContentLoaded', function () {
+          if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+        });
+      }
+
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
