@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Velocidad de Reproducción | Tiempo de Video y Ahorro | ants project</title>
+  <meta name="description" content="Calculadora gratis para videos, clases grabadas, podcasts y audiolibros. Descubre cuánto duran a 1,25x, 1,5x o 2x, cuánto tiempo ahorras, a qué hora terminarás y qué velocidad necesitas.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/playback-speed-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/playback-speed-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/playback-speed-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/playback-speed-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/playback-speed-calculator/">
+  <meta property="og:title" content="Calculadora de Velocidad de Reproducción — ants project">
+  <meta property="og:description" content="Calcula la duración a cualquier velocidad, el tiempo ahorrado y la hora de fin. O la velocidad que necesitas.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/playback-speed-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    [hidden] { display: none !important; }
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .mode-tab { min-height: 46px; padding: 6px 8px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; line-height: 1.35; }
+    .mode-tab[aria-selected="true"] { background: #fff; border-color: var(--accent); color: var(--accent); }
+    fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 6px; font-size: 0.9rem; font-weight: 700; }
+    .hms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .hms label { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .hms label { flex-direction: column; align-items: stretch; gap: 2px; }
+    input[type="number"] { width: 100%; min-width: 0; min-height: 46px; padding: 8px 10px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--text); font: inherit; font-size: 1rem; }
+    input[type="number"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+    input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--accent); }
+    .list-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 46px; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .list-row .hms { display: contents; }
+    .chip { min-height: 46px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--text); font: inherit; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .preset-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .preset-row .chip { padding: 6px 2px; }
+    .speed-input { display: flex; align-items: center; gap: 8px; }
+    .speed-input input { max-width: 120px; }
+    .error-box { margin-top: 14px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: var(--radius-sm); background: #fef2f2; color: #991b1b; font-size: 0.9rem; font-weight: 600; }
+    .result-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 0.92rem; }
+    .result-row dt { color: var(--text-muted); }
+    .result-row dd { margin: 0; font-weight: 800; }
+    .result-list { margin: 12px 0 0; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.86rem; background: #fff; }
+    .data-table caption { text-align: left; font-weight: 700; padding: 8px 0 4px; }
+    .data-table th, .data-table td { border: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    .data-table th { background: var(--bg-subtle); }
+    .data-table tr.is-current td { font-weight: 800; background: var(--accent-soft); }
+    .note { margin: 10px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .formula-box { padding: 14px 16px; margin: 0 0 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 700; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora de Velocidad de Reproducción",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/playback-speed-calculator/",
+      "description": "Calculadora gratis para videos, clases grabadas, podcasts y audiolibros. Descubre cuánto duran a 1,25x, 1,5x o 2x, cuánto tiempo ahorras, a qué hora terminarás y qué velocidad necesitas.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Se entiende menos a 1,5x o 2x?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un estudio de la UCLA de 2022 con universitarios que veían clases en video encontró pérdidas pequeñas de comprensión hasta 2x, y caídas más claras por encima. El resultado depende de la dificultad del tema y de lo que ya sepas: en una materia nueva empieza cerca de 1,25x y baja la velocidad en las partes importantes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo puedo ver YouTube a más de 2x?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Abre el icono de ajustes (engranaje) del reproductor y elige Velocidad de reproducción. El límite gratuito suele ser 2x, mientras que los miembros de YouTube Premium pueden llegar a 4x en dispositivos compatibles. Las funciones cambian con el tiempo, así que revisa la Ayuda de YouTube."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué las voces no suenan agudas al acelerar?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La mayoría de reproductores y navegadores aplican un estiramiento temporal que acorta el audio sin cambiar el tono. El sonido se divide en fragmentos pequeños que se superponen y se unen con suavidad. A velocidades muy altas puede sonar algo entrecortado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo se calcula la hora de fin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sumamos la duración acelerada a la hora actual de tu dispositivo y la mostramos en formato de 24 horas. No incluye anuncios, pausas ni tiempos de carga, así que deja algo de margen."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Selector de idioma">
+        <a href="/ja/tools/playback-speed-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/playback-speed-calculator/" lang="en">EN</a>
+        <a href="/es/tools/playback-speed-calculator/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Velocidad de Reproducción</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Velocidad de Reproducción</h1>
+        <p>Indica la duración y la velocidad para saber cuánto tardarás, cuánto tiempo ahorras y a qué hora terminarás. Ideal para clases grabadas, podcasts, audiolibros y YouTube.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Duración del contenido</h2>
+
+        <div class="mode-tabs" role="tablist" aria-label="Modo de cálculo">
+          <button type="button" class="mode-tab" id="tab-a" role="tab" aria-selected="true" aria-controls="tool-form">Duración y ahorro</button>
+          <button type="button" class="mode-tab" id="tab-b" role="tab" aria-selected="false" aria-controls="tool-form" tabindex="-1">Velocidad necesaria</button>
+        </div>
+
+        <form id="tool-form" novalidate>
+          <fieldset>
+            <legend>Duración original</legend>
+            <div class="hms" id="single-block">
+              <label>Horas<input type="number" id="src-h" min="0" step="any" inputmode="numeric" value="1"></label>
+              <label>Minutos<input type="number" id="src-m" min="0" step="any" inputmode="numeric" value="30"></label>
+              <label>Segundos<input type="number" id="src-s" min="0" step="any" inputmode="numeric" value="0"></label>
+            </div>
+            <div id="list-block" hidden>
+              <div id="list-rows"></div>
+              <div class="chip-row">
+                <button type="button" class="chip" id="add-row">+ Añadir otro</button>
+                <strong id="list-total" aria-live="polite"></strong>
+              </div>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="chip" id="list-toggle" aria-pressed="false">Sumar varios videos o episodios</button>
+            </div>
+          </fieldset>
+          <template id="row-template"><div class="list-row"><label>Horas<input type="number" min="0" step="any" inputmode="numeric"></label><label>Minutos<input type="number" min="0" step="any" inputmode="numeric"></label><label>Segundos<input type="number" min="0" step="any" inputmode="numeric"></label><button type="button" class="chip" aria-label="Eliminar esta fila" style="padding:0">×</button></div></template>
+
+          <fieldset id="panel-a">
+            <legend>Velocidad de reproducción</legend>
+            <div class="preset-row">
+            <button type="button" class="chip" data-speed="0.75">0,75x</button>
+            <button type="button" class="chip" data-speed="1.25">1,25x</button>
+            <button type="button" class="chip" data-speed="1.5">1,5x</button>
+            <button type="button" class="chip" data-speed="1.75">1,75x</button>
+            <button type="button" class="chip" data-speed="2">2x</button>
+            </div>
+            <label class="field-hint" for="speed-range">Ajusta con el deslizador (0,25x–4x)</label>
+            <input type="range" id="speed-range" min="0.25" max="4" step="0.05" value="1.5">
+            <div class="speed-input">
+              <label class="field-hint" for="speed-number">O escribe la velocidad</label>
+              <input type="number" id="speed-number" min="0.25" max="4" step="0.05" inputmode="decimal" value="1.5">
+              <span>x</span>
+            </div>
+          </fieldset>
+
+          <fieldset id="target-block" hidden>
+            <legend>Tiempo del que dispones</legend>
+            <div class="hms">
+              <label>Horas<input type="number" id="tgt-h" min="0" step="any" inputmode="numeric" value="1"></label>
+              <label>Minutos<input type="number" id="tgt-m" min="0" step="any" inputmode="numeric" value="0"></label>
+              <label>Segundos<input type="number" id="tgt-s" min="0" step="any" inputmode="numeric" value="0"></label>
+            </div>
+            <p class="note">Ejemplo: una hora libre para ver una clase grabada de 1 h 30 min</p>
+          </fieldset>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="error-box" class="error-box" role="alert" hidden></div>
+
+        <div class="result-panel">
+          <div class="result-header">
+            <span class="result-label" id="result-label">Duración a esta velocidad</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div class="result-value" id="result-value" aria-live="polite">—</div>
+          <dl class="result-list" id="result-list"></dl>
+          <p class="note" id="result-note"></p>
+          <div id="compare-wrap">
+            <table class="data-table">
+              <caption>Comparación de velocidades habituales</caption>
+              <thead><tr><th scope="col">Velocidad</th><th scope="col">Duración</th><th scope="col">Ahorro</th></tr></thead>
+              <tbody id="compare-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+          <li><strong>Introduce la duración original</strong>: Escribe cuánto dura el video, el episodio o el audiolibro en horas, minutos y segundos. Para un curso o una lista, usa «Sumar varios videos o episodios».</li>
+          <li><strong>Elige la velocidad</strong>: Toca un botón (0,75x–2x) o ajusta entre 0,25x y 4x con el deslizador o escribiendo el número. La duración, el ahorro y la hora de fin aparecen al momento.</li>
+          <li><strong>Calcula al revés</strong>: En la pestaña «Velocidad necesaria», indica el tiempo que tienes y verás a qué velocidad debes reproducirlo.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+        <p>El cálculo es muy sencillo:</p>
+        <div class="formula-box">Nueva duración = duración original ÷ velocidad<br>Tiempo ahorrado = duración original − nueva duración<br>Velocidad necesaria = duración original ÷ tiempo disponible</div>
+        <p>Ejemplo: una clase grabada de 90 minutos a 1,5x dura 90 ÷ 1,5 = <strong>60 minutos</strong>, así que ahorras 30. Para terminarla en 45 minutos necesitas 90 ÷ 45 = <strong>2x</strong>.</p>
+        <h3>Tiempo ahorrado por cada hora de contenido</h3>
+        <table class="data-table">
+          <thead><tr><th scope="col">Velocidad</th><th scope="col">Duración de 1 hora</th><th scope="col">Tiempo ahorrado</th></tr></thead>
+          <tbody>
+            <tr><td>0,75x</td><td>1 h 20 min</td><td>−20 min (más largo)</td></tr>
+            <tr><td>1x</td><td>1 h</td><td>0 min</td></tr>
+            <tr><td>1,25x</td><td>48 min</td><td>12 min</td></tr>
+            <tr><td>1,5x</td><td>40 min</td><td>20 min</td></tr>
+            <tr><td>1,75x</td><td>unos 34 min 17 s</td><td>unos 25 min 43 s</td></tr>
+            <tr><td>2x</td><td>30 min</td><td>30 min</td></tr>
+            <tr><td>2,5x</td><td>24 min</td><td>36 min</td></tr>
+            <tr><td>3x</td><td>20 min</td><td>40 min</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Se entiende menos a 1,5x o 2x?</summary>
+            <div class="faq-answer">Un estudio de la UCLA de 2022 con universitarios que veían clases en video encontró pérdidas pequeñas de comprensión hasta 2x, y caídas más claras por encima. El resultado depende de la dificultad del tema y de lo que ya sepas: en una materia nueva empieza cerca de 1,25x y baja la velocidad en las partes importantes.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo puedo ver YouTube a más de 2x?</summary>
+            <div class="faq-answer">Abre el icono de ajustes (engranaje) del reproductor y elige Velocidad de reproducción. El límite gratuito suele ser 2x, mientras que los miembros de YouTube Premium pueden llegar a 4x en dispositivos compatibles. Las funciones cambian con el tiempo, así que revisa la Ayuda de YouTube.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué las voces no suenan agudas al acelerar?</summary>
+            <div class="faq-answer">La mayoría de reproductores y navegadores aplican un estiramiento temporal que acorta el audio sin cambiar el tono. El sonido se divide en fragmentos pequeños que se superponen y se unen con suavidad. A velocidades muy altas puede sonar algo entrecortado.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo se calcula la hora de fin?</summary>
+            <div class="faq-answer">Sumamos la duración acelerada a la hora actual de tu dispositivo y la mostramos en formato de 24 horas. No incluye anuncios, pausas ni tiempos de carga, así que deja algo de margen.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/text-word-counter/">
+            <span class="tool-card-tag">Texto y Escritura</span>
+            <h3>Contador de Palabras y Caracteres</h3>
+            <p>Estima el tiempo de lectura y de habla de un guion o trabajo.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/sleep-cycle-calculator/">
+            <span class="tool-card-tag">Sueño y Salud</span>
+            <h3>Calculadora de Ciclos de Sueño</h3>
+            <p>¿Videos antes de dormir? Calcula a qué hora acostarte.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Todas las herramientas</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Vuelve a la lista de calculadoras gratis de ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de Privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso Legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    var T = {"uh": " h", "um": " min", "us": " s", "join": " ", "x": "x", "errEmpty": "Introduce la duración original.", "errNeg": "Usa números iguales o mayores que 0.", "errBig": "La duración total debe ser de menos de 1.000 horas.", "errSpeed": "Elige una velocidad entre 0,25x y 4x.", "errTarget": "Introduce el tiempo del que dispones.", "nextDay": "mañana", "days": "+{n} días", "needOk": "A velocidad normal (1x) ya te da tiempo. Incluso podrías bajar hasta {min}x.", "needSlow": "A velocidad normal (1x) ya te da tiempo.", "needTooFast": "Supera 4x, algo que la mayoría de reproductores no permite. Reserva más tiempo o divídelo en varias sesiones.", "needStep": "Si tu reproductor solo va en pasos de 0,25x, elige {step}x (dura {time}).", "atSpeed": "Duración a esta velocidad: {time}", "copyTitle": "Resultado de velocidad de reproducción", "copyTarget": "Tiempo disponible", "note": "No incluye anuncios ni pausas.", "saved": "Tiempo ahorrado", "extra": "Tiempo extra", "same": "Dura lo mismo que el original"};
+    var LOCALE = "es-ES";
+    var TIME_OPTS = {"hour": "2-digit", "minute": "2-digit", "hour12": false};
+    var TIME_SUFFIX = " h";
+    var LABEL_A = "Duración a esta velocidad";
+    var LABEL_B = "Velocidad que necesitas";
+    var ORIGINAL = "Duración original";
+    var SPEED_LABEL = "Velocidad de reproducción";
+    var FINISH = "Hora de fin si empiezas ahora";
+    var TOTAL_LABEL = "Total";
+    var LIST_ON = "Sumar varios videos o episodios";
+    var LIST_OFF = "Volver a una sola duración";
+    var COPY = "Copiar resultado";
+    var COPIED = "¡Copiado!";
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var form = $('tool-form');
+      var nf = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+      var nf2 = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var tf = new Intl.DateTimeFormat(LOCALE, TIME_OPTS);
+      var mode = 'a';
+      var listMode = false;
+      var summary = '';
+      var PRESETS = [1.25, 1.5, 1.75, 2];
+
+      function xs(v) { return nf.format(v) + T.x; }
+      function fill(str, data) { return str.replace(/\{(\w+)\}/g, function (_, k) { return data[k]; }); }
+
+      function dur(sec) {
+        sec = Math.round(sec);
+        var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        var out = [];
+        if (h) out.push(nf.format(h) + T.uh);
+        if (m) out.push(m + T.um);
+        if (s || !out.length) out.push(s + T.us);
+        return out.join(T.join);
+      }
+
+      function finishTime(sec) {
+        var now = new Date();
+        var end = new Date(now.getTime() + sec * 1000);
+        var days = Math.round((new Date(end.getFullYear(), end.getMonth(), end.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+        var text = tf.format(end) + TIME_SUFFIX;
+        if (days === 1) text += ' (' + T.nextDay + ')';
+        else if (days > 1) text += ' (' + fill(T.days, { n: days }) + ')';
+        return text;
+      }
+
+      /* Reads h/m/s inputs. Returns seconds, or null when a value is invalid. */
+      function readHms(inputs) {
+        var mult = [3600, 60, 1], total = 0;
+        for (var i = 0; i < inputs.length; i++) {
+          var el = inputs[i];
+          if (el.validity.badInput) return null;
+          if (el.value === '') continue;
+          var v = Number(el.value);
+          if (!isFinite(v) || v < 0) return null;
+          total += v * mult[i % 3];
+        }
+        return total;
+      }
+
+      function sourceSeconds() {
+        var sel = listMode ? '#list-rows input' : '#single-block input';
+        return readHms(form.querySelectorAll(sel));
+      }
+
+      function speedValue() {
+        var el = $('speed-number');
+        var v = Number(el.value);
+        return (el.value !== '' && isFinite(v) && v >= 0.25 && v <= 4) ? v : null;
+      }
+
+      function showError(msg) {
+        $('error-box').textContent = msg;
+        $('error-box').hidden = !msg;
+        if (msg) {
+          summary = '';
+          $('result-value').textContent = '—';
+          $('result-list').textContent = '';
+          $('result-note').textContent = '';
+          $('compare-wrap').hidden = true;
+        }
+        $('copy-result-btn').disabled = !!msg;
+      }
+
+      function setRows(rows) {
+        var dl = $('result-list');
+        dl.textContent = '';
+        rows.forEach(function (r) {
+          var div = document.createElement('div');
+          div.className = 'result-row';
+          var dt = document.createElement('dt');
+          var dd = document.createElement('dd');
+          dt.textContent = r[0];
+          dd.textContent = r[1];
+          div.appendChild(dt);
+          div.appendChild(dd);
+          dl.appendChild(div);
+        });
+      }
+
+      function savedRow(total, next) {
+        var diff = Math.round(total) - Math.round(next);
+        if (diff > 0) return [T.saved, dur(diff)];
+        if (diff < 0) return [T.extra, dur(-diff)];
+        return [T.saved, T.same];
+      }
+
+      function render() {
+        var total = sourceSeconds();
+        if (listMode) $('list-total').textContent = TOTAL_LABEL + ': ' + (total === null ? '—' : dur(total));
+        document.querySelectorAll('[data-speed]').forEach(function (b) {
+          var on = Number(b.getAttribute('data-speed')) === speedValue();
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        $('result-label').textContent = mode === 'a' ? LABEL_A : LABEL_B;
+
+        if (total === null) { showError(T.errNeg); return false; }
+        if (total < 1) { showError(T.errEmpty); return false; }
+        if (total > 3600000) { showError(T.errBig); return false; }
+
+        var rows, value, lines, note = T.note;
+        if (mode === 'a') {
+          var speed = speedValue();
+          if (speed === null) { showError(T.errSpeed); return false; }
+          var next = Math.round(total / speed);
+          value = dur(next);
+          rows = [[ORIGINAL, dur(total)], [SPEED_LABEL, xs(speed)], savedRow(total, next), [FINISH, finishTime(next)]];
+          var body = $('compare-body');
+          body.textContent = '';
+          PRESETS.forEach(function (p) {
+            var tr = document.createElement('tr');
+            if (p === speed) tr.className = 'is-current';
+            [xs(p), dur(total / p), dur(total - Math.round(total / p))].forEach(function (c) {
+              var td = document.createElement('td');
+              td.textContent = c;
+              tr.appendChild(td);
+            });
+            body.appendChild(tr);
+          });
+          $('compare-wrap').hidden = false;
+        } else {
+          var target = readHms(form.querySelectorAll('#target-block input'));
+          if (target === null) { showError(T.errNeg); return false; }
+          if (target < 1) { showError(T.errTarget); return false; }
+          var raw = total / target;
+          var need, time;
+          if (raw <= 1) {
+            need = 1;
+            time = total;
+            var min = Math.ceil(raw * 100 - 1e-9) / 100;
+            note = (min >= 0.25 && min < 1 ? fill(T.needOk, { min: nf2.format(min) }) : T.needSlow) + ' ' + T.note;
+          } else {
+            need = Math.ceil(raw * 100 - 1e-9) / 100;
+            time = total / need;
+            if (need > 4) {
+              note = T.needTooFast + ' ' + T.note;
+            } else {
+              var step = Math.ceil(raw * 4 - 1e-9) / 4;
+              if (step !== need) note = fill(T.needStep, { step: nf.format(step), time: dur(total / step) }) + ' ' + T.note;
+            }
+          }
+          value = nf2.format(need) + T.x;
+          rows = [[ORIGINAL, dur(total)], [T.copyTarget, dur(target)], savedRow(total, time)];
+          rows.push([FINISH, finishTime(time)]);
+          note = fill(T.atSpeed, { time: dur(time) }) + ' · ' + note;
+          $('compare-wrap').hidden = true;
+        }
+
+        showError('');
+        $('result-value').textContent = value;
+        setRows(rows);
+        $('result-note').textContent = note;
+        lines = [T.copyTitle, $('result-label').textContent + ': ' + value];
+        rows.forEach(function (r) { lines.push(r[0] + ': ' + r[1]); });
+        summary = lines.join('\n');
+        return true;
+      }
+
+      function mascot(state) {
+        if (!window.Mascot) return;
+        window.Mascot.setState(state);
+        window.Mascot.scheduleIdle(8000);
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['a', 'b'].forEach(function (k) {
+          var tab = $('tab-' + k);
+          tab.setAttribute('aria-selected', k === mode ? 'true' : 'false');
+          tab.tabIndex = k === mode ? 0 : -1;
+        });
+        $('panel-a').hidden = mode !== 'a';
+        $('target-block').hidden = mode !== 'b';
+        render();
+      }
+
+      function addRow(values) {
+        var row = $('row-template').content.firstElementChild.cloneNode(true);
+        var inputs = row.querySelectorAll('input');
+        if (values) values.forEach(function (v, i) { inputs[i].value = v; });
+        row.querySelector('button').addEventListener('click', function () {
+          if ($('list-rows').children.length > 1) row.remove();
+          else inputs.forEach(function (el) { el.value = ''; });
+          render();
+        });
+        $('list-rows').appendChild(row);
+        return row;
+      }
+
+      function setListMode(on) {
+        listMode = on;
+        $('single-block').hidden = on;
+        $('list-block').hidden = !on;
+        $('list-toggle').textContent = on ? LIST_OFF : LIST_ON;
+        $('list-toggle').setAttribute('aria-pressed', on ? 'true' : 'false');
+        if (on && !$('list-rows').children.length) {
+          addRow(Array.prototype.map.call(form.querySelectorAll('#single-block input'), function (el) { return el.value; }));
+          addRow();
+        }
+        render();
+      }
+
+      ['a', 'b'].forEach(function (k) {
+        $('tab-' + k).addEventListener('click', function () { setMode(k); });
+        $('tab-' + k).addEventListener('keydown', function (e) {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          var other = k === 'a' ? 'b' : 'a';
+          setMode(other);
+          $('tab-' + other).focus();
+        });
+      });
+
+      $('list-toggle').addEventListener('click', function () { setListMode(!listMode); });
+      $('add-row').addEventListener('click', function () {
+        addRow().querySelector('input').focus();
+        render();
+      });
+
+      document.querySelectorAll('[data-speed]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $('speed-number').value = btn.getAttribute('data-speed');
+          $('speed-range').value = btn.getAttribute('data-speed');
+          if (render()) mascot('done');
+        });
+      });
+
+      form.addEventListener('input', function (e) {
+        if (e.target.id === 'speed-range') $('speed-number').value = e.target.value;
+        if (e.target.id === 'speed-number' && speedValue() !== null) $('speed-range').value = e.target.value;
+        render();
+        mascot('working');
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (render()) mascot('done');
+      });
+
+      $('reset-btn').addEventListener('click', function () {
+        form.reset();
+        $('list-rows').textContent = '';
+        setListMode(false);
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      $('copy-result-btn').addEventListener('click', function () {
+        if (!render()) return;
+        var btn = $('copy-result-btn');
+        function done() {
+          btn.textContent = COPIED;
+          btn.classList.add('copied');
+          mascot('done');
+          setTimeout(function () {
+            btn.textContent = COPY;
+            btn.classList.remove('copied');
+          }, 1800);
+        }
+        function fallback() { if (fallbackCopy(summary)) done(); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      }
+      if (window.Mascot) bindMascot();
+      else window.addEventListener('DOMContentLoaded', bindMascot);
+
+      /* keep the finish time current */
+      setInterval(render, 30000);
+      render();
+    })();
+  </script>
+</body>
+</html>
