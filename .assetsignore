@@ -8,3 +8,7 @@ wrangler.jsonc
 README.md
 AGENTS.md
 node_modules
+
+CLAUDE.md
+CLAUDE.local.md
+.claude
