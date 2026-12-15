@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ランニング ペース＆完走タイム計算機｜マラソン通過タイム（スプリット）表｜ants project</title>
+  <meta name="description" content="5km・10km・ハーフ・フルマラソンの目標タイムから必要ペースを、ペースから予想完走タイムを計算。時速（トレッドミル設定）換算と通過タイム（スプリット）表のコピーに対応した無料ツール。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/running-pace-calculator/">
+  <meta property="og:title" content="ランニング ペース＆完走タイム計算機｜マラソン通過タイム（スプリット）表 — ants project">
+  <meta property="og:description" content="5km・10km・ハーフ・フルマラソンの目標タイムから必要ペースを、ペースから予想完走タイムを計算。時速（トレッドミル設定）換算と通過タイム（スプリット）表のコピーに対応した無料ツール。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/ja/tools/running-pace-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 48px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.82rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .block { margin-top: 16px; }
+    .block:first-child { margin-top: 0; }
+    .chip-label { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 44px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; margin-top: 10px; align-items: end; }
+    .triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .triple label, .pace-row label { font-weight: 400 !important; font-size: 0.8rem !important; color: var(--text-muted) !important; }
+    .pace-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 100px; gap: 8px; align-items: end; }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .copy-btn { min-height: 44px; }
+    .copy-btn:disabled { opacity: 0.45; cursor: default; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .metric span { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .metric strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .split-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .split-head h3 { margin: 0; font-size: 0.98rem; }
+    .split-head select { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font: inherit; font-size: 0.9rem; }
+    .split-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; background: #ffffff; font-variant-numeric: tabular-nums; }
+    .split-table th, .split-table td { padding: 7px 10px; border: 1px solid var(--border); text-align: left; }
+    .split-table th { font-size: 0.8rem; color: var(--text-muted); }
+    .split-table td:last-child, .split-table th:last-child { text-align: right; }
+    .split-table tr.key td { background: var(--accent-soft); font-weight: 700; }
+    @media (min-width: 640px) { .mode-tab { font-size: 0.92rem; } .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "ランニング ペース＆完走タイム計算機",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ja",
+      "url": "https://ants-tools.com/ja/tools/running-pace-calculator/",
+      "description": "5km・10km・ハーフ・フルマラソンの目標タイムから必要ペースを、ペースから予想完走タイムを計算。時速（トレッドミル設定）換算と通過タイム（スプリット）表のコピーに対応した無料ツール。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "フルマラソンを4時間切り（サブ4）するペースはどれくらいですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "42.195kmを4時間で走るには、1kmあたり5分41秒（時速約10.5km）のペースが必要です。給水や混雑、後半の失速を考えると、1kmあたり5分30秒〜5分35秒くらいで余裕を持たせる計画がおすすめです。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "時速10kmはキロ何分のペースですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "時速10kmは1kmあたり6分00秒です。60÷時速（km/h）で1kmの分数が求められます。このペースなら10kmは1時間、ハーフマラソンは約2時間6分35秒です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ポジティブスプリットとネガティブスプリットとは何ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "前半より後半が遅くなる走り方をポジティブスプリット、後半の方が速くなる走り方をネガティブスプリットと呼びます。前半を少し抑えて走るネガティブスプリット（またはほぼ同じペースのイーブンペース）は、後半の失速を防ぎやすい走り方とされています。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語の切り替え">
+        <a href="/ja/tools/running-pace-calculator/" lang="ja" aria-current="page">日本語</a>
+        <a href="/en/tools/running-pace-calculator/" lang="en">EN</a>
+        <a href="/es/tools/running-pace-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">ランニング ペース＆完走タイム計算機</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>ランニング ペース＆完走タイム計算機</h1>
+        <p>目標タイムから必要なペースを、ペースから予想タイムを計算します。通過タイム表とトレッドミルの時速換算も一緒に確認できます。</p>
+      </header>
+
+      <section class="tool-panel" aria-label="ランニング ペース＆完走タイム計算機">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="計算の種類">
+            <button type="button" role="tab" id="tab-time" class="mode-tab" aria-selected="true">必要ペース</button>
+            <button type="button" role="tab" id="tab-pace" class="mode-tab" aria-selected="false">完走タイム</button>
+            <button type="button" role="tab" id="tab-conv" class="mode-tab" aria-selected="false">時速換算</button>
+          </div>
+
+          <div id="panel-dist" class="block">
+            <p class="chip-label">走る距離</p>
+            <div class="chip-row"><button type="button" class="chip" data-km="5" aria-pressed="false">5 km</button><button type="button" class="chip" data-km="10" aria-pressed="false">10 km</button><button type="button" class="chip" data-km="21.0975" aria-pressed="false">ハーフ</button><button type="button" class="chip" data-km="42.195" aria-pressed="false">フル</button></div>
+            <div class="pair">
+              <div class="form-field"><label for="dist">距離（自由入力）</label><input id="dist" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="dist-unit">距離の単位</label><select id="dist-unit"><option value="km" selected>km</option><option value="mi">mile</option></select></div>
+            </div>
+          </div>
+
+          <div id="panel-time" class="block">
+            <p class="chip-label">目標タイム</p>
+            <div class="triple">
+              <div class="form-field"><label for="t-h">時間</label><input id="t-h" type="text" inputmode="numeric" autocomplete="off" value="4"></div>
+              <div class="form-field"><label for="t-m">分</label><input id="t-m" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+              <div class="form-field"><label for="t-s">秒</label><input id="t-s" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+            </div>
+            <p class="chip-label" style="margin-top:12px">フルマラソンの定番目標</p>
+            <div class="chip-row"><button type="button" class="chip" data-goal="10800" aria-pressed="false">サブ3</button><button type="button" class="chip" data-goal="12600" aria-pressed="false">サブ3.5</button><button type="button" class="chip" data-goal="14400" aria-pressed="false">サブ4</button><button type="button" class="chip" data-goal="18000" aria-pressed="false">サブ5</button></div>
+          </div>
+
+          <div id="panel-pace" class="block" hidden>
+            <p class="chip-label">希望ペース</p>
+            <div class="pace-row">
+              <div class="form-field"><label for="p-m">分</label><input id="p-m" type="text" inputmode="numeric" autocomplete="off" value="6"></div>
+              <div class="form-field"><label for="p-s">秒</label><input id="p-s" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+              <div class="form-field"><label for="p-unit">ペースの単位</label><select id="p-unit"><option value="km" selected>/km</option><option value="mi">/mile</option></select></div>
+            </div>
+          </div>
+
+          <div id="panel-conv" class="block" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field"><label for="c-pkm">ペース（分:秒 / km）</label><input id="c-pkm" type="text" inputmode="text" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-pmi">ペース（分:秒 / mile）</label><input id="c-pmi" type="text" inputmode="text" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-kmh">時速（km/h）</label><input id="c-kmh" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-mph">時速（mph）</label><input id="c-mph" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+            </div>
+            <p class="field-hint">どれか1つに入力すると、残りの3つが自動で変わります。ペースは「5:30」の形で入力します。</p>
+            <p id="conv-error" class="form-error" role="alert" hidden></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">計算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">リセット</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div class="result-header">
+            <span id="result-label" class="result-label">必要ペース</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="result-value" class="result-value" aria-live="polite">—</div>
+          <div class="metrics">
+            <div class="metric"><span>ペース（/km）</span><strong id="r-pkm">—</strong></div>
+            <div class="metric"><span>ペース（/mile）</span><strong id="r-pmi">—</strong></div>
+            <div class="metric"><span>完走タイム</span><strong id="r-time">—</strong></div>
+            <div class="metric"><span>平均時速（km/h）</span><strong id="r-kmh">—</strong></div>
+            <div class="metric"><span>平均時速（mph）</span><strong id="r-mph">—</strong></div>
+          </div>
+          <div class="split-head">
+            <h3>通過タイム（スプリット）表</h3>
+            <select id="split-unit" aria-label="表の間隔"><option value="5k" selected>5kmごと</option><option value="1k">1kmごと</option><option value="mi">1マイルごと</option></select>
+          </div>
+          <table id="split-table" class="split-table">
+            <thead><tr><th scope="col">距離</th><th scope="col">通過タイム</th></tr></thead>
+            <tbody id="split-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>よくある質問</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>フルマラソンを4時間切り（サブ4）するペースはどれくらいですか？</summary>
+            <div class="faq-answer">42.195kmを4時間で走るには、1kmあたり5分41秒（時速約10.5km）のペースが必要です。給水や混雑、後半の失速を考えると、1kmあたり5分30秒〜5分35秒くらいで余裕を持たせる計画がおすすめです。</div>
+          </details>
+          <details class="faq-item">
+            <summary>時速10kmはキロ何分のペースですか？</summary>
+            <div class="faq-answer">時速10kmは1kmあたり6分00秒です。60÷時速（km/h）で1kmの分数が求められます。このペースなら10kmは1時間、ハーフマラソンは約2時間6分35秒です。</div>
+          </details>
+          <details class="faq-item">
+            <summary>ポジティブスプリットとネガティブスプリットとは何ですか？</summary>
+            <div class="faq-answer">前半より後半が遅くなる走り方をポジティブスプリット、後半の方が速くなる走り方をネガティブスプリットと呼びます。前半を少し抑えて走るネガティブスプリット（またはほぼ同じペースのイーブンペース）は、後半の失速を防ぎやすい走り方とされています。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol>
+            <li>「必要ペース」「完走タイム」「時速換算」からタブを選びます。</li>
+            <li>距離のボタンを押すか、距離を自由に入力します。</li>
+            <li>目標タイム（またはペース）を入力すると、結果と通過タイム表がすぐに表示されます。</li>
+            <li>「結果をコピー」で、ペースと通過タイムをメモやメッセージに貼り付けられます。</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式と仕組み</h2>
+          <h3>基本の式</h3>
+          <ul>
+            <li>ペース ＝ 総時間 ÷ 距離</li>
+            <li>完走タイム ＝ ペース × 距離</li>
+            <li>時速（km/h） ＝ 3600 ÷ 1kmあたりの秒数</li>
+          </ul>
+          <p>例：サブ4は 14,400秒 ÷ 42.195km ＝ 約341秒、つまり<strong>キロ5分41秒</strong>です。目標タイムから求めるペースは、間に合うように秒未満を切り捨てて表示します。</p>
+          <h3>kmとマイルの換算</h3>
+          <p>1マイル ＝ 1.60934kmです。1マイルあたりのペースは、1kmあたりのペースに1.60934を掛けて求めます。</p>
+          <h3>トレッドミルの時速設定</h3>
+          <p>キロ6分なら時速10.0km、キロ5分なら時速12.0kmです。アメリカ式の表示の機械では mph（時速マイル）を使います。屋外との負荷の違いが気になる場合は傾斜を1%程度つける方法もありますが、機械や体調に合わせて調整してください。</p>
+          <h3>通過タイム表の前提</h3>
+          <p>表は最初から最後まで同じペースで走った場合の時間です。坂道・給水・混雑の影響は含みません。</p>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/sleep-cycle-calculator/">
+            <span class="tool-card-tag">睡眠・健康</span>
+            <h3>睡眠サイクル計算機</h3>
+            <p>90分の睡眠サイクルと入眠時間（15分）から、起きる時間・寝る時間のベストな目安やパワーナップ（20分・90分）時刻を算出します。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/playback-speed-calculator/">
+            <span class="tool-card-tag">動画・学習</span>
+            <h3>動画・音声の倍速再生時間計算機</h3>
+            <p>1.5倍・2倍速で何分短縮できるか、何時に見終わるかを計算。空き時間から必要な倍速を逆算することもできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/">
+            <span class="tool-card-tag">ツール一覧</span>
+            <h3>すべてのツールを見る</h3>
+            <p>ants project の無料計算機・変換ツール一覧へ戻ります。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var CFG = {"lang": "ja", "locale": "ja-JP", "unit": "km", "split": "5k", "convPace": "6:00", "text": {"res_pace": "必要ペース", "res_time": "予想完走タイム", "half": "中間点", "goal_row": "ゴール", "err_time": "目標タイムを入力してください（例：4時間0分0秒）。", "err_pace": "ペースを入力してください（例：6分0秒）。", "err_dist": "距離は0より大きく、500km以内で入力してください。", "err_range": "ペースが現実的な範囲（1km あたり1分〜60分）を超えています。距離とタイムを確認してください。", "err_conv": "数字を確認してください（ペースは「5:30」、時速は「10」のように入力します）。", "copy": "結果をコピー", "copied": "コピーしました", "copy_fail": "コピーできませんでした", "copy_title": "ランニング ペース計算結果", "copy_dist": "距離", "m_time": "完走タイム", "m_pace_km": "ペース（/km）", "m_pace_mi": "ペース（/mile）", "m_kmh": "平均時速（km/h）", "m_mph": "平均時速（mph）", "split_h": "通過タイム（スプリット）表"}};
+      var L = CFG.text;
+      var MI = 1.609344;
+      function $(id) { return document.getElementById(id); }
+      var form = $('tool-form');
+      var isEs = CFG.lang === 'es';
+      var num = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 3 });
+      var num1 = new Intl.NumberFormat(CFG.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+      var mode = 'time', distKm = 42.195, result = null, doneTimer = null;
+
+      function mascot(state) {
+        clearTimeout(doneTimer);
+        if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+      }
+      function halfWidth(s) {
+        return String(s).replace(/[０-９．：，]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim();
+      }
+      function parseNum(v) {
+        var s = halfWidth(v);
+        if (!/^\d+([.,]\d+)?$/.test(s)) return NaN;
+        return Number(s.replace(',', '.'));
+      }
+      function parseInt0(v) {
+        var s = halfWidth(v);
+        if (s === '') return 0;
+        return /^\d+$/.test(s) ? Number(s) : NaN;
+      }
+      /* "5:30" or decimal minutes "5.5" -> seconds */
+      function parsePace(v) {
+        var s = halfWidth(v);
+        var m = /^(\d+)\s*[:'’分]\s*([0-5]?\d)\s*(["”秒])?$/.exec(s);
+        if (m) return Number(m[1]) * 60 + Number(m[2]);
+        return parseNum(s) * 60;
+      }
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+      function clock(sec) {
+        sec = Math.round(sec);
+        var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+      }
+      function paceOk(secPerKm) { return isFinite(secPerKm) && secPerKm >= 60 && secPerKm <= 3600; }
+
+      /* ---------- distance ---------- */
+      function distUnit() { return $('dist-unit').value; }
+      function paintDistance() {
+        var v = distUnit() === 'mi' ? distKm / MI : distKm;
+        $('dist').value = String(Math.round(v * 1000) / 1000).replace('.', isEs ? ',' : '.');
+      }
+      function paintChips() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-km]'), function (b) {
+          b.setAttribute('aria-pressed', Math.abs(Number(b.getAttribute('data-km')) - distKm) < 1e-9 ? 'true' : 'false');
+        });
+      }
+      function paintGoals() {
+        var total = readTime();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-goal]'), function (b) {
+          b.setAttribute('aria-pressed', total === Number(b.getAttribute('data-goal')) && Math.abs(distKm - 42.195) < 1e-9 ? 'true' : 'false');
+        });
+      }
+      function readTime() {
+        return parseInt0($('t-h').value) * 3600 + parseInt0($('t-m').value) * 60 + parseInt0($('t-s').value);
+      }
+
+      /* ---------- main calculation ---------- */
+      function compute() {
+        paintChips();
+        paintGoals();
+        if (mode === 'conv') return;
+        var error = '', total, secKm;
+        if (!(distKm > 0 && distKm <= 500)) {
+          error = L.err_dist;
+        } else if (mode === 'time') {
+          total = readTime();
+          if (!(total > 0)) error = L.err_time;
+          else secKm = total / distKm;
+        } else {
+          var p = parseInt0($('p-m').value) * 60 + parseInt0($('p-s').value);
+          if (!(p > 0)) error = L.err_pace;
+          else {
+            secKm = $('p-unit').value === 'mi' ? p / MI : p;
+            total = secKm * distKm;
+          }
+        }
+        if (!error && !paceOk(secKm)) error = L.err_range;
+        $('form-error').hidden = !error;
+        $('form-error').textContent = error;
+        result = error ? null : { total: total, secKm: secKm };
+        render();
+      }
+
+      /* needed pace is rounded down so that running it keeps you inside the goal */
+      function paceText(sec) { return clock(mode === 'time' ? Math.floor(sec + 1e-6) : Math.round(sec)); }
+
+      function splits() {
+        var kind = $('split-unit').value;
+        var step = kind === '5k' ? 5 : kind === '1k' ? 1 : MI;
+        var unit = kind === 'mi' ? 'mi' : 'km';
+        var marks = [], i;
+        for (i = 1; i * step < distKm - 0.005; i++) marks.push({ km: i * step, label: num.format(kind === '5k' ? i * 5 : i) + ' ' + unit });
+        if (Math.abs(distKm - 42.195) < 1e-9) marks.push({ km: distKm / 2, label: L.half, key: true });
+        marks.sort(function (a, b) { return a.km - b.km; });
+        var total = unit === 'mi' ? distKm / MI : distKm;
+        marks.push({ km: distKm, label: L.goal_row + ' (' + num.format(Math.round(total * 100) / 100) + ' ' + unit + ')', key: true });
+        return marks;
+      }
+
+      function render() {
+        var body = $('split-body');
+        body.textContent = '';
+        $('copy-result-btn').disabled = !result;
+        $('split-table').hidden = !result;
+        $('result-label').textContent = mode === 'time' ? L.res_pace : L.res_time;
+        if (!result) {
+          $('result-value').textContent = '—';
+          ['pkm', 'pmi', 'time', 'kmh', 'mph'].forEach(function (k) { $('r-' + k).textContent = '—'; });
+          return;
+        }
+        var km = paceText(result.secKm), mi = paceText(result.secKm * MI);
+        var kmh = 3600 / result.secKm;
+        $('result-value').textContent = mode === 'time' ? (CFG.unit === 'mi' ? mi + ' /mi' : km + ' /km') : clock(result.total);
+        $('r-pkm').textContent = km;
+        $('r-pmi').textContent = mi;
+        $('r-time').textContent = clock(result.total);
+        $('r-kmh').textContent = num1.format(kmh);
+        $('r-mph').textContent = num1.format(kmh / MI);
+        splits().forEach(function (mark) {
+          var tr = document.createElement('tr');
+          if (mark.key) tr.className = 'key';
+          [mark.label, clock(result.total * mark.km / distKm)].forEach(function (t) {
+            var td = document.createElement('td');
+            td.textContent = t;
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+      }
+
+      function copyText() {
+        var u = distUnit();
+        var lines = [
+          L.copy_title,
+          L.copy_dist + ': ' + num.format(Math.round((u === 'mi' ? distKm / MI : distKm) * 1000) / 1000) + ' ' + u,
+          L.m_time + ': ' + $('r-time').textContent,
+          L.m_pace_km + ': ' + $('r-pkm').textContent,
+          L.m_pace_mi + ': ' + $('r-pmi').textContent,
+          L.m_kmh + ': ' + $('r-kmh').textContent,
+          L.m_mph + ': ' + $('r-mph').textContent,
+          '',
+          L.split_h
+        ];
+        Array.prototype.forEach.call($('split-body').rows, function (tr) {
+          lines.push(tr.cells[0].textContent + '  ' + tr.cells[1].textContent);
+        });
+        return lines.join('\n');
+      }
+
+      /* ---------- converter ---------- */
+      var CONV = ['c-pkm', 'c-pmi', 'c-kmh', 'c-mph'];
+      function convert(sourceId) {
+        var el = $(sourceId), secKm;
+        if (sourceId === 'c-pkm') secKm = parsePace(el.value);
+        else if (sourceId === 'c-pmi') secKm = parsePace(el.value) / MI;
+        else if (sourceId === 'c-kmh') secKm = 3600 / parseNum(el.value);
+        else secKm = 3600 / (parseNum(el.value) * MI);
+        var ok = paceOk(secKm);
+        $('conv-error').hidden = ok || el.value.trim() === '';
+        $('conv-error').textContent = L.err_conv;
+        var out = ok ? {
+          'c-pkm': clock(secKm), 'c-pmi': clock(secKm * MI),
+          'c-kmh': num1.format(3600 / secKm), 'c-mph': num1.format(3600 / secKm / MI)
+        } : {};
+        CONV.forEach(function (id) { if (id !== sourceId) $(id).value = out[id] || ''; });
+        return ok;
+      }
+      function resetConverter() {
+        var id = CFG.unit === 'mi' ? 'c-pmi' : 'c-pkm';
+        $(id).value = CFG.convPace;
+        convert(id);
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['time', 'pace', 'conv'].forEach(function (m) {
+          var on = m === next;
+          $('tab-' + m).setAttribute('aria-selected', on ? 'true' : 'false');
+          $('tab-' + m).tabIndex = on ? 0 : -1;
+        });
+        $('panel-dist').hidden = next === 'conv';
+        $('panel-time').hidden = next !== 'time';
+        $('panel-pace').hidden = next !== 'pace';
+        $('panel-conv').hidden = next !== 'conv';
+        $('result-panel').hidden = next === 'conv';
+        $('form-error').hidden = true;
+        compute();
+      }
+
+      ['time', 'pace', 'conv'].forEach(function (m, i, list) {
+        $('tab-' + m).addEventListener('click', function () { setMode(m); });
+        $('tab-' + m).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+          var next = list[(i + (ev.key === 'ArrowRight' ? 1 : 2)) % 3];
+          setMode(next);
+          $('tab-' + next).focus();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-km]'), function (btn) {
+        btn.addEventListener('click', function () {
+          distKm = Number(btn.getAttribute('data-km'));
+          paintDistance();
+          compute();
+          mascot('done');
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-goal]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var g = Number(btn.getAttribute('data-goal'));
+          distKm = 42.195;
+          paintDistance();
+          $('t-h').value = Math.floor(g / 3600);
+          $('t-m').value = Math.floor(g % 3600 / 60);
+          $('t-s').value = 0;
+          compute();
+          mascot('done');
+        });
+      });
+
+      form.addEventListener('input', function (ev) {
+        var id = ev.target.id, ok;
+        if (ev.target.tagName === 'SELECT') return;
+        if (CONV.indexOf(id) >= 0) {
+          ok = convert(id);
+        } else {
+          if (id === 'dist') {
+            var v = parseNum(ev.target.value);
+            distKm = distUnit() === 'mi' ? v * MI : v;
+          }
+          compute();
+          ok = !!result;
+        }
+        mascot('working');
+        if (ok) doneTimer = setTimeout(function () { mascot('done'); }, 1500);
+      });
+      $('dist-unit').addEventListener('change', function () {
+        if (isFinite(distKm)) paintDistance();
+        compute();
+        mascot('working');
+      });
+      $('p-unit').addEventListener('change', function () { compute(); mascot('working'); });
+      $('split-unit').addEventListener('change', function () { render(); mascot('done'); });
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (mode === 'conv') return;
+        compute();
+        if (!result) return;
+        mascot('done');
+        $('result-panel').scrollIntoView({ block: 'nearest' });
+      });
+      $('reset-btn').addEventListener('click', function () {
+        clearTimeout(doneTimer);
+        form.reset();
+        distKm = 42.195;
+        $('split-unit').value = CFG.split;
+        paintDistance();
+        resetConverter();
+        setMode('time');
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      var copyBtn = $('copy-result-btn');
+      var copyTimer = null;
+      function flash(msg, ok) {
+        copyBtn.textContent = msg;
+        copyBtn.classList.toggle('copied', ok);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = L.copy; copyBtn.classList.remove('copied'); }, 2000);
+        if (ok) mascot('done');
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        flash(ok ? L.copied : L.copy_fail, ok);
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!result) return;
+        var text = copyText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash(L.copied, true); }, function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      paintDistance();
+      resetConverter();
+      compute();
+
+      function bind() { if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 }); }
+      if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+    })();
+  </script>
+</body>
+</html>

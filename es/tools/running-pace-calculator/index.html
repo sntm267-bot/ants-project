@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Ritmo de Carrera | Tiempos de Paso y Maratón｜ants project</title>
+  <meta name="description" content="Calculadora de ritmo gratis: ritmo necesario para tu marca, tiempo estimado según tu ritmo, conversión a km/h para la cinta y tiempos de paso (parciales) de 5K, 10K, media maratón y maratón.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/running-pace-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/running-pace-calculator/">
+  <meta property="og:title" content="Calculadora de Ritmo de Carrera | Tiempos de Paso y Maratón — ants project">
+  <meta property="og:description" content="Calculadora de ritmo gratis: ritmo necesario para tu marca, tiempo estimado según tu ritmo, conversión a km/h para la cinta y tiempos de paso (parciales) de 5K, 10K, media maratón y maratón.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/running-pace-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 48px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.82rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .block { margin-top: 16px; }
+    .block:first-child { margin-top: 0; }
+    .chip-label { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 44px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pair { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 8px; margin-top: 10px; align-items: end; }
+    .triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .triple label, .pace-row label { font-weight: 400 !important; font-size: 0.8rem !important; color: var(--text-muted) !important; }
+    .pace-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 100px; gap: 8px; align-items: end; }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .copy-btn { min-height: 44px; }
+    .copy-btn:disabled { opacity: 0.45; cursor: default; }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+    .metric span { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .metric strong { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+    .split-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .split-head h3 { margin: 0; font-size: 0.98rem; }
+    .split-head select { min-height: 44px; padding: 6px 10px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font: inherit; font-size: 0.9rem; }
+    .split-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.92rem; background: #ffffff; font-variant-numeric: tabular-nums; }
+    .split-table th, .split-table td { padding: 7px 10px; border: 1px solid var(--border); text-align: left; }
+    .split-table th { font-size: 0.8rem; color: var(--text-muted); }
+    .split-table td:last-child, .split-table th:last-child { text-align: right; }
+    .split-table tr.key td { background: var(--accent-soft); font-weight: 700; }
+    @media (min-width: 640px) { .mode-tab { font-size: 0.92rem; } .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora de Ritmo de Carrera",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/running-pace-calculator/",
+      "description": "Calculadora de ritmo gratis: ritmo necesario para tu marca, tiempo estimado según tu ritmo, conversión a km/h para la cinta y tiempos de paso (parciales) de 5K, 10K, media maratón y maratón.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué ritmo necesito para bajar de 4 horas en maratón?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para correr 42,195 km en menos de 4 horas necesitas unos 5:41 min/km (unos 10,5 km/h). Muchos corredores planifican entre 5:30 y 5:35 para tener margen en los avituallamientos, las aglomeraciones y el tramo final."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿A qué ritmo equivalen 10 km/h?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "10 km/h equivalen a 6:00 min/km. A esa velocidad, 10 km se hacen en 1 hora y una media maratón en unas 2:06:35."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué son el split positivo y el negativo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hay split positivo cuando la segunda mitad de la carrera es más lenta que la primera, y split negativo cuando la segunda mitad es más rápida. Salir algo contenido, buscando un split negativo o un ritmo constante, suele considerarse una buena forma de no desfondarse al final."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Idioma">
+        <a href="/ja/tools/running-pace-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/running-pace-calculator/" lang="en">EN</a>
+        <a href="/es/tools/running-pace-calculator/" lang="es" aria-current="page">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Ritmo de Carrera</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Ritmo de Carrera</h1>
+        <p>Calcula el ritmo que necesitas para tu marca o el tiempo que harás con tu ritmo. Incluye parciales y la velocidad para la cinta.</p>
+      </header>
+
+      <section class="tool-panel" aria-label="Calculadora de Ritmo de Carrera">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="Tipo de cálculo">
+            <button type="button" role="tab" id="tab-time" class="mode-tab" aria-selected="true">Tiempo → Ritmo</button>
+            <button type="button" role="tab" id="tab-pace" class="mode-tab" aria-selected="false">Ritmo → Tiempo</button>
+            <button type="button" role="tab" id="tab-conv" class="mode-tab" aria-selected="false">Ritmo ⇔ km/h</button>
+          </div>
+
+          <div id="panel-dist" class="block">
+            <p class="chip-label">Distancia</p>
+            <div class="chip-row"><button type="button" class="chip" data-km="5" aria-pressed="false">5K</button><button type="button" class="chip" data-km="10" aria-pressed="false">10K</button><button type="button" class="chip" data-km="21.0975" aria-pressed="false">Media Maratón (21,1 km)</button><button type="button" class="chip" data-km="42.195" aria-pressed="false">Maratón (42,2 km)</button></div>
+            <div class="pair">
+              <div class="form-field"><label for="dist">Distancia (personalizada)</label><input id="dist" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="dist-unit">Unidad de distancia</label><select id="dist-unit"><option value="km" selected>km</option><option value="mi">mile</option></select></div>
+            </div>
+          </div>
+
+          <div id="panel-time" class="block">
+            <p class="chip-label">Tiempo objetivo</p>
+            <div class="triple">
+              <div class="form-field"><label for="t-h">horas</label><input id="t-h" type="text" inputmode="numeric" autocomplete="off" value="4"></div>
+              <div class="form-field"><label for="t-m">min</label><input id="t-m" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+              <div class="form-field"><label for="t-s">seg</label><input id="t-s" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+            </div>
+            <p class="chip-label" style="margin-top:12px">Objetivos habituales en maratón</p>
+            <div class="chip-row"><button type="button" class="chip" data-goal="10800" aria-pressed="false">Sub 3:00</button><button type="button" class="chip" data-goal="12600" aria-pressed="false">Sub 3:30</button><button type="button" class="chip" data-goal="14400" aria-pressed="false">Sub 4:00</button><button type="button" class="chip" data-goal="18000" aria-pressed="false">Sub 5:00</button></div>
+          </div>
+
+          <div id="panel-pace" class="block" hidden>
+            <p class="chip-label">Tu ritmo</p>
+            <div class="pace-row">
+              <div class="form-field"><label for="p-m">min</label><input id="p-m" type="text" inputmode="numeric" autocomplete="off" value="6"></div>
+              <div class="form-field"><label for="p-s">seg</label><input id="p-s" type="text" inputmode="numeric" autocomplete="off" value="0"></div>
+              <div class="form-field"><label for="p-unit">Unidad del ritmo</label><select id="p-unit"><option value="km" selected>/km</option><option value="mi">/mile</option></select></div>
+            </div>
+          </div>
+
+          <div id="panel-conv" class="block" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field"><label for="c-pkm">Ritmo (min:seg / km)</label><input id="c-pkm" type="text" inputmode="text" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-pmi">Ritmo (min:seg / milla)</label><input id="c-pmi" type="text" inputmode="text" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-kmh">Velocidad (km/h)</label><input id="c-kmh" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+              <div class="form-field"><label for="c-mph">Velocidad (mph)</label><input id="c-mph" type="text" inputmode="decimal" autocomplete="off" value=""></div>
+            </div>
+            <p class="field-hint">Escribe en cualquier casilla y las otras tres se actualizan. El ritmo se escribe como 5:30.</p>
+            <p id="conv-error" class="form-error" role="alert" hidden></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div class="result-header">
+            <span id="result-label" class="result-label">Ritmo necesario</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value" aria-live="polite">—</div>
+          <div class="metrics">
+            <div class="metric"><span>Ritmo (/km)</span><strong id="r-pkm">—</strong></div>
+            <div class="metric"><span>Ritmo (/milla)</span><strong id="r-pmi">—</strong></div>
+            <div class="metric"><span>Tiempo final</span><strong id="r-time">—</strong></div>
+            <div class="metric"><span>Velocidad (km/h)</span><strong id="r-kmh">—</strong></div>
+            <div class="metric"><span>Velocidad (mph)</span><strong id="r-mph">—</strong></div>
+          </div>
+          <div class="split-head">
+            <h3>Tiempos de paso (parciales)</h3>
+            <select id="split-unit" aria-label="Intervalo de los parciales"><option value="5k" selected>Cada 5 km</option><option value="1k">Cada 1 km</option><option value="mi">Cada milla</option></select>
+          </div>
+          <table id="split-table" class="split-table">
+            <thead><tr><th scope="col">Distancia</th><th scope="col">Tiempo de paso</th></tr></thead>
+            <tbody id="split-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Qué ritmo necesito para bajar de 4 horas en maratón?</summary>
+            <div class="faq-answer">Para correr 42,195 km en menos de 4 horas necesitas unos 5:41 min/km (unos 10,5 km/h). Muchos corredores planifican entre 5:30 y 5:35 para tener margen en los avituallamientos, las aglomeraciones y el tramo final.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿A qué ritmo equivalen 10 km/h?</summary>
+            <div class="faq-answer">10 km/h equivalen a 6:00 min/km. A esa velocidad, 10 km se hacen en 1 hora y una media maratón en unas 2:06:35.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué son el split positivo y el negativo?</summary>
+            <div class="faq-answer">Hay split positivo cuando la segunda mitad de la carrera es más lenta que la primera, y split negativo cuando la segunda mitad es más rápida. Salir algo contenido, buscando un split negativo o un ritmo constante, suele considerarse una buena forma de no desfondarse al final.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+            <li>Elige una pestaña: Tiempo → Ritmo, Ritmo → Tiempo o Ritmo ⇔ km/h.</li>
+            <li>Pulsa una distancia o escribe la tuya.</li>
+            <li>Escribe tu tiempo objetivo o tu ritmo. Verás al momento el resultado y los parciales.</li>
+            <li>Pulsa Copiar resultado para pegar el ritmo y los parciales en tus notas.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+          <h3>Las fórmulas básicas</h3>
+          <ul>
+            <li>Ritmo = tiempo total ÷ distancia</li>
+            <li>Tiempo final = ritmo × distancia</li>
+            <li>Velocidad (km/h) = 3600 ÷ segundos por km</li>
+          </ul>
+          <p>Ejemplo: para bajar de 4 horas, 14.400 segundos ÷ 42,195 km son unos <strong>5:41 min/km</strong>. Al calcular el ritmo a partir de un tiempo objetivo, redondeamos hacia abajo al segundo para que cumplas la marca.</p>
+          <h3>Kilómetros y millas</h3>
+          <p>1 milla = 1,60934 km. Multiplica el ritmo por kilómetro por 1,60934 para obtener el ritmo por milla.</p>
+          <h3>Velocidad en la cinta</h3>
+          <p>6:00 min/km son 10 km/h y 5:00 min/km son 12 km/h. Algunas personas añaden un 1 % de inclinación para acercarse al esfuerzo al aire libre; ajústalo según la máquina y tus sensaciones.</p>
+          <h3>Sobre los parciales</h3>
+          <p>Los tiempos de paso suponen un ritmo constante y no tienen en cuenta cuestas, avituallamientos ni aglomeraciones.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/sleep-cycle-calculator/">
+            <span class="tool-card-tag">Sueño y Salud</span>
+            <h3>Calculadora de Ciclos de Sueño</h3>
+            <p>Calcula la hora ideal para acostarte o despertar según ciclos de 90 minutos, e incluye temporizador de siesta (20 min / 90 min).</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/playback-speed-calculator/">
+            <span class="tool-card-tag">Video y Estudio</span>
+            <h3>Calculadora de Velocidad de Reproducción</h3>
+            <p>Calcula la duración, el tiempo ahorrado y la hora de fin a 1,25x, 1,5x o 2x, o la velocidad que necesitas.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Todas</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Volver a la lista de calculadoras y conversores gratuitos de ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var CFG = {"lang": "es", "locale": "es-ES", "unit": "km", "split": "5k", "convPace": "6:00", "text": {"res_pace": "Ritmo necesario", "res_time": "Tiempo estimado", "half": "Ecuador", "goal_row": "Meta", "err_time": "Escribe tu tiempo objetivo (por ejemplo 4 horas 0 min 0 seg).", "err_pace": "Escribe un ritmo (por ejemplo 6 min 0 seg).", "err_dist": "La distancia debe ser mayor que 0 y no superar los 500 km.", "err_range": "Ese ritmo está fuera de un rango realista (de 1 a 60 minutos por km). Revisa la distancia y el tiempo.", "err_conv": "Revisa el número (ritmo como 5:30, velocidad como 10,5).", "copy": "Copiar resultado", "copied": "¡Copiado!", "copy_fail": "No se pudo copiar", "copy_title": "Resultado de ritmo de carrera", "copy_dist": "Distancia", "m_time": "Tiempo final", "m_pace_km": "Ritmo (/km)", "m_pace_mi": "Ritmo (/milla)", "m_kmh": "Velocidad (km/h)", "m_mph": "Velocidad (mph)", "split_h": "Tiempos de paso (parciales)"}};
+      var L = CFG.text;
+      var MI = 1.609344;
+      function $(id) { return document.getElementById(id); }
+      var form = $('tool-form');
+      var isEs = CFG.lang === 'es';
+      var num = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 3 });
+      var num1 = new Intl.NumberFormat(CFG.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+      var mode = 'time', distKm = 42.195, result = null, doneTimer = null;
+
+      function mascot(state) {
+        clearTimeout(doneTimer);
+        if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+      }
+      function halfWidth(s) {
+        return String(s).replace(/[０-９．：，]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).trim();
+      }
+      function parseNum(v) {
+        var s = halfWidth(v);
+        if (!/^\d+([.,]\d+)?$/.test(s)) return NaN;
+        return Number(s.replace(',', '.'));
+      }
+      function parseInt0(v) {
+        var s = halfWidth(v);
+        if (s === '') return 0;
+        return /^\d+$/.test(s) ? Number(s) : NaN;
+      }
+      /* "5:30" or decimal minutes "5.5" -> seconds */
+      function parsePace(v) {
+        var s = halfWidth(v);
+        var m = /^(\d+)\s*[:'’分]\s*([0-5]?\d)\s*(["”秒])?$/.exec(s);
+        if (m) return Number(m[1]) * 60 + Number(m[2]);
+        return parseNum(s) * 60;
+      }
+      function pad(n) { return n < 10 ? '0' + n : String(n); }
+      function clock(sec) {
+        sec = Math.round(sec);
+        var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+        return h ? h + ':' + pad(m) + ':' + pad(s) : m + ':' + pad(s);
+      }
+      function paceOk(secPerKm) { return isFinite(secPerKm) && secPerKm >= 60 && secPerKm <= 3600; }
+
+      /* ---------- distance ---------- */
+      function distUnit() { return $('dist-unit').value; }
+      function paintDistance() {
+        var v = distUnit() === 'mi' ? distKm / MI : distKm;
+        $('dist').value = String(Math.round(v * 1000) / 1000).replace('.', isEs ? ',' : '.');
+      }
+      function paintChips() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-km]'), function (b) {
+          b.setAttribute('aria-pressed', Math.abs(Number(b.getAttribute('data-km')) - distKm) < 1e-9 ? 'true' : 'false');
+        });
+      }
+      function paintGoals() {
+        var total = readTime();
+        Array.prototype.forEach.call(document.querySelectorAll('[data-goal]'), function (b) {
+          b.setAttribute('aria-pressed', total === Number(b.getAttribute('data-goal')) && Math.abs(distKm - 42.195) < 1e-9 ? 'true' : 'false');
+        });
+      }
+      function readTime() {
+        return parseInt0($('t-h').value) * 3600 + parseInt0($('t-m').value) * 60 + parseInt0($('t-s').value);
+      }
+
+      /* ---------- main calculation ---------- */
+      function compute() {
+        paintChips();
+        paintGoals();
+        if (mode === 'conv') return;
+        var error = '', total, secKm;
+        if (!(distKm > 0 && distKm <= 500)) {
+          error = L.err_dist;
+        } else if (mode === 'time') {
+          total = readTime();
+          if (!(total > 0)) error = L.err_time;
+          else secKm = total / distKm;
+        } else {
+          var p = parseInt0($('p-m').value) * 60 + parseInt0($('p-s').value);
+          if (!(p > 0)) error = L.err_pace;
+          else {
+            secKm = $('p-unit').value === 'mi' ? p / MI : p;
+            total = secKm * distKm;
+          }
+        }
+        if (!error && !paceOk(secKm)) error = L.err_range;
+        $('form-error').hidden = !error;
+        $('form-error').textContent = error;
+        result = error ? null : { total: total, secKm: secKm };
+        render();
+      }
+
+      /* needed pace is rounded down so that running it keeps you inside the goal */
+      function paceText(sec) { return clock(mode === 'time' ? Math.floor(sec + 1e-6) : Math.round(sec)); }
+
+      function splits() {
+        var kind = $('split-unit').value;
+        var step = kind === '5k' ? 5 : kind === '1k' ? 1 : MI;
+        var unit = kind === 'mi' ? 'mi' : 'km';
+        var marks = [], i;
+        for (i = 1; i * step < distKm - 0.005; i++) marks.push({ km: i * step, label: num.format(kind === '5k' ? i * 5 : i) + ' ' + unit });
+        if (Math.abs(distKm - 42.195) < 1e-9) marks.push({ km: distKm / 2, label: L.half, key: true });
+        marks.sort(function (a, b) { return a.km - b.km; });
+        var total = unit === 'mi' ? distKm / MI : distKm;
+        marks.push({ km: distKm, label: L.goal_row + ' (' + num.format(Math.round(total * 100) / 100) + ' ' + unit + ')', key: true });
+        return marks;
+      }
+
+      function render() {
+        var body = $('split-body');
+        body.textContent = '';
+        $('copy-result-btn').disabled = !result;
+        $('split-table').hidden = !result;
+        $('result-label').textContent = mode === 'time' ? L.res_pace : L.res_time;
+        if (!result) {
+          $('result-value').textContent = '—';
+          ['pkm', 'pmi', 'time', 'kmh', 'mph'].forEach(function (k) { $('r-' + k).textContent = '—'; });
+          return;
+        }
+        var km = paceText(result.secKm), mi = paceText(result.secKm * MI);
+        var kmh = 3600 / result.secKm;
+        $('result-value').textContent = mode === 'time' ? (CFG.unit === 'mi' ? mi + ' /mi' : km + ' /km') : clock(result.total);
+        $('r-pkm').textContent = km;
+        $('r-pmi').textContent = mi;
+        $('r-time').textContent = clock(result.total);
+        $('r-kmh').textContent = num1.format(kmh);
+        $('r-mph').textContent = num1.format(kmh / MI);
+        splits().forEach(function (mark) {
+          var tr = document.createElement('tr');
+          if (mark.key) tr.className = 'key';
+          [mark.label, clock(result.total * mark.km / distKm)].forEach(function (t) {
+            var td = document.createElement('td');
+            td.textContent = t;
+            tr.appendChild(td);
+          });
+          body.appendChild(tr);
+        });
+      }
+
+      function copyText() {
+        var u = distUnit();
+        var lines = [
+          L.copy_title,
+          L.copy_dist + ': ' + num.format(Math.round((u === 'mi' ? distKm / MI : distKm) * 1000) / 1000) + ' ' + u,
+          L.m_time + ': ' + $('r-time').textContent,
+          L.m_pace_km + ': ' + $('r-pkm').textContent,
+          L.m_pace_mi + ': ' + $('r-pmi').textContent,
+          L.m_kmh + ': ' + $('r-kmh').textContent,
+          L.m_mph + ': ' + $('r-mph').textContent,
+          '',
+          L.split_h
+        ];
+        Array.prototype.forEach.call($('split-body').rows, function (tr) {
+          lines.push(tr.cells[0].textContent + '  ' + tr.cells[1].textContent);
+        });
+        return lines.join('\n');
+      }
+
+      /* ---------- converter ---------- */
+      var CONV = ['c-pkm', 'c-pmi', 'c-kmh', 'c-mph'];
+      function convert(sourceId) {
+        var el = $(sourceId), secKm;
+        if (sourceId === 'c-pkm') secKm = parsePace(el.value);
+        else if (sourceId === 'c-pmi') secKm = parsePace(el.value) / MI;
+        else if (sourceId === 'c-kmh') secKm = 3600 / parseNum(el.value);
+        else secKm = 3600 / (parseNum(el.value) * MI);
+        var ok = paceOk(secKm);
+        $('conv-error').hidden = ok || el.value.trim() === '';
+        $('conv-error').textContent = L.err_conv;
+        var out = ok ? {
+          'c-pkm': clock(secKm), 'c-pmi': clock(secKm * MI),
+          'c-kmh': num1.format(3600 / secKm), 'c-mph': num1.format(3600 / secKm / MI)
+        } : {};
+        CONV.forEach(function (id) { if (id !== sourceId) $(id).value = out[id] || ''; });
+        return ok;
+      }
+      function resetConverter() {
+        var id = CFG.unit === 'mi' ? 'c-pmi' : 'c-pkm';
+        $(id).value = CFG.convPace;
+        convert(id);
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['time', 'pace', 'conv'].forEach(function (m) {
+          var on = m === next;
+          $('tab-' + m).setAttribute('aria-selected', on ? 'true' : 'false');
+          $('tab-' + m).tabIndex = on ? 0 : -1;
+        });
+        $('panel-dist').hidden = next === 'conv';
+        $('panel-time').hidden = next !== 'time';
+        $('panel-pace').hidden = next !== 'pace';
+        $('panel-conv').hidden = next !== 'conv';
+        $('result-panel').hidden = next === 'conv';
+        $('form-error').hidden = true;
+        compute();
+      }
+
+      ['time', 'pace', 'conv'].forEach(function (m, i, list) {
+        $('tab-' + m).addEventListener('click', function () { setMode(m); });
+        $('tab-' + m).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+          var next = list[(i + (ev.key === 'ArrowRight' ? 1 : 2)) % 3];
+          setMode(next);
+          $('tab-' + next).focus();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-km]'), function (btn) {
+        btn.addEventListener('click', function () {
+          distKm = Number(btn.getAttribute('data-km'));
+          paintDistance();
+          compute();
+          mascot('done');
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-goal]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var g = Number(btn.getAttribute('data-goal'));
+          distKm = 42.195;
+          paintDistance();
+          $('t-h').value = Math.floor(g / 3600);
+          $('t-m').value = Math.floor(g % 3600 / 60);
+          $('t-s').value = 0;
+          compute();
+          mascot('done');
+        });
+      });
+
+      form.addEventListener('input', function (ev) {
+        var id = ev.target.id, ok;
+        if (ev.target.tagName === 'SELECT') return;
+        if (CONV.indexOf(id) >= 0) {
+          ok = convert(id);
+        } else {
+          if (id === 'dist') {
+            var v = parseNum(ev.target.value);
+            distKm = distUnit() === 'mi' ? v * MI : v;
+          }
+          compute();
+          ok = !!result;
+        }
+        mascot('working');
+        if (ok) doneTimer = setTimeout(function () { mascot('done'); }, 1500);
+      });
+      $('dist-unit').addEventListener('change', function () {
+        if (isFinite(distKm)) paintDistance();
+        compute();
+        mascot('working');
+      });
+      $('p-unit').addEventListener('change', function () { compute(); mascot('working'); });
+      $('split-unit').addEventListener('change', function () { render(); mascot('done'); });
+
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (mode === 'conv') return;
+        compute();
+        if (!result) return;
+        mascot('done');
+        $('result-panel').scrollIntoView({ block: 'nearest' });
+      });
+      $('reset-btn').addEventListener('click', function () {
+        clearTimeout(doneTimer);
+        form.reset();
+        distKm = 42.195;
+        $('split-unit').value = CFG.split;
+        paintDistance();
+        resetConverter();
+        setMode('time');
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      var copyBtn = $('copy-result-btn');
+      var copyTimer = null;
+      function flash(msg, ok) {
+        copyBtn.textContent = msg;
+        copyBtn.classList.toggle('copied', ok);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = L.copy; copyBtn.classList.remove('copied'); }, 2000);
+        if (ok) mascot('done');
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        flash(ok ? L.copied : L.copy_fail, ok);
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!result) return;
+        var text = copyText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash(L.copied, true); }, function () { fallbackCopy(text); });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      paintDistance();
+      resetConverter();
+      compute();
+
+      function bind() { if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 }); }
+      if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+    })();
+  </script>
+</body>
+</html>
