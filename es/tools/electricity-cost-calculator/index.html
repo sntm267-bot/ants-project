@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Consumo Eléctrico | Costo en kWh por Hora, Día y Mes | ants project</title>
+  <meta name="description" content="Calcula cuánto gasta un electrodoméstico: introduce sus vatios y las horas de uso y obtén el costo y los kWh por hora, día, mes y año. Con ejemplos de calefactor, aire acondicionado y nevera, y comparación entre dos equipos.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/electricity-cost-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/electricity-cost-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/electricity-cost-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/electricity-cost-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/electricity-cost-calculator/">
+  <meta property="og:title" content="Calculadora de Consumo Eléctrico — ants project">
+  <meta property="og:description" content="De vatios y horas a costo por hora, día, mes y año. Compara dos aparatos.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/electricity-cost-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    [hidden] { display: none !important; }
+    fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: 6px; font-size: 0.9rem; font-weight: 700; }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .preset-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .chip { min-height: 46px; padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--text); font: inherit; font-size: 0.86rem; font-weight: 700; line-height: 1.35; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip small { display: block; font-weight: 600; opacity: 0.75; }
+    .price-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .input-unit { display: flex; align-items: center; gap: 8px; }
+    .input-unit input { flex: 1; min-width: 0; }
+    .input-unit select { width: 84px; flex: none; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .block { margin-bottom: 16px; }
+    .note { margin: 6px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .error-box { margin-top: 14px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: var(--radius-sm); background: #fef2f2; color: #991b1b; font-size: 0.9rem; font-weight: 600; }
+    .period-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .period-card { padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); min-width: 0; overflow-wrap: anywhere; }
+    .period-card span { display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+    .period-card strong { display: block; font-size: 1.2rem; line-height: 1.4; }
+    .period-card em { font-style: normal; font-size: 0.82rem; color: var(--text-muted); }
+    .compare-box { margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 14px; }
+    .compare-box summary { min-height: 46px; padding: 11px 0; cursor: pointer; font-weight: 700; font-size: 0.92rem; }
+    .compare-box .block:last-child { margin-bottom: 14px; }
+    .compare-result { margin: 0 0 14px; padding: 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    .compare-result p { margin: 0 0 4px; }
+    .compare-result strong { font-size: 1.15rem; }
+    .formula-box { padding: 14px 16px; margin: 0 0 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-weight: 700; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora de Consumo Eléctrico",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/electricity-cost-calculator/",
+      "description": "Calcula cuánto gasta un electrodoméstico: introduce sus vatios y las horas de uso y obtén el costo y los kWh por hora, día, mes y año. Con ejemplos de calefactor, aire acondicionado y nevera, y comparación entre dos equipos.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Qué es un kWh?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "El kilovatio hora es una unidad de energía consumida. Un aparato de 1.000 vatios (1 kW) encendido durante una hora gasta 1 kWh; uno de 100 vatios necesita diez horas para gastar lo mismo. La parte principal de la factura es la cantidad de kWh multiplicada por su precio."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuál es la calefacción eléctrica más barata en invierno?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Para calentar una habitación entera, una bomba de calor (aire acondicionado con calefacción) suele salir mucho más barata, porque traslada calor del exterior y puede entregar de dos a cuatro veces más calor por cada kWh. Un calefactor o un radiador eléctrico da aproximadamente tanto calor como la electricidad que consume. Si solo necesitas calentarte tú, una manta eléctrica gasta mucho menos. El frío extremo y el aislamiento de la casa cambian el resultado."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuánto cuesta el consumo en espera (stand-by)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Suele estimarse entre el 5 % y el 10 % de la electricidad de un hogar. Un solo aparato que consuma 1 vatio en espera todo el año gasta unos 8,8 kWh, cerca de 1,75 € a 0,20 € por kWh. Una regleta con interruptor ayuda a reducirlo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Por qué mi factura no coincide con este cálculo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La calculadora supone que el aparato consume la potencia indicada todo el tiempo que está encendido. Muchos aparatos se encienden y apagan o cambian de potencia. Además, la factura puede incluir término de potencia, tarifas por tramos horarios, impuestos y otros cargos."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Idioma">
+        <a href="/ja/tools/electricity-cost-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/electricity-cost-calculator/" lang="en">EN</a>
+        <a href="/es/tools/electricity-cost-calculator/" aria-current="page" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Ruta de navegación">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Consumo Eléctrico</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Consumo Eléctrico</h1>
+        <p>Introduce la potencia de un aparato y cuánto lo usas al día para estimar su gasto en electricidad y sus kWh.</p>
+      </header>
+
+      <section class="tool-panel" aria-labelledby="tool-form-title">
+        <h2 id="tool-form-title" class="sr-only">Datos de potencia y uso</h2>
+        <form id="tool-form" novalidate>
+          <fieldset>
+            <legend>Elige un aparato (rellena valores orientativos)</legend>
+            <div class="preset-grid">
+              <button type="button" class="chip" data-watts="1500" data-h="3" data-m="0" aria-pressed="false">Calefactor<small>1.500W</small></button>
+              <button type="button" class="chip" data-watts="1200" data-h="6" data-m="0" aria-pressed="false">Aire acondicionado<small>1.200W</small></button>
+              <button type="button" class="chip" data-watts="1500" data-h="3" data-m="0" aria-pressed="false">Termo eléctrico<small>1.500W</small></button>
+              <button type="button" class="chip" data-watts="150" data-h="8" data-m="0" aria-pressed="false">Nevera<small>150W</small></button>
+              <button type="button" class="chip" data-watts="300" data-h="5" data-m="0" aria-pressed="false">Ordenador<small>300W</small></button>
+              <button type="button" class="chip" data-watts="10" data-h="5" data-m="0" aria-pressed="false">Bombilla LED<small>10W</small></button>
+            </div>
+            <p class="note">Son valores orientativos: revisa la etiqueta de tu aparato. En la nevera se supone que el compresor funciona unas 8 horas al día.</p>
+          </fieldset>
+
+          <div class="form-field block">
+              <label for="power">Potencia</label>
+              <div class="input-unit">
+                <input type="number" id="power" min="0" step="any" inputmode="decimal" value="1500">
+                <select id="power-unit" aria-label="Unidad"><option value="W">W</option><option value="kW">kW</option></select>
+              </div>
+            </div>
+
+          <fieldset>
+              <legend>Uso diario</legend>
+              <div class="two-col">
+                <div class="form-field"><label for="hours">Horas</label><input type="number" id="hours" min="0" max="24" step="any" inputmode="decimal" value="3"></div>
+                <div class="form-field"><label for="mins">Minutos</label><input type="number" id="mins" min="0" max="59" step="1" inputmode="numeric" value="0"></div>
+              </div>
+            </fieldset>
+
+          <div class="form-field block">
+              <label for="currency">Moneda</label>
+              <select id="currency"><option value="EUR">€ (EUR)</option><option value="USD">$ (USD)</option></select>
+            </div>
+          <div class="form-field block">
+            <label for="price">Precio de la electricidad (por kWh)</label>
+            <div class="input-unit">
+              <input type="number" id="price" min="0" step="any" inputmode="decimal" value="0.20">
+              <span id="price-symbol">€</span>
+            </div>
+            <div class="price-row">
+              <button type="button" class="chip" data-price="0.15" aria-pressed="false">0,15</button>
+              <button type="button" class="chip" data-price="0.20" aria-pressed="false">0,20</button>
+              <button type="button" class="chip" data-price="0.25" aria-pressed="false">0,25</button>
+              <button type="button" class="chip" data-price="0.30" aria-pressed="false">0,30</button>
+            </div>
+            <span class="field-hint">0,20 € es un valor orientativo. Usa el precio de tu factura, en tu moneda.</span>
+          </div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+
+          <details class="compare-box" id="compare-box">
+            <summary>Comparar con otro aparato o ajuste</summary>
+            <p class="note block">Calcula la diferencia entre lo anterior (A) y un segundo aparato (B).</p>
+            <div class="form-field block">
+              <label for="power-b">Potencia del aparato B</label>
+              <div class="input-unit">
+                <input type="number" id="power-b" min="0" step="any" inputmode="decimal">
+                <select id="power-unit-b" aria-label="Unidad"><option value="W">W</option><option value="kW">kW</option></select>
+              </div>
+            </div>
+            <fieldset>
+              <legend>Uso diario de B (vacío = igual que A)</legend>
+              <div class="two-col">
+                <div class="form-field"><label for="hours-b">Horas</label><input type="number" id="hours-b" min="0" max="24" step="any" inputmode="decimal"></div>
+                <div class="form-field"><label for="mins-b">Minutos</label><input type="number" id="mins-b" min="0" max="59" step="1" inputmode="numeric"></div>
+              </div>
+            </fieldset>
+            <div class="block"><button type="button" class="btn btn-primary" id="compare-btn">Comparar costos</button></div>
+            <div class="compare-result" id="compare-result" aria-live="polite" hidden></div>
+          </details>
+        </form>
+
+        <div id="error-box" class="error-box" role="alert" hidden></div>
+
+        <div class="result-panel">
+          <div class="result-header">
+            <span class="result-label">Costo al mes (30 días)</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div class="result-value" id="result-value" aria-live="polite">—</div>
+          <div class="period-grid">
+            <div class="period-card"><span>Por hora</span><strong>—</strong><em></em></div>
+            <div class="period-card"><span>Por día</span><strong>—</strong><em></em></div>
+            <div class="period-card"><span>Por mes (30 días)</span><strong>—</strong><em></em></div>
+            <div class="period-card"><span>Por año (365 días)</span><strong>—</strong><em></em></div>
+          </div>
+          <p class="note">«Por hora» es el costo de mantener esta potencia durante una hora completa.</p>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Qué es un kWh?</summary>
+            <div class="faq-answer">El kilovatio hora es una unidad de energía consumida. Un aparato de 1.000 vatios (1 kW) encendido durante una hora gasta 1 kWh; uno de 100 vatios necesita diez horas para gastar lo mismo. La parte principal de la factura es la cantidad de kWh multiplicada por su precio.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuál es la calefacción eléctrica más barata en invierno?</summary>
+            <div class="faq-answer">Para calentar una habitación entera, una bomba de calor (aire acondicionado con calefacción) suele salir mucho más barata, porque traslada calor del exterior y puede entregar de dos a cuatro veces más calor por cada kWh. Un calefactor o un radiador eléctrico da aproximadamente tanto calor como la electricidad que consume. Si solo necesitas calentarte tú, una manta eléctrica gasta mucho menos. El frío extremo y el aislamiento de la casa cambian el resultado.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuánto cuesta el consumo en espera (stand-by)?</summary>
+            <div class="faq-answer">Suele estimarse entre el 5 % y el 10 % de la electricidad de un hogar. Un solo aparato que consuma 1 vatio en espera todo el año gasta unos 8,8 kWh, cerca de 1,75 € a 0,20 € por kWh. Una regleta con interruptor ayuda a reducirlo.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Por qué mi factura no coincide con este cálculo?</summary>
+            <div class="faq-answer">La calculadora supone que el aparato consume la potencia indicada todo el tiempo que está encendido. Muchos aparatos se encienden y apagan o cambian de potencia. Además, la factura puede incluir término de potencia, tarifas por tramos horarios, impuestos y otros cargos.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol>
+          <li><strong>Elige un aparato o escribe los vatios</strong>: Los botones rellenan valores típicos; también puedes copiar la potencia de la etiqueta o del manual.</li>
+          <li><strong>Revisa el uso y el precio</strong>: Indica horas y minutos al día. Si conoces el precio por kWh de tu factura, escríbelo.</li>
+          <li><strong>Consulta y compara</strong>: Verás el costo por hora, día, mes y año. Abre la comparación para saber cuánto ahorras y copia el resultado para compartirlo.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+        <div class="formula-box">Energía (kWh) = Potencia (W) ÷ 1.000 × Horas<br>Costo = Energía (kWh) × Precio por kWh</div>
+        <p>Ejemplo: un calefactor de 1.500 W usado 3 horas al día con un precio de 0,20 € cuesta 1.500 ÷ 1.000 × 3 × 0,20 = <strong>0,90 € al día</strong>. Son 27,00 € en 30 días y 328,50 € en 365 días.</p>
+        <h3>Potencia nominal y consumo medio real</h3>
+        <p>La potencia de la etiqueta suele ser la nominal o la máxima. Los calefactores y termos con termostato se encienden y apagan, el aire acondicionado inverter sube y baja de potencia y el compresor de la nevera funciona solo parte del tiempo, así que el consumo medio puede ser bastante menor.</p><p>Para afinar, mide el aparato con un medidor de consumo de enchufe o consulta los kWh anuales de su etiqueta energética.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">Dinero</span>
+            <h3>Calculadora para dividir cuentas</h3>
+            <p>Reparte la factura de la luz entre compañeros de piso.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Compras</span>
+            <h3>Calculadora de descuentos e IVA</h3>
+            <p>Comprueba el precio final de un aparato más eficiente.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/recipe-scaler-converter/">
+            <span class="tool-card-tag">Cocina y Repostería</span>
+            <h3>Calculadora para Escalar Recetas y Moldes</h3>
+            <p>Ajusta todos los ingredientes de una vez.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Todas las herramientas</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Volver a la lista de calculadoras gratuitas de ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    var C = {"locale": "es-ES", "cur": "EUR", "T": {"errEmpty": "Introduce la potencia, el uso diario y el precio de la electricidad.", "errNum": "Introduce números iguales o mayores que 0.", "errPower": "La potencia debe ser mayor que 0 y no superar 100 kW.", "errTime": "El uso diario debe estar entre 1 minuto y 24 horas (minutos de 0 a 59).", "errPrice": "El precio debe ser mayor que 0 (y no superar 10.000).", "errCmp": "Introduce la potencia del aparato B.", "cmpSaveB": "Con B ahorras", "cmpMoreB": "Con B gastas más", "cmpSame": "A y B cuestan lo mismo", "month": "Al mes", "year": "Al año", "a": "A", "b": "B", "copyTitle": "Estimación de consumo eléctrico", "copyCond": "Datos", "dayFmt": "{t} al día", "price": "precio", "cmpTitle": "Comparación", "h": "h", "m": "min", "sep": ": ", "copyNote": "Es una estimación. La factura real depende de tu tarifa y del uso del aparato.", "pricePer": "/kWh", "copyFail": "No se pudo copiar. Selecciona los números en pantalla y cópialos."}, "periods": ["Por hora", "Por día", "Por mes (30 días)", "Por año (365 días)"], "copy": "Copiar resultado", "copied": "¡Copiado!"};
+
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var form = $('tool-form');
+      var T = C.T;
+      var kf = function (v) { return new Intl.NumberFormat(C.locale, { maximumFractionDigits: v < 1 ? 3 : 2 }).format(v) + ' kWh'; };
+      var nf = new Intl.NumberFormat(C.locale, { maximumFractionDigits: 3 });
+      var summary = '';
+      var compareOn = false;
+
+      function currency() { return $('currency') ? $('currency').value : C.cur; }
+
+      function money(v) {
+        if (C.cur === 'JPY') {
+          return new Intl.NumberFormat(C.locale, { maximumFractionDigits: v < 100 ? 1 : 0 }).format(v) + '円';
+        }
+        var d = v > 0 && v < 0.1 ? 3 : 2;
+        return new Intl.NumberFormat(C.locale, { style: 'currency', currency: currency(), minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
+      }
+
+      function priceText(v) {
+        if (C.cur === 'JPY') return nf.format(v) + '円';
+        return new Intl.NumberFormat(C.locale, { style: 'currency', currency: currency(), maximumFractionDigits: 4 }).format(v);
+      }
+
+      /* '' -> null, invalid or negative -> NaN */
+      function read(id) {
+        var el = $(id);
+        if (el.validity.badInput) return NaN;
+        if (el.value.trim() === '') return null;
+        var v = Number(el.value);
+        return isFinite(v) && v >= 0 ? v : NaN;
+      }
+
+      function watts(id, unitId) {
+        var v = read(id);
+        if (v === null || isNaN(v)) return v;
+        return $(unitId).value === 'kW' ? v * 1000 : v;
+      }
+
+      function dayHours(hId, mId) {
+        var h = read(hId), m = read(mId);
+        if (h === null && m === null) return null;
+        h = h || 0; m = m || 0;
+        if (isNaN(h) || isNaN(m)) return NaN;
+        if (m >= 60) return -1;
+        var t = h + m / 60;
+        return t > 0 && t <= 24 ? t : -1;
+      }
+
+      function timeText(hours) {
+        var total = Math.round(hours * 60), h = Math.floor(total / 60), m = total % 60, out = [];
+        if (h) out.push(h + (C.cur === 'JPY' ? '' : ' ') + T.h);
+        if (m || !h) out.push(m + (C.cur === 'JPY' ? '' : ' ') + T.m);
+        return out.join(C.cur === 'JPY' ? '' : ' ');
+      }
+
+      function compute() {
+        var w = watts('power', 'power-unit'), h = dayHours('hours', 'mins'), p = read('price');
+        if (w === null || h === null || p === null) return { error: T.errEmpty };
+        if (isNaN(w) || isNaN(h) || isNaN(p)) return { error: T.errNum };
+        if (w <= 0 || w > 100000) return { error: T.errPower };
+        if (h < 0) return { error: T.errTime };
+        if (p <= 0 || p > 10000) return { error: T.errPrice };
+        var day = w / 1000 * h;
+        var kwh = [w / 1000, day, day * 30, day * 365];
+        return { w: w, h: h, p: p, kwh: kwh, cost: kwh.map(function (k) { return k * p; }) };
+      }
+
+      function compareData(a) {
+        var w = watts('power-b', 'power-unit-b');
+        if (w === null) return { error: T.errCmp };
+        if (isNaN(w)) return { error: T.errNum };
+        if (w <= 0 || w > 100000) return { error: T.errPower };
+        var h = dayHours('hours-b', 'mins-b');
+        if (h === null) h = a.h;
+        if (isNaN(h)) return { error: T.errNum };
+        if (h < 0) return { error: T.errTime };
+        var day = w / 1000 * h;
+        return { w: w, h: h, month: day * 30 * a.p, year: day * 365 * a.p };
+      }
+
+      function diffLine(a, b) {
+        var month = a.cost[2] - b.month, year = a.cost[3] - b.year;
+        var head = Math.abs(year) < 1e-9 ? T.cmpSame : (year > 0 ? T.cmpSaveB : T.cmpMoreB);
+        return { head: head, month: money(Math.abs(month)), year: money(Math.abs(year)) };
+      }
+
+      function add(parent, tag, text) {
+        var el = document.createElement(tag);
+        el.textContent = text;
+        parent.appendChild(el);
+        return el;
+      }
+
+      function render() {
+        var a = compute();
+        var box = $('error-box');
+        box.textContent = a.error || '';
+        box.hidden = !a.error;
+        $('copy-result-btn').disabled = !!a.error;
+        var cards = document.querySelectorAll('.period-card');
+        for (var i = 0; i < cards.length; i++) {
+          cards[i].querySelector('strong').textContent = a.error ? '—' : money(a.cost[i]);
+          cards[i].querySelector('em').textContent = a.error ? '' : kf(a.kwh[i]);
+        }
+        $('result-value').textContent = a.error ? '—' : money(a.cost[2]);
+        renderCompare(a);
+        if (a.error) { summary = ''; return false; }
+
+        var lines = [T.copyTitle,
+          T.copyCond + T.sep + nf.format(a.w) + 'W / ' + T.dayFmt.replace('{t}', timeText(a.h)) + ' / ' + T.price + ' ' + priceText(a.p) + T.pricePer];
+        for (var j = 0; j < 4; j++) lines.push(C.periods[j] + T.sep + money(a.cost[j]) + ' (' + kf(a.kwh[j]) + ')');
+        if (compareOn) {
+          var b = compareData(a);
+          if (!b.error) {
+            var d = diffLine(a, b);
+            lines.push('', T.cmpTitle, T.b + T.sep + nf.format(b.w) + 'W / ' + T.dayFmt.replace('{t}', timeText(b.h)),
+              d.head + T.sep + T.month + ' ' + d.month + ' / ' + T.year + ' ' + d.year);
+          }
+        }
+        lines.push(T.copyNote);
+        summary = lines.join('\n');
+        return true;
+      }
+
+      function renderCompare(a) {
+        var out = $('compare-result');
+        out.textContent = '';
+        out.hidden = !compareOn;
+        if (!compareOn) return;
+        var b = a.error ? { error: a.error } : compareData(a);
+        if (b.error) { add(out, 'p', b.error); return; }
+        var d = diffLine(a, b);
+        add(out, 'p', d.head);
+        [[T.month, d.month, a.cost[2], b.month], [T.year, d.year, a.cost[3], b.year]].forEach(function (r) {
+          var p = add(out, 'p', r[0] + T.sep);
+          add(p, 'strong', r[1]);
+          add(p, 'span', ' (' + T.a + ' ' + money(r[2]) + ' / ' + T.b + ' ' + money(r[3]) + ')');
+        });
+      }
+
+      function mascot(state) {
+        if (!window.Mascot) return;
+        window.Mascot.setState(state);
+        window.Mascot.scheduleIdle(8000);
+      }
+
+      function mark(selector, test) {
+        document.querySelectorAll(selector).forEach(function (b) {
+          var on = test(b);
+          b.classList.toggle('is-active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+
+      function markPrice() {
+        mark('[data-price]', function (b) { return Number(b.dataset.price) === Number($('price').value); });
+      }
+
+      document.querySelectorAll('[data-watts]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $('power').value = btn.dataset.watts;
+          $('power-unit').value = 'W';
+          $('hours').value = btn.dataset.h;
+          $('mins').value = btn.dataset.m;
+          mark('[data-watts]', function (b) { return b === btn; });
+          render();
+          mascot('working');
+        });
+      });
+
+      document.querySelectorAll('[data-price]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          $('price').value = btn.dataset.price;
+          markPrice();
+          render();
+          mascot('working');
+        });
+      });
+
+      form.addEventListener('input', function (e) {
+        if (['power', 'hours', 'mins', 'power-unit'].indexOf(e.target.id) >= 0) mark('[data-watts]', function () { return false; });
+        markPrice();
+        render();
+        mascot('working');
+      });
+      form.addEventListener('change', function () {
+        if ($('currency')) $('price-symbol').textContent = currency() === 'USD' ? '$' : '€';
+        render();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (render()) mascot('done');
+      });
+
+      $('compare-btn').addEventListener('click', function () {
+        compareOn = true;
+        if (render() && !compareData(compute()).error) mascot('done');
+      });
+
+      $('reset-btn').addEventListener('click', function () {
+        form.reset();
+        compareOn = false;
+        $('compare-box').open = false;
+        if ($('currency')) $('price-symbol').textContent = '€';
+        mark('[data-watts]', function () { return false; });
+        markPrice();
+        render();
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      $('copy-result-btn').addEventListener('click', function () {
+        if (!render()) return;
+        var btn = $('copy-result-btn');
+        function done() {
+          btn.textContent = C.copied;
+          btn.classList.add('copied');
+          mascot('done');
+          setTimeout(function () {
+            btn.textContent = C.copy;
+            btn.classList.remove('copied');
+          }, 1800);
+        }
+        function fallback() {
+          if (fallbackCopy(summary)) { done(); return; }
+          $('error-box').textContent = T.copyFail;
+          $('error-box').hidden = false;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(done, fallback);
+        } else {
+          fallback();
+        }
+      });
+
+      function bindMascot() {
+        if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 });
+      }
+      if (window.Mascot) bindMascot();
+      else window.addEventListener('DOMContentLoaded', bindMascot);
+
+      markPrice();
+      render();
+    })();
+  </script>
+</body>
+</html>

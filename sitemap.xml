@@ -83,6 +83,33 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/discount-tax-calculator/"/>
   </url>
   <url>
+    <loc>https://ants-tools.com/ja/tools/electricity-cost-calculator/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+  </url>
+  <url>
+    <loc>https://ants-tools.com/en/tools/electricity-cost-calculator/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+  </url>
+  <url>
+    <loc>https://ants-tools.com/es/tools/electricity-cost-calculator/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/electricity-cost-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/electricity-cost-calculator/"/>
+  </url>
+  <url>
     <loc>https://ants-tools.com/ja/tools/paper-size-converter/</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.9</priority>
