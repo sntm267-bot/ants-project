@@ -5,4 +5,4 @@ Disallow: /_archive/
 Disallow: /scripts/
 Disallow: /.agent/
 
-Sitemap: https://ants-project.example.com/sitemap.xml
+Sitemap: https://ants-tools.com/sitemap.xml
