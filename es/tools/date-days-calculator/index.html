@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Días entre Fechas | Sumar o Restar Días y Días Hábiles｜ants project</title>
+  <meta name="description" content="Calcula los días, semanas y días hábiles (lunes a viernes) entre dos fechas, o suma y resta días, semanas, meses, años y días hábiles a una fecha para ver el resultado con su día de la semana. Gratis y sin enviar datos.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/date-days-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/date-days-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/date-days-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/date-days-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/date-days-calculator/">
+  <meta property="og:title" content="Calculadora de Días entre Fechas | Sumar o Restar Días y Días Hábiles — ants project">
+  <meta property="og:description" content="Calcula los días, semanas y días hábiles (lunes a viernes) entre dos fechas, o suma y resta días, semanas, meses, años y días hábiles a una fecha para ver el resultado con su día de la semana. Gratis y sin enviar datos.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/date-days-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 48px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.86rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .block { margin-top: 16px; }
+    .block:first-child { margin-top: 0; }
+    .date-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 12px; }
+    .date-row:first-child { margin-top: 0; }
+    .chip-label { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 46px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin-top: 14px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+    .hint { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .copy-btn { min-height: 44px; }
+    .result-value { font-variant-numeric: tabular-nums; }
+    .range-lines { margin: 4px 0 0; font-size: 0.92rem; color: var(--text); line-height: 1.7; }
+    .range-lines span { color: var(--text-muted); }
+    .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .metric { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; min-width: 0; }
+    .metric span { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .metric strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; word-break: break-word; }
+    .note { margin: 10px 0 0; font-size: 0.84rem; color: var(--text-muted); }
+    .usage-list { margin: 0; padding-left: 1.4em; }
+    @media (min-width: 640px) { .mode-tab { font-size: 0.95rem; } .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora de Días entre Fechas",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/date-days-calculator/",
+      "description": "Calcula los días, semanas y días hábiles (lunes a viernes) entre dos fechas, o suma y resta días, semanas, meses, años y días hábiles a una fecha para ver el resultado con su día de la semana. Gratis y sin enviar datos.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuántas semanas y días tiene un año?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un año común de 365 días son 52 semanas y 1 día, y un año bisiesto de 366 días son 52 semanas y 2 días (365 ÷ 7 = 52 y resto 1; 366 ÷ 7 = 52 y resto 2). Por ejemplo, un año después del 15 de diciembre de 2026 es el 15 de diciembre de 2027, exactamente 365 días más tarde."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Los «30 días» de un contrato incluyen el día de hoy?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Lo más habitual es no contar el día en que empieza el plazo, de modo que el día siguiente es el día 1. Treinta días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si cuentas el día de partida como día 1, llegas al 13 de enero de 2027. Un contrato puede fijar su propia forma de contar y su redacción tiene prioridad, así que confirma los plazos importantes con el documento o con un profesional."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo se cuentan los días hábiles sin fines de semana ni festivos?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno. Por ejemplo, 5 días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué pasa si sumo un mes al día 31 o a febrero?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Si el mes de destino no tiene ese día, el resultado es el último día del mes. Un mes después del 31 de enero es el 28 de febrero (29 en año bisiesto), y un año después del 29 de febrero es el 28 de febrero del año siguiente."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Idioma">
+        <a href="/ja/tools/date-days-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/date-days-calculator/" lang="en">EN</a>
+        <a href="/es/tools/date-days-calculator/" lang="es" aria-current="page">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Días entre Fechas</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Días entre Fechas</h1>
+        <p>Descubre cuántos días hay entre dos fechas o qué fecha será dentro de 30 días, 90 días o 5 días hábiles. Cada resultado muestra el día de la semana.</p>
+      </header>
+
+      <section class="tool-panel" aria-label="Calculadora de Días entre Fechas">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="Tipo de cálculo">
+            <button type="button" role="tab" id="tab-a" class="mode-tab" aria-selected="true">Días entre fechas</button>
+            <button type="button" role="tab" id="tab-b" class="mode-tab" aria-selected="false">Sumar o restar días</button>
+          </div>
+
+          <div id="panel-a" class="block">
+            <div class="date-row">
+              <div class="form-field"><label for="start">Fecha de inicio</label><input id="start" type="date" min="1000-01-01" max="9999-12-31"></div>
+              <button type="button" class="chip" data-today="start">Hoy</button>
+            </div>
+            <div class="date-row">
+              <div class="form-field"><label for="end">Fecha final</label><input id="end" type="date" min="1000-01-01" max="9999-12-31"></div>
+              <button type="button" class="chip" data-today="end">Hoy</button>
+            </div>
+            <label class="check" for="inc"><input id="inc" type="checkbox"><span>Incluir la fecha final (contar ambos días)</span></label>
+            <p class="hint">Sin marcar: el día siguiente a la fecha de inicio es el día 1. Marcado: se cuentan tanto la fecha de inicio como la final, lo que suma un día.</p>
+          </div>
+
+          <div id="panel-b" class="block" hidden>
+            <div class="date-row">
+              <div class="form-field"><label for="base">Fecha de partida</label><input id="base" type="date" min="1000-01-01" max="9999-12-31"></div>
+              <button type="button" class="chip" data-today="base">Hoy</button>
+            </div>
+            <div class="block">
+              <p class="chip-label">Sumar o restar</p>
+              <div class="chip-row"><button type="button" id="dir-after" class="chip" aria-pressed="true">Sumar (después)</button><button type="button" id="dir-before" class="chip" aria-pressed="false">Restar (antes)</button></div>
+            </div>
+            <div class="pair">
+              <div class="form-field"><label for="amount">Cantidad</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" value="30"></div>
+              <div class="form-field"><label for="unit">Unidad</label><select id="unit"><option value="days" selected>Días</option><option value="biz">Días hábiles (lunes a viernes)</option><option value="weeks">Semanas</option><option value="months">Meses</option><option value="years">Años</option></select></div>
+            </div>
+            <div class="block">
+              <p class="chip-label">Atajos</p>
+              <div class="chip-row"><button type="button" class="chip" data-quick-n="7" data-quick-unit="days">En 7 días</button><button type="button" class="chip" data-quick-n="30" data-quick-unit="days">En 30 días</button><button type="button" class="chip" data-quick-n="90" data-quick-unit="days">En 90 días</button><button type="button" class="chip" data-quick-n="180" data-quick-unit="days">En 180 días</button><button type="button" class="chip" data-quick-n="1" data-quick-unit="years">En 1 año</button></div>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden aria-live="polite">
+          <div class="result-header">
+            <span id="result-label" class="result-label">Resultado</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-sub" class="result-sub"></div>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cuántas semanas y días tiene un año?</summary>
+            <div class="faq-answer">Un año común de 365 días son 52 semanas y 1 día, y un año bisiesto de 366 días son 52 semanas y 2 días (365 ÷ 7 = 52 y resto 1; 366 ÷ 7 = 52 y resto 2). Por ejemplo, un año después del 15 de diciembre de 2026 es el 15 de diciembre de 2027, exactamente 365 días más tarde.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Los «30 días» de un contrato incluyen el día de hoy?</summary>
+            <div class="faq-answer">Lo más habitual es no contar el día en que empieza el plazo, de modo que el día siguiente es el día 1. Treinta días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si cuentas el día de partida como día 1, llegas al 13 de enero de 2027. Un contrato puede fijar su propia forma de contar y su redacción tiene prioridad, así que confirma los plazos importantes con el documento o con un profesional.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo se cuentan los días hábiles sin fines de semana ni festivos?</summary>
+            <div class="faq-answer">Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno. Por ejemplo, 5 días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué pasa si sumo un mes al día 31 o a febrero?</summary>
+            <div class="faq-answer">Si el mes de destino no tiene ese día, el resultado es el último día del mes. Un mes después del 31 de enero es el 28 de febrero (29 en año bisiesto), y un año después del 29 de febrero es el 28 de febrero del año siguiente.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo usar esta herramienta</h2>
+        <ol class="usage-list"><li>Elige una pestaña arriba: «Días entre fechas» o «Sumar o restar días».</li><li>Introduce las fechas. El botón «Hoy» pone la fecha de hoy.</li><li>Pulsa «Calcular» para ver el resultado. Los atajos como «En 30 días» calculan al instante.</li><li>Pulsa «Copiar resultado» para pegar el resumen en tu agenda, un correo o una nota.</li></ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+        <h3>Cómo se cuentan los días</h3>
+        <p>Cada fecha se convierte en un número de día correlativo y se restan ambos números. Por ejemplo, del 15 de diciembre de 2026 al 15 de marzo de 2027 hay 16 días que quedan de diciembre + 31 de enero + 28 de febrero + 15 de marzo = 90 días (12 semanas y 6 días). El desglose en años, meses y días suma meses completos a la fecha de inicio e indica los días que sobran.</p>
+        <h3>Años bisiestos</h3>
+        <p>Un año divisible entre 4 es bisiesto y febrero tiene 29 días, salvo los años divisibles entre 100, que no lo son a menos que también sean divisibles entre 400. Así, 2000, 2024 y 2028 son bisiestos, pero 2100 no. Un año común tiene 365 días (52 semanas y 1 día) y uno bisiesto tiene 366 días (52 semanas y 2 días).</p>
+        <h3>Incluir o no la fecha de inicio</h3>
+        <p>Lo habitual es no contar el día de partida, de modo que el día siguiente es el día 1. Del 15 al 20 de diciembre son 5 días así. Si cuentas tanto la fecha de inicio como la final, son 6 días. La casilla te permite cambiar entre ambas formas.</p>
+        <h3>Sumar meses y años</h3>
+        <p>Al sumar meses se pasa al mismo día de un mes posterior. Si ese día no existe, el resultado es el último día de ese mes. El 31 de enero de 2027 más 1 mes es el 28 de febrero de 2027 (el 29 de febrero en 2028), y el 29 de febrero de 2028 más 1 año es el 28 de febrero de 2029. Así se resuelven los meses de 30 días, los de 31 y febrero.</p>
+        <h3>Días hábiles</h3>
+        <p>Los días hábiles son de lunes a viernes. Solo se omiten los sábados y domingos; los festivos y los cierres de empresa no se descuentan. Cinco días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026 (miércoles, jueves, viernes, lunes y martes).</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/birthday-analyzer/">
+            <span class="tool-card-tag">Fecha y Edad</span>
+            <h3>Calculadora de Fecha de Nacimiento</h3>
+            <p>Descubre el día de la semana en que naciste, tu edad exacta, días hasta tu cumpleaños, signo del zodiaco y compatibilidad.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/text-word-counter/">
+            <span class="tool-card-tag">Texto y Escritura</span>
+            <h3>Contador de Palabras y Caracteres</h3>
+            <p>Cuenta palabras, caracteres (con tildes y ñ), tiempo de lectura y habla, y límites de X, SEO, LinkedIn e Instagram al instante.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/playback-speed-calculator/">
+            <span class="tool-card-tag">Video y Estudio</span>
+            <h3>Calculadora de Velocidad de Reproducción</h3>
+            <p>Calcula la duración, el tiempo ahorrado y la hora de fin a 1,25x, 1,5x o 2x, o la velocidad que necesitas.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+(function () {
+  var CFG = {"lang": "es", "locale": "es-ES", "copy": "Copiar resultado", "copied": "¡Copiado!", "copyFail": "No se pudo copiar", "t": {"colon": ": ", "sep": ", ", "sp": " ", "y": ["año", "años"], "mo": ["mes", "meses"], "d": ["día", "días"], "w": ["semana", "semanas"], "days": ["día", "días"], "units": {"days": ["día", "días"], "biz": ["día hábil", "días hábiles"], "weeks": ["semana", "semanas"], "months": ["mes", "meses"], "years": ["año", "años"]}, "after": "después", "before": "antes", "res_a": "Días entre las fechas", "res_b": "Fecha resultante", "l_start": "Fecha de inicio", "l_end": "Fecha final", "l_base": "Fecha de partida", "l_result": "Fecha resultante", "l_wd": "Día de la semana", "l_op": "Cálculo", "l_today": "Desde hoy", "m_wd_days": "Semanas y días", "m_ymd": "Años, meses y días", "m_biz": "Días hábiles (lunes a viernes)", "m_wke": "Fines de semana (sáb. y dom.)", "m_hours": "En horas", "m_mins": "En minutos", "mode_ex": "No se cuenta la fecha de inicio (el día 1 es el día siguiente).", "mode_in": "Se cuentan la fecha de inicio y la final.", "swapped": "La fecha final era anterior a la de inicio, así que se intercambiaron las fechas.", "today_zero": "Hoy", "copy_a": "Días entre fechas", "copy_b": "Cálculo de fecha", "wk_and": "y", "err_empty": "Introduce una fecha (por ejemplo 2026-12-15).", "err_date": "La fecha no es válida. Usa un año entre 1000 y 9999.", "err_num": "Introduce un número entero de 0 a 100000.", "err_range": "El resultado queda fuera del rango admitido (años 1000 a 9999). Prueba con un número menor."}};
+  var T = CFG.t;
+  var LANG = CFG.lang;
+  var DAY = 86400000;
+  var nf = new Intl.NumberFormat(CFG.locale);
+  var $ = function (id) { return document.getElementById(id); };
+  var mode = 'a', dir = 'after', lastCopy = '';
+  var JA_WD = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function mk(y, m, d) { var c = new Date(0); c.setUTCFullYear(y, m, d); c.setUTCHours(0, 0, 0, 0); return c.getTime(); }
+  function parts(t) { var c = new Date(t); return { y: c.getUTCFullYear(), m: c.getUTCMonth(), d: c.getUTCDate(), w: c.getUTCDay() }; }
+  function iso(t) { var p = parts(t); return ('000' + p.y).slice(-4) + '-' + pad(p.m + 1) + '-' + pad(p.d); }
+  function parse(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+    if (!m) return null;
+    var y = +m[1], mo = +m[2] - 1, d = +m[3];
+    if (y < 1000 || y > 9999) return null;
+    var t = mk(y, mo, d), p = parts(t);
+    if (p.y !== y || p.m !== mo || p.d !== d) return null;
+    return t;
+  }
+  function todayT() { var n = new Date(); return mk(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function addMonths(t, n) {
+    var p = parts(t), total = p.y * 12 + p.m + n, y = Math.floor(total / 12), m = total - y * 12;
+    var dim = new Date(mk(y, m + 1, 0)).getUTCDate();
+    return mk(y, m, Math.min(p.d, dim));
+  }
+  function addBiz(t, n, sign) {
+    var left = n;
+    while (left > 0) { t += sign * DAY; var w = new Date(t).getUTCDay(); if (w !== 0 && w !== 6) left--; }
+    return t;
+  }
+  function weekdaysIn(first, n) {
+    var full = Math.floor(n / 7), rem = n % 7, c = full * 5, w = new Date(first).getUTCDay();
+    for (var i = 0; i < rem; i++) { var x = (w + i) % 7; if (x !== 0 && x !== 6) c++; }
+    return c;
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function unitStr(n, f) { return nf.format(n) + T.sp + (n === 1 ? f[0] : f[1]); }
+
+  var fmtLong = (LANG === 'ja') ? null : new Intl.DateTimeFormat(CFG.locale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  var fmtWd = (LANG === 'ja') ? null : new Intl.DateTimeFormat(CFG.locale, { weekday: 'long', timeZone: 'UTC' });
+  function fmtDate(t) {
+    var p = parts(t);
+    if (LANG === 'ja') return p.y + '年' + (p.m + 1) + '月' + p.d + '日（' + JA_WD[p.w] + '）';
+    var s = fmtLong.format(new Date(t));
+    return LANG === 'es' ? cap(s) : s;
+  }
+  function wdLong(t) {
+    if (LANG === 'ja') return JA_WD[parts(t).w] + '曜日';
+    var s = fmtWd.format(new Date(t));
+    return LANG === 'es' ? cap(s) : s;
+  }
+  function era(t) {
+    var p = parts(t), n = p.y * 10000 + (p.m + 1) * 100 + p.d, name, start;
+    if (n >= 20190501) { name = '令和'; start = 2019; }
+    else if (n >= 19890108) { name = '平成'; start = 1989; }
+    else if (n >= 19261225) { name = '昭和'; start = 1926; }
+    else if (n >= 19120730) { name = '大正'; start = 1912; }
+    else if (n >= 18680125) { name = '明治'; start = 1868; }
+    else return '';
+    var yr = p.y - start + 1;
+    return name + (yr === 1 ? '元' : yr) + '年';
+  }
+  function fmtFull(t) { var e = (LANG === 'ja') ? era(t) : ''; return fmtDate(t) + (e ? '／' + e : ''); }
+
+  function ymdStr(y, mo, d) {
+    var out = [];
+    if (y) out.push(unitStr(y, T.y));
+    if (mo) out.push(unitStr(mo, T.mo));
+    if (d || !out.length) out.push(unitStr(d, T.d));
+    return out.join(T.sep);
+  }
+
+  function showError(msg) {
+    var e = $('form-error');
+    e.textContent = msg; e.hidden = false;
+    $('result-panel').hidden = true;
+    lastCopy = '';
+  }
+  function clearError() { $('form-error').hidden = true; }
+
+  function metricsHtml(list) {
+    return '<div class="metrics">' + list.map(function (r) {
+      return '<div class="metric"><span>' + r[0] + '</span><strong>' + r[1] + '</strong></div>';
+    }).join('') + '</div>';
+  }
+
+  function finish(headline, label, subHtml, copyText) {
+    $('result-label').textContent = label;
+    $('result-value').textContent = headline;
+    $('result-sub').innerHTML = subHtml;
+    $('result-panel').hidden = false;
+    lastCopy = copyText;
+    if (window.Mascot) { window.Mascot.setState('done'); window.Mascot.scheduleIdle(8000); }
+  }
+
+  function calcA() {
+    var sv = $('start').value, ev = $('end').value;
+    if (!sv || !ev) return showError(T.err_empty);
+    var s = parse(sv), e = parse(ev);
+    if (s === null || e === null) return showError(T.err_date);
+    var swapped = false;
+    if (e < s) { var x = s; s = e; e = x; swapped = true; }
+    var inc = $('inc').checked;
+    var N = (e - s) / DAY + (inc ? 1 : 0);
+    var first = inc ? s : s + DAY;
+    var biz = weekdaysIn(first, N), wke = N - biz;
+    var b = inc ? e + DAY : e, pa = parts(s), pb = parts(b);
+    var mo = (pb.y - pa.y) * 12 + pb.m - pa.m;
+    if (pb.d < pa.d) mo--;
+    var mid = addMonths(s, mo);
+    if (mid > b) { mo--; mid = addMonths(s, mo); }
+    var dd = (b - mid) / DAY, yy = Math.floor(mo / 12), mm = mo % 12;
+    var wk = Math.floor(N / 7), rd = N % 7;
+    var wkStr = (LANG === 'ja')
+      ? wk + '週間と' + rd + '日'
+      : unitStr(wk, T.w) + ' ' + T.wk_and + ' ' + unitStr(rd, T.d);
+    var modeNote = inc ? T.mode_in : T.mode_ex;
+    var rows = [
+      [T.m_wd_days, wkStr],
+      [T.m_ymd, ymdStr(yy, mm, dd)],
+      [T.m_biz, unitStr(biz, T.d)],
+      [T.m_wke, unitStr(wke, T.d)],
+      [T.m_hours, nf.format(N * 24) + T.sp + (LANG === 'ja' ? '時間' : LANG === 'es' ? 'horas' : 'hours')],
+      [T.m_mins, nf.format(N * 1440) + T.sp + (LANG === 'ja' ? '分' : LANG === 'es' ? 'minutos' : 'minutes')]
+    ];
+    var headline = unitStr(N, T.d);
+    var sub = '<p class="range-lines"><span>' + T.l_start + T.colon + '</span>' + fmtFull(s) + '<br><span>' + T.l_end + T.colon + '</span>' + fmtFull(e) + '</p>' +
+      metricsHtml(rows) + '<p class="note">' + modeNote + (swapped ? '<br>' + T.swapped : '') + '</p>';
+    var copy = [T.copy_a, T.l_start + ': ' + fmtFull(s), T.l_end + ': ' + fmtFull(e), headline + ' (' + modeNote + ')']
+      .concat(rows.map(function (r) { return r[0] + ': ' + r[1]; })).join('\n');
+    finish(headline, T.res_a, sub, copy);
+  }
+
+  function normNum(v) {
+    v = (v || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    return v.replace(/[,，\s]/g, '');
+  }
+
+  function calcB() {
+    var bv = $('base').value;
+    if (!bv) return showError(T.err_empty);
+    var base = parse(bv);
+    if (base === null) return showError(T.err_date);
+    var raw = normNum($('amount').value);
+    if (!/^\d+$/.test(raw) || +raw > 100000) return showError(T.err_num);
+    var n = +raw, unit = $('unit').value, sign = dir === 'after' ? 1 : -1, res;
+    if (unit === 'days') res = base + sign * n * DAY;
+    else if (unit === 'weeks') res = base + sign * n * 7 * DAY;
+    else if (unit === 'biz') res = addBiz(base, n, sign);
+    else if (unit === 'months') res = addMonths(base, sign * n);
+    else res = addMonths(base, sign * n * 12);
+    var py = parts(res).y;
+    if (!isFinite(res) || py < 1000 || py > 9999) return showError(T.err_range);
+    var diff = Math.round((res - todayT()) / DAY);
+    var fromToday;
+    if (diff === 0) fromToday = T.today_zero;
+    else if (LANG === 'ja') fromToday = Math.abs(diff) + '日' + (diff > 0 ? '後' : '前');
+    else if (LANG === 'en') fromToday = diff > 0 ? 'In ' + unitStr(diff, T.d) : unitStr(-diff, T.d) + ' ago';
+    else fromToday = diff > 0 ? 'Dentro de ' + unitStr(diff, T.d) : 'Hace ' + unitStr(-diff, T.d);
+    var f = T.units[unit];
+    var op = (LANG === 'ja')
+      ? n + f[0] + (dir === 'after' ? T.after : T.before)
+      : unitStr(n, f) + ' ' + (dir === 'after' ? T.after : T.before);
+    var headline = fmtDate(res);
+    var rows = [
+      [T.l_base, fmtDate(base)],
+      [T.l_op, op],
+      [T.l_wd, wdLong(res)],
+      [T.l_today, fromToday]
+    ];
+    if (LANG === 'ja') { rows.push([T.l_era, era(res) || '—']); rows.push([T.l_era_base, era(base) || '—']); }
+    var sub = metricsHtml(rows);
+    var copy = [T.copy_b, T.l_base + ': ' + fmtFull(base), T.l_op + ': ' + op, T.l_result + ': ' + fmtFull(res), T.l_today + ': ' + fromToday].join('\n');
+    finish(headline, T.res_b, sub, copy);
+  }
+
+  function setMode(m) {
+    mode = m;
+    $('tab-a').setAttribute('aria-selected', m === 'a');
+    $('tab-b').setAttribute('aria-selected', m === 'b');
+    $('panel-a').hidden = m !== 'a';
+    $('panel-b').hidden = m !== 'b';
+    $('result-panel').hidden = true;
+    clearError();
+    lastCopy = '';
+  }
+  function setDir(d) {
+    dir = d;
+    $('dir-after').setAttribute('aria-pressed', d === 'after');
+    $('dir-before').setAttribute('aria-pressed', d === 'before');
+  }
+  function working() { if (window.Mascot) { window.Mascot.setState('working'); window.Mascot.scheduleIdle(8000); } }
+
+  function resetAll() {
+    var t = todayT();
+    $('start').value = iso(t);
+    $('end').value = iso(t + 30 * DAY);
+    $('inc').checked = false;
+    $('base').value = iso(t);
+    $('amount').value = '30';
+    $('unit').value = 'days';
+    setDir('after');
+    $('result-panel').hidden = true;
+    clearError();
+    lastCopy = '';
+  }
+
+  $('tab-a').addEventListener('click', function () { setMode('a'); });
+  $('tab-b').addEventListener('click', function () { setMode('b'); });
+  $('dir-after').addEventListener('click', function () { setDir('after'); working(); });
+  $('dir-before').addEventListener('click', function () { setDir('before'); working(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-today]'), function (btn) {
+    btn.addEventListener('click', function () { $(btn.getAttribute('data-today')).value = iso(todayT()); working(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-quick-n]'), function (btn) {
+    btn.addEventListener('click', function () {
+      setDir('after');
+      $('amount').value = btn.getAttribute('data-quick-n');
+      $('unit').value = btn.getAttribute('data-quick-unit');
+      if (!$('base').value) $('base').value = iso(todayT());
+      clearError();
+      calcB();
+    });
+  });
+  $('tool-form').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearError();
+    if (mode === 'a') calcA(); else calcB();
+  });
+  $('reset-btn').addEventListener('click', function () { resetAll(); working(); });
+
+  var copyBtn = $('copy-result-btn');
+  function copyDone(ok) {
+    copyBtn.textContent = ok ? CFG.copied : CFG.copyFail;
+    if (ok) copyBtn.classList.add('copied');
+    if (window.Mascot) { window.Mascot.setState('done'); window.Mascot.scheduleIdle(8000); }
+    setTimeout(function () { copyBtn.textContent = CFG.copy; copyBtn.classList.remove('copied'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    copyDone(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    if (!lastCopy) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCopy).then(function () { copyDone(true); }, function () { fallbackCopy(lastCopy); });
+    } else { fallbackCopy(lastCopy); }
+  });
+
+  resetAll();
+  if (window.Mascot) {
+    window.Mascot.bindToolForm('#tool-form', { idleDelay: 8000 });
+  } else {
+    window.addEventListener('DOMContentLoaded', function () {
+      if (window.Mascot) window.Mascot.bindToolForm('#tool-form', { idleDelay: 8000 });
+    });
+  }
+})();
+</script>
+</body>
+</html>
