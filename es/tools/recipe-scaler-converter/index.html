@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora para Escalar Recetas y Moldes | Ajustar Raciones｜ants project</title>
+  <meta name="description" content="Calculadora gratis para escalar recetas: ajusta por raciones, tamaño de molde (redondo, cuadrado o rectangular) o ingredientes que tienes, y convierte toda la lista de una vez, con fracciones.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <meta property="og:title" content="Calculadora para Escalar Recetas y Moldes | Ajustar Raciones — ants project">
+  <meta property="og:description" content="Calculadora gratis para escalar recetas: ajusta por raciones, tamaño de molde (redondo, cuadrado o rectangular) o ingredientes que tienes, y convierte toda la lista de una vez, con fracciones.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/recipe-scaler-converter/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 46px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.86rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .chip-label { margin: 14px 0 6px; font-size: 0.84rem; font-weight: 700; color: var(--text-muted); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .input-with-unit { display: flex; align-items: center; gap: 8px; }
+    .input-with-unit input { flex: 1; min-width: 0; }
+    .input-unit { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+    .unit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.88rem; font-weight: 700; }
+    .pan-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .pan-box { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px; }
+    .pan-box legend { padding: 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .ing-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .ing-block textarea { min-height: 170px; resize: vertical; line-height: 1.6; }
+    .ing-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .list-head h3 { margin: 0; font-size: 0.98rem; }
+    .copy-btn { min-height: 44px; }
+    .copy-btn:disabled { opacity: 0.45; cursor: default; }
+    .scaled-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; font-size: 0.9rem; background: #ffffff; }
+    .scaled-table th, .scaled-table td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .scaled-table th { font-size: 0.8rem; color: var(--text-muted); }
+    .scaled-table td:first-child { color: var(--text-muted); }
+    .scaled-table td:last-child { font-weight: 700; }
+    .scaled-table .same { display: block; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+    @media (min-width: 640px) { .pan-grid { grid-template-columns: 1fr 1fr; } .mode-tab { font-size: 0.92rem; } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora para Escalar Recetas y Moldes",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/recipe-scaler-converter/",
+      "description": "Calculadora gratis para escalar recetas: ajusta por raciones, tamaño de molde (redondo, cuadrado o rectangular) o ingredientes que tienes, y convierte toda la lista de una vez, con fracciones.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Al ajustar la receta me salen 1,5 huevos. ¿Qué hago?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bate los huevos y pésalos. Un huevo mediano sin cáscara ronda los 50 g, así que 1,5 huevos son unos 75 g. Lo que sobre sirve para pintar masas o para una tortilla."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Si doblo la receta, ¿tengo que hornear el doble de tiempo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. El tiempo de horneado depende sobre todo del grosor de la masa y del tamaño del molde. Con dos moldes iguales el tiempo es casi el mismo. Si la masa queda más alta, baja la temperatura unos 10 °C, hornea más tiempo y comprueba el centro con un palillo."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿La sal y la levadura se multiplican igual?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hasta el doble suele funcionar sin problemas. Si triplicas o más, empieza con algo menos de sal, especias y levadura (un 80 a 90 %) y ajusta la próxima vez según el sabor y la subida."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuánto más grande es un molde de 24 cm que uno de 20 cm?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un 44 % más. Aunque el diámetro solo crece un 20 %, la superficie se multiplica por 1,44, así que necesitas un 44 % más de ingredientes para mantener la misma altura."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Idioma">
+        <a href="/ja/tools/recipe-scaler-converter/" lang="ja">日本語</a>
+        <a href="/en/tools/recipe-scaler-converter/" lang="en">EN</a>
+        <a href="/es/tools/recipe-scaler-converter/" lang="es" aria-current="page">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora para Escalar Recetas y Moldes</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora para Escalar Recetas y Moldes</h1>
+        <p>Calcula el multiplicador según las raciones, el molde o lo que tienes en casa y ajusta toda la lista de ingredientes de una vez. Nada de lo que escribes sale de tu navegador.</p>
+      </header>
+
+      <section class="tool-panel" aria-label="Calculadora para Escalar Recetas y Moldes">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="Cómo calcular el multiplicador">
+            <button type="button" role="tab" id="tab-servings" class="mode-tab" aria-controls="panel-servings" aria-selected="true">Raciones</button>
+            <button type="button" role="tab" id="tab-pan" class="mode-tab" aria-controls="panel-pan" aria-selected="false">Molde</button>
+            <button type="button" role="tab" id="tab-have" class="mode-tab" aria-controls="panel-have" aria-selected="false">Lo que tengo</button>
+          </div>
+
+          <div id="panel-servings" role="tabpanel" aria-labelledby="tab-servings">
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="serv-orig">Raciones de la receta</label>
+                <div class="input-with-unit"><input id="serv-orig" type="text" inputmode="decimal" autocomplete="off" value="4"><span class="input-unit">rac.</span></div>
+              </div>
+              <div class="form-field">
+                <label for="serv-new">Raciones que quieres</label>
+                <div class="input-with-unit"><input id="serv-new" type="text" inputmode="decimal" autocomplete="off" value="6"><span class="input-unit">rac.</span></div>
+              </div>
+            </div>
+            <p class="chip-label">Multiplicadores rápidos</p>
+            <div class="chip-row"><button type="button" class="chip" data-quick="0.5" aria-pressed="false">×0,5</button><button type="button" class="chip" data-quick="1.5" aria-pressed="false">×1,5</button><button type="button" class="chip" data-quick="2" aria-pressed="false">×2</button><button type="button" class="chip" data-quick="3" aria-pressed="false">×3</button></div>
+          </div>
+
+          <div id="panel-pan" role="tabpanel" aria-labelledby="tab-pan" hidden>
+            <div class="unit-row">
+              <span>Unidad de medida del molde</span>
+              <span class="chip-row"><button type="button" id="unit-cm" class="chip">cm</button><button type="button" id="unit-inch" class="chip">inch</button></span>
+            </div>
+            <p class="chip-label">Cambios habituales</p>
+            <div class="chip-row"><button type="button" class="chip" data-preset="0" aria-pressed="false">Redondo 18 → 22 cm</button><button type="button" class="chip" data-preset="1" aria-pressed="false">Redondo 20 → 24 cm</button><button type="button" class="chip" data-preset="2" aria-pressed="false">Redondo 24 → 20 cm</button><button type="button" class="chip" data-preset="3" aria-pressed="false">Redondo 22 → cuadrado 22 cm</button></div>
+            <div class="pan-grid" style="margin-top:12px">
+            <fieldset class="pan-box">
+              <legend>Molde de la receta</legend>
+              <div class="form-field"><label for="src-shape">Forma</label><select id="src-shape"><option value="round" selected>Molde redondo</option><option value="square">Cuadrado</option><option value="rect">Rectangular</option></select></div>
+              <div class="form-field" id="src-d-field">
+                <label id="src-d-label" for="src-d">Diámetro</label>
+                <div class="input-with-unit"><input id="src-d" type="text" inputmode="decimal" autocomplete="off" value="18"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="src-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="src-l">Largo</label>
+                <div class="input-with-unit"><input id="src-l" type="text" inputmode="decimal" autocomplete="off" value="30"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="src-w">Ancho</label>
+                <div class="input-with-unit"><input id="src-w" type="text" inputmode="decimal" autocomplete="off" value="20"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="pan-box">
+              <legend>Molde que vas a usar</legend>
+              <div class="form-field"><label for="dst-shape">Forma</label><select id="dst-shape"><option value="round" selected>Molde redondo</option><option value="square">Cuadrado</option><option value="rect">Rectangular</option></select></div>
+              <div class="form-field" id="dst-d-field">
+                <label id="dst-d-label" for="dst-d">Diámetro</label>
+                <div class="input-with-unit"><input id="dst-d" type="text" inputmode="decimal" autocomplete="off" value="22"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="dst-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="dst-l">Largo</label>
+                <div class="input-with-unit"><input id="dst-l" type="text" inputmode="decimal" autocomplete="off" value="30"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="dst-w">Ancho</label>
+                <div class="input-with-unit"><input id="dst-w" type="text" inputmode="decimal" autocomplete="off" value="20"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            </div>
+          </div>
+
+          <div id="panel-have" role="tabpanel" aria-labelledby="tab-have" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="have-orig">Cantidad de la receta</label>
+                <div class="input-with-unit"><input id="have-orig" type="text" inputmode="decimal" autocomplete="off" value="3"></div>
+              </div>
+              <div class="form-field">
+                <label for="have-now">Cantidad que tienes</label>
+                <div class="input-with-unit"><input id="have-now" type="text" inputmode="decimal" autocomplete="off" value="2"></div>
+              </div>
+            </div>
+            <p class="field-hint">Ejemplo: la receta pide 3 huevos y tienes 2 → escribe 3 y 2 (en la misma unidad).</p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="ing-block form-field">
+            <div class="ing-head">
+              <label for="ingredients">Ingredientes (uno por línea)</label>
+              <button type="button" id="sample-btn" class="chip">Cargar ejemplo</button>
+            </div>
+            <textarea id="ingredients" rows="7" placeholder="Harina 200 g&#10;Azúcar 150 g&#10;Huevos 3&#10;Leche 100 ml" spellcheck="false"></textarea>
+            <span class="field-hint">Admite fracciones como 1/2, 1 1/2 o ½ y decimales con coma. Temperaturas, tiempos, porcentajes y medidas del molde no cambian.</span>
+          </div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div class="result-header"><span class="result-label">Multiplicador</span></div>
+          <div id="result-value" class="result-value" aria-live="polite">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div class="list-head">
+            <h3>Ingredientes ajustados</h3>
+            <button type="button" id="copy-result-btn" class="copy-btn" disabled>Copiar ingredientes ajustados</button>
+          </div>
+          <p id="empty-list" class="result-sub">Escribe tu lista de ingredientes y aquí verás las cantidades ajustadas.</p>
+          <table id="scaled-table" class="scaled-table" hidden>
+            <thead><tr><th scope="col">Original</th><th scope="col">Ajustado</th></tr></thead>
+            <tbody id="scaled-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Al ajustar la receta me salen 1,5 huevos. ¿Qué hago?</summary>
+            <div class="faq-answer">Bate los huevos y pésalos. Un huevo mediano sin cáscara ronda los 50 g, así que 1,5 huevos son unos 75 g. Lo que sobre sirve para pintar masas o para una tortilla.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Si doblo la receta, ¿tengo que hornear el doble de tiempo?</summary>
+            <div class="faq-answer">No. El tiempo de horneado depende sobre todo del grosor de la masa y del tamaño del molde. Con dos moldes iguales el tiempo es casi el mismo. Si la masa queda más alta, baja la temperatura unos 10 °C, hornea más tiempo y comprueba el centro con un palillo.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿La sal y la levadura se multiplican igual?</summary>
+            <div class="faq-answer">Hasta el doble suele funcionar sin problemas. Si triplicas o más, empieza con algo menos de sal, especias y levadura (un 80 a 90 %) y ajusta la próxima vez según el sabor y la subida.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cuánto más grande es un molde de 24 cm que uno de 20 cm?</summary>
+            <div class="faq-answer">Un 44 % más. Aunque el diámetro solo crece un 20 %, la superficie se multiplica por 1,44, así que necesitas un 44 % más de ingredientes para mantener la misma altura.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo usar esta herramienta</h2>
+        <ol>
+            <li>Elige cómo calcular el multiplicador: Raciones, Molde o Lo que tengo.</li>
+            <li>Escribe tus números y el multiplicador aparece al momento. Con los moldes también puedes pulsar un cambio habitual.</li>
+            <li>Pega tu lista de ingredientes o pulsa Cargar ejemplo.</li>
+            <li>Revisa las cantidades y pulsa Copiar ingredientes ajustados para pegarlas donde quieras.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+          <h3>Las tres fórmulas</h3>
+          <ul>
+            <li>Raciones: multiplicador = raciones que quieres ÷ raciones de la receta</li>
+            <li>Molde: multiplicador = superficie de tu molde ÷ superficie del molde de la receta</li>
+            <li>Lo que tienes: multiplicador = cantidad que tienes ÷ cantidad de la receta</li>
+          </ul>
+          <p>La superficie es π × radio × radio en un molde redondo, lado × lado en uno cuadrado y largo × ancho en uno rectangular. Se supone que la masa queda a la misma altura.</p>
+          <h3>¿Por qué de 15 a 18 cm no es 1,2 sino 1,44?</h3>
+          <p>El diámetro crece 18 ÷ 15 = 1,2, pero el molde se agranda en dos direcciones, así que la superficie crece 1,2 × 1,2 = <strong>1,44</strong>. Si multiplicas solo por 1,2, el bizcocho quedará más bajo.</p>
+          <h3>Ajustar tiempo y temperatura</h3>
+          <p>Una masa más alta tarda más en cocerse por dentro: baja unos 10 °C y alarga el tiempo. Si queda más fina, revisa antes. Cada horno y molde son distintos, así que confirma siempre con un palillo.</p>
+          <h3>Medidas útiles</h3>
+          <p>En muchas recetas 1 taza equivale a unos 240 ml (en algunas, 250 ml), 1 cucharada a 15 ml y 1 cucharadita a 5 ml. Una taza mide volumen, no peso: para repostería es más preciso usar una báscula.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">Comida y Cuentas</span>
+            <h3>Calculadora para Dividir la Cuenta y Propina</h3>
+            <p>Divide la cuenta en partes iguales o por proporción personalizada, con propina rápida (0%–20%), redondeo y resumen listo para WhatsApp.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Compras e IVA</span>
+            <h3>Calculadora de Descuentos e IVA</h3>
+            <p>Calcula el precio final con doble descuento, cupones e IVA (21%, 16%, 10% o libre), o calcula el % de descuento a la inversa.</p>
+          </a>
+          <a class="tool-card-link" href="/es/">
+            <span class="tool-card-tag">Todas</span>
+            <h3>Ver todas las herramientas</h3>
+            <p>Volver a la lista de calculadoras y conversores gratuitos de ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var CFG = {"locale": "es-ES", "unit": "cm", "sample": "Harina de trigo 200 g\nAzúcar 150 g\nHuevos 3\nMantequilla 100 g\nLeche 1/2 taza\nLevadura química 1 1/2 cucharaditas\nSal una pizca", "presets": [["Redondo 18 → 22 cm", "round", [18], "round", [22]], ["Redondo 20 → 24 cm", "round", [20], "round", [24]], ["Redondo 24 → 20 cm", "round", [24], "round", [20]], ["Redondo 22 → cuadrado 22 cm", "round", [22], "square", [22]]], "text": {"dia": "Diámetro", "side": "Lado", "factor_fmt": "×{n}", "note_serv": "{a} raciones → {b} raciones", "note_quick": "Multiplicador {k} elegido directamente", "note_pan": "Superficie del molde {a} → {b}", "note_have": "Tienes {b} de las {a} necesarias", "err_input": "Escribe un número mayor que 0 (por ejemplo 2, 1,5 o 1/2).", "err_range": "El multiplicador está fuera de rango (debe quedar entre 0,01 y 100).", "unchanged": "sin cambios", "copy": "Copiar ingredientes ajustados", "copied": "¡Copiado!", "copy_fail": "No se pudo copiar"}};
+      var L = CFG.text;
+      function $(id) { return document.getElementById(id); }
+      var form = $('tool-form');
+      var nf2 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2 });
+      var nf1 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 1 });
+      var nfSmall = new Intl.NumberFormat(CFG.locale, { maximumSignificantDigits: 2 });
+      var VULGAR = { '½': 1/2, '⅓': 1/3, '⅔': 2/3, '¼': 1/4, '¾': 3/4, '⅕': 1/5, '⅙': 1/6, '⅛': 1/8, '⅜': 3/8, '⅝': 5/8, '⅞': 7/8 };
+      var V = '[½⅓⅔¼¾⅕⅙⅛⅜⅝⅞]';
+      var NUM = '(?:\\d{1,3}(?:' + (CFG.locale === 'es-ES' ? '\\.' : ',') + '\\d{3})+(?!\\d)|\\d+)(?:[.,]\\d+)?';
+      var TOKEN = new RegExp(
+        '(\\d+)(?:\\s+|\\s*(?:と|and|y|\\+|-)\\s*)(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +  /* 1 1/2 */
+        '|(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +                                          /* 1/2 */
+        '|(\\d+)?\\s?(' + V + ')' +                                              /* 1½ */
+        '|(' + NUM + ')', 'g');
+
+      var mode = 'servings', quick = null, unit = CFG.unit, factor = null, outputText = '';
+      var doneTimer = null;
+
+      function mascot(state) {
+        clearTimeout(doneTimer);
+        if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+      }
+      function halfWidth(s) {
+        return String(s).replace(/[０-９．／，％]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      }
+      function toNumber(raw) {
+        var s = raw;
+        if (CFG.locale === 'es-ES') {
+          if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+          s = s.replace(',', '.');
+        } else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+        return Number(s);
+      }
+      function tokenValue(m) {
+        if (m[1] !== undefined) return Number(m[1]) + Number(m[2]) / Number(m[3]);
+        if (m[4] !== undefined) return Number(m[4]) / Number(m[5]);
+        if (m[7] !== undefined) return Number(m[6] || 0) + VULGAR[m[7]];
+        return toNumber(m[8]);
+      }
+      /* a whole input field: one number, fraction or mixed number */
+      function parseField(value) {
+        var s = halfWidth(value).trim();
+        if (!s) return NaN;
+        TOKEN.lastIndex = 0;
+        var m = TOKEN.exec(s);
+        TOKEN.lastIndex = 0;
+        if (!m || m.index !== 0 || m[0].length !== s.length) return NaN;
+        var n = tokenValue(m);
+        return isFinite(n) && n > 0 && n < 1e6 ? n : NaN;
+      }
+      function fmt(n) {
+        if (n > 0 && n < 0.1) return nfSmall.format(n);
+        return (n >= 10 ? nf1 : nf2).format(n);
+      }
+      /* numbers that must not be scaled: temperature, time, %, pan size, item numbering, codes like T55 */
+      function keepAsIs(line, start, end) {
+        var after = line.slice(end);
+        var before = line.slice(0, start);
+        if (/^\s*-?\s*(%|℃|°|度|分(?!量)|秒|時間|号|cm|mm|センチ|inch|in\b|"|”|pulgadas|min\b|mins\b|minutes?\b|minutos?\b|hours?\b|hrs?\b|horas?\b|F\b|C\b)/i.test(after)) return true;
+        if (/[A-WYZa-wyz]$/.test(before)) return true;
+        if (/^\s*$/.test(before) && /^[.)]\s/.test(after)) return true;
+        if (/^\s*[×x]\s*\d+(\.\d+)?\s*(cm|inch|in\b|"|pulgadas)/i.test(after)) return true;
+        return false;
+      }
+      function scaleLine(line, k) {
+        var text = halfWidth(line), changed = false;
+        var out = text.replace(TOKEN, function () {
+          var m = Array.prototype.slice.call(arguments, 0, 9);
+          var offset = arguments[9];
+          if (keepAsIs(text, offset, offset + m[0].length)) return m[0];
+          var v = tokenValue(m);
+          if (!isFinite(v)) return m[0];
+          changed = true;
+          var next = text.charAt(offset + m[0].length);
+          return fmt(v * k) + (m[7] !== undefined && /[A-Za-z]/.test(next) ? ' ' : '');
+        });
+        return { text: changed ? out : line, changed: changed };
+      }
+
+      function panArea(prefix) {
+        var shape = $(prefix + '-shape').value;
+        if (shape === 'rect') return parseField($(prefix + '-l').value) * parseField($(prefix + '-w').value);
+        var d = parseField($(prefix + '-d').value);
+        return shape === 'round' ? Math.PI * d * d / 4 : d * d;
+      }
+      function syncShape(prefix) {
+        var shape = $(prefix + '-shape').value;
+        $(prefix + '-d-field').hidden = shape === 'rect';
+        $(prefix + '-rect').hidden = shape !== 'rect';
+        $(prefix + '-d-label').textContent = shape === 'round' ? L.dia : L.side;
+      }
+
+      function compute() {
+        var k, note;
+        if (mode === 'servings') {
+          if (quick !== null) {
+            k = quick;
+            note = L.note_quick.replace('{k}', L.factor_fmt.replace('{n}', nf2.format(k)));
+          } else {
+            var a = parseField($('serv-orig').value), b = parseField($('serv-new').value);
+            k = b / a;
+            note = L.note_serv.replace('{a}', nf2.format(a)).replace('{b}', nf2.format(b));
+          }
+        } else if (mode === 'pan') {
+          var s = panArea('src'), d = panArea('dst'), sq = unit === 'cm' ? ' cm²' : ' in²';
+          k = d / s;
+          note = L.note_pan.replace('{a}', nf1.format(s) + sq).replace('{b}', nf1.format(d) + sq);
+        } else {
+          var o = parseField($('have-orig').value), h = parseField($('have-now').value);
+          k = h / o;
+          note = L.note_have.replace('{a}', nf2.format(o)).replace('{b}', nf2.format(h));
+        }
+        var error = '';
+        if (!isFinite(k) || k <= 0) error = L.err_input;
+        else if (k < 0.01 - 1e-9 || k > 100 + 1e-9) error = L.err_range;
+        factor = error ? null : k;
+        $('form-error').hidden = !error;
+        $('form-error').textContent = error;
+        $('result-value').textContent = error ? '—' : L.factor_fmt.replace('{n}', nf2.format(k));
+        $('result-sub').textContent = error ? '' : note;
+        renderList();
+      }
+
+      function renderList() {
+        var lines = $('ingredients').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+        var body = $('scaled-body');
+        body.textContent = '';
+        var out = [];
+        if (factor !== null) {
+          lines.forEach(function (line) {
+            var r = scaleLine(line.trim(), factor);
+            var tr = document.createElement('tr');
+            var td1 = document.createElement('td');
+            var td2 = document.createElement('td');
+            td1.textContent = line.trim();
+            td2.textContent = r.text;
+            if (!r.changed) {
+              var same = document.createElement('span');
+              same.className = 'same';
+              same.textContent = L.unchanged;
+              td2.appendChild(same);
+            }
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            body.appendChild(tr);
+            out.push(r.text);
+          });
+        }
+        outputText = out.join('\n');
+        $('scaled-table').hidden = !out.length;
+        $('empty-list').hidden = !!out.length;
+        $('copy-result-btn').disabled = !out.length;
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['servings', 'pan', 'have'].forEach(function (m) {
+          var on = m === next;
+          $('tab-' + m).setAttribute('aria-selected', on ? 'true' : 'false');
+          $('tab-' + m).tabIndex = on ? 0 : -1;
+          $('panel-' + m).hidden = !on;
+        });
+        compute();
+      }
+      function setQuick(k) {
+        quick = k;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-quick')) === k ? 'true' : 'false');
+        });
+      }
+      function clearPresets() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      }
+      function inUnit(v) {
+        if (unit === CFG.unit) return v;
+        return Math.round((unit === 'cm' ? v * 2.54 : v / 2.54) * 100) / 100;
+      }
+      function setUnit(next) {
+        if (next === unit) return;
+        var ratio = next === 'cm' ? 2.54 : 1 / 2.54;
+        ['src-d', 'src-l', 'src-w', 'dst-d', 'dst-l', 'dst-w'].forEach(function (id) {
+          var el = $(id), n = parseField(el.value);
+          if (!isFinite(n)) return;
+          var before = el.value;
+          /* switching back restores the exact earlier value instead of re-rounding */
+          el.value = el.value === el.dataset.converted ? el.dataset.original
+            : String(Math.round(n * ratio * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          el.dataset.original = before;
+          el.dataset.converted = el.value;
+        });
+        unit = next;
+        paintUnit();
+        compute();
+      }
+      function paintUnit() {
+        ['cm', 'inch'].forEach(function (u) { $('unit-' + u).setAttribute('aria-pressed', u === unit ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('.pan-unit'), function (el) { el.textContent = unit; });
+      }
+
+      ['servings', 'pan', 'have'].forEach(function (m, i, list) {
+        $('tab-' + m).addEventListener('click', function () { setMode(m); });
+        $('tab-' + m).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+          var next = list[(i + (ev.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+          setMode(next);
+          $('tab-' + next).focus();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var k = Number(btn.getAttribute('data-quick'));
+          var a = parseField($('serv-orig').value);
+          if (isFinite(a)) {
+            $('serv-new').value = String(Math.round(a * k * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          }
+          setQuick(k);
+          compute();
+          mascot('done');
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var p = CFG.presets[Number(btn.getAttribute('data-preset'))];
+          [['src', p[1], p[2]], ['dst', p[3], p[4]]].forEach(function (x) {
+            $(x[0] + '-shape').value = x[1];
+            if (x[1] === 'rect') {
+              $(x[0] + '-l').value = inUnit(x[2][0]);
+              $(x[0] + '-w').value = inUnit(x[2][1]);
+            } else {
+              $(x[0] + '-d').value = inUnit(x[2][0]);
+            }
+            syncShape(x[0]);
+          });
+          clearPresets();
+          btn.setAttribute('aria-pressed', 'true');
+          compute();
+          mascot('done');
+        });
+      });
+      $('unit-cm').addEventListener('click', function () { setUnit('cm'); });
+      $('unit-inch').addEventListener('click', function () { setUnit('inch'); });
+
+      function onEdit(ev) {
+        if (ev.target.id === 'serv-orig' || ev.target.id === 'serv-new') setQuick(null);
+        if (/^(src|dst)-/.test(ev.target.id)) {
+          clearPresets();
+          syncShape(ev.target.id.slice(0, 3));
+        }
+        compute();
+        mascot('working');
+        if (factor !== null && outputText) doneTimer = setTimeout(function () { mascot('done'); }, 1500);
+      }
+      form.addEventListener('input', onEdit);
+      form.addEventListener('change', function (ev) { if (ev.target.tagName === 'SELECT') onEdit(ev); });
+
+      $('sample-btn').addEventListener('click', function () {
+        $('ingredients').value = CFG.sample;
+        compute();
+        mascot('done');
+      });
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        compute();
+        if (factor === null) return;
+        mascot('done');
+        $('result-panel').scrollIntoView({ block: 'nearest' });
+      });
+      $('reset-btn').addEventListener('click', function () {
+        clearTimeout(doneTimer);
+        form.reset();
+        unit = CFG.unit;
+        paintUnit();
+        setQuick(null);
+        clearPresets();
+        syncShape('src');
+        syncShape('dst');
+        setMode('servings');
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      var copyBtn = $('copy-result-btn');
+      var copyTimer = null;
+      function flash(msg, ok) {
+        copyBtn.textContent = msg;
+        copyBtn.classList.toggle('copied', ok);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = L.copy; copyBtn.classList.remove('copied'); }, 2000);
+        if (ok) mascot('done');
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = outputText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        flash(ok ? L.copied : L.copy_fail, ok);
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!outputText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(outputText).then(function () { flash(L.copied, true); }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      syncShape('src');
+      syncShape('dst');
+      paintUnit();
+      compute();
+
+      function bind() { if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 }); }
+      if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+    })();
+  </script>
+</body>
+</html>

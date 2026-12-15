@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>レシピ分量・ケーキ型サイズ倍率計算機｜人数・材料を一括換算｜ants project</title>
+  <meta name="description" content="レシピの人数変更、ケーキ型のサイズ変更（丸型・角型・長方形）、手元の材料に合わせた倍率を計算し、材料リストの分量をまとめて換算できる無料ツール。5号から6号は1.44倍。分数表記にも対応し、登録不要・外部送信なし。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <meta property="og:title" content="レシピ分量・ケーキ型サイズ倍率計算機｜人数・材料を一括換算 — ants project">
+  <meta property="og:description" content="レシピの人数変更、ケーキ型のサイズ変更（丸型・角型・長方形）、手元の材料に合わせた倍率を計算し、材料リストの分量をまとめて換算できる無料ツール。5号から6号は1.44倍。分数表記にも対応し、登録不要・外部送信なし。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/ja/tools/recipe-scaler-converter/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 46px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.86rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .chip-label { margin: 14px 0 6px; font-size: 0.84rem; font-weight: 700; color: var(--text-muted); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .input-with-unit { display: flex; align-items: center; gap: 8px; }
+    .input-with-unit input { flex: 1; min-width: 0; }
+    .input-unit { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+    .unit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.88rem; font-weight: 700; }
+    .pan-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .pan-box { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px; }
+    .pan-box legend { padding: 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .ing-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .ing-block textarea { min-height: 170px; resize: vertical; line-height: 1.6; }
+    .ing-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .list-head h3 { margin: 0; font-size: 0.98rem; }
+    .copy-btn { min-height: 44px; }
+    .copy-btn:disabled { opacity: 0.45; cursor: default; }
+    .scaled-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; font-size: 0.9rem; background: #ffffff; }
+    .scaled-table th, .scaled-table td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .scaled-table th { font-size: 0.8rem; color: var(--text-muted); }
+    .scaled-table td:first-child { color: var(--text-muted); }
+    .scaled-table td:last-child { font-weight: 700; }
+    .scaled-table .same { display: block; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+    @media (min-width: 640px) { .pan-grid { grid-template-columns: 1fr 1fr; } .mode-tab { font-size: 0.92rem; } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "レシピ分量・ケーキ型倍率計算機",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ja",
+      "url": "https://ants-tools.com/ja/tools/recipe-scaler-converter/",
+      "description": "レシピの人数変更、ケーキ型のサイズ変更（丸型・角型・長方形）、手元の材料に合わせた倍率を計算し、材料リストの分量をまとめて換算できる無料ツール。5号から6号は1.44倍。分数表記にも対応し、登録不要・外部送信なし。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "換算したら卵が1.5個になりました。どうすればいいですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "卵を溶きほぐしてから重さを量って使うのが確実です。Mサイズの卵は殻を除くと約50gなので、1.5個なら約75gが目安です。余った溶き卵は、つや出しや炒め物などに使えます。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "分量を2倍にしたら、焼き時間も2倍になりますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "いいえ。焼き時間は分量ではなく、主に生地の厚みと型の大きさで変わります。同じ型を2台使うなら焼き時間はほぼ同じです。大きい型で厚くなる場合は、温度を10℃ほど下げて時間を長めにとり、竹串を刺して生の生地が付かないかを確認してください。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "塩やベーキングパウダーも同じ倍率でいいですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "2倍程度までは同じ倍率で大きな失敗は起きにくいです。3倍以上にするときは、塩・スパイス・ベーキングパウダーをやや控えめ（8〜9割ほど）から始め、味やふくらみを見て次回調整するのがおすすめです。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "5号と6号の型はどれくらい大きさが違いますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "丸型の号数は1号が直径約3cmなので、5号は約15cm、6号は約18cmです。底面積は1.44倍になるため、同じ高さに焼くには材料も約1.44倍必要です。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語の切り替え">
+        <a href="/ja/tools/recipe-scaler-converter/" lang="ja" aria-current="page">日本語</a>
+        <a href="/en/tools/recipe-scaler-converter/" lang="en">EN</a>
+        <a href="/es/tools/recipe-scaler-converter/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">レシピ分量・ケーキ型倍率計算機</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>レシピ分量・ケーキ型倍率計算機</h1>
+        <p>人数・ケーキ型・手元の材料から倍率を出して、材料リストの分量をまとめて書き換えます。入力内容は外部に送信されません。</p>
+      </header>
+
+      <section class="tool-panel" aria-label="レシピ分量・ケーキ型倍率計算機">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="倍率の決め方">
+            <button type="button" role="tab" id="tab-servings" class="mode-tab" aria-controls="panel-servings" aria-selected="true">人数で換算</button>
+            <button type="button" role="tab" id="tab-pan" class="mode-tab" aria-controls="panel-pan" aria-selected="false">ケーキ型で換算</button>
+            <button type="button" role="tab" id="tab-have" class="mode-tab" aria-controls="panel-have" aria-selected="false">手元の材料で換算</button>
+          </div>
+
+          <div id="panel-servings" role="tabpanel" aria-labelledby="tab-servings">
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="serv-orig">レシピの人数（分量）</label>
+                <div class="input-with-unit"><input id="serv-orig" type="text" inputmode="decimal" autocomplete="off" value="2"><span class="input-unit">人分</span></div>
+              </div>
+              <div class="form-field">
+                <label for="serv-new">作りたい人数（分量）</label>
+                <div class="input-with-unit"><input id="serv-new" type="text" inputmode="decimal" autocomplete="off" value="4"><span class="input-unit">人分</span></div>
+              </div>
+            </div>
+            <p class="chip-label">ワンタップで倍率指定</p>
+            <div class="chip-row"><button type="button" class="chip" data-quick="0.5" aria-pressed="false">0.5x</button><button type="button" class="chip" data-quick="1.5" aria-pressed="false">1.5x</button><button type="button" class="chip" data-quick="2" aria-pressed="false">2x</button><button type="button" class="chip" data-quick="3" aria-pressed="false">3x</button></div>
+          </div>
+
+          <div id="panel-pan" role="tabpanel" aria-labelledby="tab-pan" hidden>
+            <div class="unit-row">
+              <span>型の寸法の単位</span>
+              <span class="chip-row"><button type="button" id="unit-cm" class="chip">cm</button><button type="button" id="unit-inch" class="chip">inch</button></span>
+            </div>
+            <p class="chip-label">よく使う組み合わせ</p>
+            <div class="chip-row"><button type="button" class="chip" data-preset="0" aria-pressed="false">5号→6号（15cm→18cm）</button><button type="button" class="chip" data-preset="1" aria-pressed="false">6号→5号</button><button type="button" class="chip" data-preset="2" aria-pressed="false">5号→7号（15cm→21cm）</button><button type="button" class="chip" data-preset="3" aria-pressed="false">丸18cm→角18cm</button></div>
+            <div class="pan-grid" style="margin-top:12px">
+            <fieldset class="pan-box">
+              <legend>レシピの型</legend>
+              <div class="form-field"><label for="src-shape">型の形</label><select id="src-shape"><option value="round" selected>丸型</option><option value="square">正方形</option><option value="rect">長方形</option></select></div>
+              <div class="form-field" id="src-d-field">
+                <label id="src-d-label" for="src-d">直径</label>
+                <div class="input-with-unit"><input id="src-d" type="text" inputmode="decimal" autocomplete="off" value="15"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="src-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="src-l">長辺</label>
+                <div class="input-with-unit"><input id="src-l" type="text" inputmode="decimal" autocomplete="off" value="24"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="src-w">短辺</label>
+                <div class="input-with-unit"><input id="src-w" type="text" inputmode="decimal" autocomplete="off" value="18"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="pan-box">
+              <legend>使いたい型</legend>
+              <div class="form-field"><label for="dst-shape">型の形</label><select id="dst-shape"><option value="round" selected>丸型</option><option value="square">正方形</option><option value="rect">長方形</option></select></div>
+              <div class="form-field" id="dst-d-field">
+                <label id="dst-d-label" for="dst-d">直径</label>
+                <div class="input-with-unit"><input id="dst-d" type="text" inputmode="decimal" autocomplete="off" value="18"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="dst-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="dst-l">長辺</label>
+                <div class="input-with-unit"><input id="dst-l" type="text" inputmode="decimal" autocomplete="off" value="24"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="dst-w">短辺</label>
+                <div class="input-with-unit"><input id="dst-w" type="text" inputmode="decimal" autocomplete="off" value="18"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            </div>
+          </div>
+
+          <div id="panel-have" role="tabpanel" aria-labelledby="tab-have" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="have-orig">レシピに書かれた量</label>
+                <div class="input-with-unit"><input id="have-orig" type="text" inputmode="decimal" autocomplete="off" value="3"></div>
+              </div>
+              <div class="form-field">
+                <label for="have-now">手元にある量</label>
+                <div class="input-with-unit"><input id="have-now" type="text" inputmode="decimal" autocomplete="off" value="2"></div>
+              </div>
+            </div>
+            <p class="field-hint">例：卵3個のレシピで手元に2個 → 「3」と「2」（どちらも同じ単位で入力）</p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="ing-block form-field">
+            <div class="ing-head">
+              <label for="ingredients">材料リスト（1行に1つ）</label>
+              <button type="button" id="sample-btn" class="chip">サンプルを入力</button>
+            </div>
+            <textarea id="ingredients" rows="7" placeholder="薄力粉 120g&#10;砂糖 大さじ2&#10;卵 2個&#10;牛乳 150ml" spellcheck="false"></textarea>
+            <span class="field-hint">「1/2」「1と1/2」などの分数もOK。温度・時間・％・型の寸法の数字はそのまま残します。</span>
+          </div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">換算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">リセット</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div class="result-header"><span class="result-label">倍率</span></div>
+          <div id="result-value" class="result-value" aria-live="polite">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div class="list-head">
+            <h3>換算後の材料</h3>
+            <button type="button" id="copy-result-btn" class="copy-btn" disabled>換算後の材料をコピー</button>
+          </div>
+          <p id="empty-list" class="result-sub">材料リストを入力すると、ここに換算後の分量が表示されます。</p>
+          <table id="scaled-table" class="scaled-table" hidden>
+            <thead><tr><th scope="col">元の分量</th><th scope="col">換算後</th></tr></thead>
+            <tbody id="scaled-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>よくある質問</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>換算したら卵が1.5個になりました。どうすればいいですか？</summary>
+            <div class="faq-answer">卵を溶きほぐしてから重さを量って使うのが確実です。Mサイズの卵は殻を除くと約50gなので、1.5個なら約75gが目安です。余った溶き卵は、つや出しや炒め物などに使えます。</div>
+          </details>
+          <details class="faq-item">
+            <summary>分量を2倍にしたら、焼き時間も2倍になりますか？</summary>
+            <div class="faq-answer">いいえ。焼き時間は分量ではなく、主に生地の厚みと型の大きさで変わります。同じ型を2台使うなら焼き時間はほぼ同じです。大きい型で厚くなる場合は、温度を10℃ほど下げて時間を長めにとり、竹串を刺して生の生地が付かないかを確認してください。</div>
+          </details>
+          <details class="faq-item">
+            <summary>塩やベーキングパウダーも同じ倍率でいいですか？</summary>
+            <div class="faq-answer">2倍程度までは同じ倍率で大きな失敗は起きにくいです。3倍以上にするときは、塩・スパイス・ベーキングパウダーをやや控えめ（8〜9割ほど）から始め、味やふくらみを見て次回調整するのがおすすめです。</div>
+          </details>
+          <details class="faq-item">
+            <summary>5号と6号の型はどれくらい大きさが違いますか？</summary>
+            <div class="faq-answer">丸型の号数は1号が直径約3cmなので、5号は約15cm、6号は約18cmです。底面積は1.44倍になるため、同じ高さに焼くには材料も約1.44倍必要です。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol>
+            <li>倍率の決め方を「人数」「ケーキ型」「手元の材料」のタブから選びます。</li>
+            <li>数字を入力すると、倍率がすぐに表示されます。型の場合は「5号→6号」などのボタンも使えます。</li>
+            <li>材料リストを貼り付けるか、「サンプルを入力」を押します。</li>
+            <li>換算後の分量を確認して、「換算後の材料をコピー」でメモやメッセージに貼り付けます。</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式と仕組み</h2>
+          <h3>基本の式</h3>
+          <ul>
+            <li>人数：倍率 ＝ 作りたい人数 ÷ レシピの人数</li>
+            <li>ケーキ型：倍率 ＝ 使いたい型の底面積 ÷ レシピの型の底面積</li>
+            <li>手元の材料：倍率 ＝ 手元にある量 ÷ レシピの量</li>
+          </ul>
+          <p>底面積は、丸型が「半径 × 半径 × 3.14」、正方形が「1辺 × 1辺」、長方形が「長辺 × 短辺」です。型の高さが同じであることを前提にしています。</p>
+          <h3>15cmから18cmは、なぜ1.2倍ではなく1.44倍？</h3>
+          <p>直径は 18 ÷ 15 ＝ 1.2倍ですが、面積は縦にも横にも広がるため 1.2 × 1.2 ＝ <strong>1.44倍</strong>になります。直径の比だけで材料を増やすと、生地が足りず薄く焼き上がります。</p>
+          <h3>焼き時間と温度の調整</h3>
+          <p>型が大きくなって生地が厚くなると、中まで火が通りにくくなります。温度を10℃ほど下げて時間を延ばし、小さくする場合は早めに焼き上がりを確認しましょう。オーブンや型の材質でも変わるため、最後は竹串などで確かめてください。</p>
+          <h3>日本の計量の豆知識</h3>
+          <p>日本の計量カップは1カップ200ml、大さじ1は15ml、小さじ1は5mlです。卵Mサイズは殻を除いて約50g（卵黄約18g・卵白約32g前後）が目安です。</p>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">食事・精算</span>
+            <h3>割り勘計算機</h3>
+            <p>均等割り・傾斜配分（多め／少なめ）・端数切り上げに対応。LINEグループにそのまま貼れる精算メモをワンクリックでコピーできます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">買物・税金</span>
+            <h3>割引・セール価格計算機</h3>
+            <p>割引率（%OFF）・重ね割引クーポン・消費税（8%・10%）込みの最終支払金額と実質割引率を計算。割引率の逆算にも対応。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/">
+            <span class="tool-card-tag">ツール一覧</span>
+            <h3>すべてのツールを見る</h3>
+            <p>ants project の無料計算機・変換ツール一覧へ戻ります。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var CFG = {"locale": "ja-JP", "unit": "cm", "sample": "薄力粉 120g\n砂糖 90g\n無塩バター 30g\n卵 3個\n牛乳 大さじ2\nバニラエッセンス 少々", "presets": [["5号→6号（15cm→18cm）", "round", [15], "round", [18]], ["6号→5号", "round", [18], "round", [15]], ["5号→7号（15cm→21cm）", "round", [15], "round", [21]], ["丸18cm→角18cm", "round", [18], "square", [18]]], "text": {"dia": "直径", "side": "1辺", "factor_fmt": "{n}倍", "note_serv": "{a}人分 → {b}人分", "note_quick": "倍率 {k} を直接指定", "note_pan": "型の底面積 {a} → {b}", "note_have": "元の量 {a} に対して手元の量 {b}", "err_input": "0より大きい数字を入力してください（例：2、1.5、1/2）。", "err_range": "倍率が大きすぎる、または小さすぎます（0.01〜100倍の範囲で入力してください）。", "unchanged": "そのまま", "copy": "換算後の材料をコピー", "copied": "コピーしました", "copy_fail": "コピーできませんでした"}};
+      var L = CFG.text;
+      function $(id) { return document.getElementById(id); }
+      var form = $('tool-form');
+      var nf2 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2 });
+      var nf1 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 1 });
+      var nfSmall = new Intl.NumberFormat(CFG.locale, { maximumSignificantDigits: 2 });
+      var VULGAR = { '½': 1/2, '⅓': 1/3, '⅔': 2/3, '¼': 1/4, '¾': 3/4, '⅕': 1/5, '⅙': 1/6, '⅛': 1/8, '⅜': 3/8, '⅝': 5/8, '⅞': 7/8 };
+      var V = '[½⅓⅔¼¾⅕⅙⅛⅜⅝⅞]';
+      var NUM = '(?:\\d{1,3}(?:' + (CFG.locale === 'es-ES' ? '\\.' : ',') + '\\d{3})+(?!\\d)|\\d+)(?:[.,]\\d+)?';
+      var TOKEN = new RegExp(
+        '(\\d+)(?:\\s+|\\s*(?:と|and|y|\\+|-)\\s*)(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +  /* 1 1/2 */
+        '|(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +                                          /* 1/2 */
+        '|(\\d+)?\\s?(' + V + ')' +                                              /* 1½ */
+        '|(' + NUM + ')', 'g');
+
+      var mode = 'servings', quick = null, unit = CFG.unit, factor = null, outputText = '';
+      var doneTimer = null;
+
+      function mascot(state) {
+        clearTimeout(doneTimer);
+        if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+      }
+      function halfWidth(s) {
+        return String(s).replace(/[０-９．／，％]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      }
+      function toNumber(raw) {
+        var s = raw;
+        if (CFG.locale === 'es-ES') {
+          if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+          s = s.replace(',', '.');
+        } else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+        return Number(s);
+      }
+      function tokenValue(m) {
+        if (m[1] !== undefined) return Number(m[1]) + Number(m[2]) / Number(m[3]);
+        if (m[4] !== undefined) return Number(m[4]) / Number(m[5]);
+        if (m[7] !== undefined) return Number(m[6] || 0) + VULGAR[m[7]];
+        return toNumber(m[8]);
+      }
+      /* a whole input field: one number, fraction or mixed number */
+      function parseField(value) {
+        var s = halfWidth(value).trim();
+        if (!s) return NaN;
+        TOKEN.lastIndex = 0;
+        var m = TOKEN.exec(s);
+        TOKEN.lastIndex = 0;
+        if (!m || m.index !== 0 || m[0].length !== s.length) return NaN;
+        var n = tokenValue(m);
+        return isFinite(n) && n > 0 && n < 1e6 ? n : NaN;
+      }
+      function fmt(n) {
+        if (n > 0 && n < 0.1) return nfSmall.format(n);
+        return (n >= 10 ? nf1 : nf2).format(n);
+      }
+      /* numbers that must not be scaled: temperature, time, %, pan size, item numbering, codes like T55 */
+      function keepAsIs(line, start, end) {
+        var after = line.slice(end);
+        var before = line.slice(0, start);
+        if (/^\s*-?\s*(%|℃|°|度|分(?!量)|秒|時間|号|cm|mm|センチ|inch|in\b|"|”|pulgadas|min\b|mins\b|minutes?\b|minutos?\b|hours?\b|hrs?\b|horas?\b|F\b|C\b)/i.test(after)) return true;
+        if (/[A-WYZa-wyz]$/.test(before)) return true;
+        if (/^\s*$/.test(before) && /^[.)]\s/.test(after)) return true;
+        if (/^\s*[×x]\s*\d+(\.\d+)?\s*(cm|inch|in\b|"|pulgadas)/i.test(after)) return true;
+        return false;
+      }
+      function scaleLine(line, k) {
+        var text = halfWidth(line), changed = false;
+        var out = text.replace(TOKEN, function () {
+          var m = Array.prototype.slice.call(arguments, 0, 9);
+          var offset = arguments[9];
+          if (keepAsIs(text, offset, offset + m[0].length)) return m[0];
+          var v = tokenValue(m);
+          if (!isFinite(v)) return m[0];
+          changed = true;
+          var next = text.charAt(offset + m[0].length);
+          return fmt(v * k) + (m[7] !== undefined && /[A-Za-z]/.test(next) ? ' ' : '');
+        });
+        return { text: changed ? out : line, changed: changed };
+      }
+
+      function panArea(prefix) {
+        var shape = $(prefix + '-shape').value;
+        if (shape === 'rect') return parseField($(prefix + '-l').value) * parseField($(prefix + '-w').value);
+        var d = parseField($(prefix + '-d').value);
+        return shape === 'round' ? Math.PI * d * d / 4 : d * d;
+      }
+      function syncShape(prefix) {
+        var shape = $(prefix + '-shape').value;
+        $(prefix + '-d-field').hidden = shape === 'rect';
+        $(prefix + '-rect').hidden = shape !== 'rect';
+        $(prefix + '-d-label').textContent = shape === 'round' ? L.dia : L.side;
+      }
+
+      function compute() {
+        var k, note;
+        if (mode === 'servings') {
+          if (quick !== null) {
+            k = quick;
+            note = L.note_quick.replace('{k}', L.factor_fmt.replace('{n}', nf2.format(k)));
+          } else {
+            var a = parseField($('serv-orig').value), b = parseField($('serv-new').value);
+            k = b / a;
+            note = L.note_serv.replace('{a}', nf2.format(a)).replace('{b}', nf2.format(b));
+          }
+        } else if (mode === 'pan') {
+          var s = panArea('src'), d = panArea('dst'), sq = unit === 'cm' ? ' cm²' : ' in²';
+          k = d / s;
+          note = L.note_pan.replace('{a}', nf1.format(s) + sq).replace('{b}', nf1.format(d) + sq);
+        } else {
+          var o = parseField($('have-orig').value), h = parseField($('have-now').value);
+          k = h / o;
+          note = L.note_have.replace('{a}', nf2.format(o)).replace('{b}', nf2.format(h));
+        }
+        var error = '';
+        if (!isFinite(k) || k <= 0) error = L.err_input;
+        else if (k < 0.01 - 1e-9 || k > 100 + 1e-9) error = L.err_range;
+        factor = error ? null : k;
+        $('form-error').hidden = !error;
+        $('form-error').textContent = error;
+        $('result-value').textContent = error ? '—' : L.factor_fmt.replace('{n}', nf2.format(k));
+        $('result-sub').textContent = error ? '' : note;
+        renderList();
+      }
+
+      function renderList() {
+        var lines = $('ingredients').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+        var body = $('scaled-body');
+        body.textContent = '';
+        var out = [];
+        if (factor !== null) {
+          lines.forEach(function (line) {
+            var r = scaleLine(line.trim(), factor);
+            var tr = document.createElement('tr');
+            var td1 = document.createElement('td');
+            var td2 = document.createElement('td');
+            td1.textContent = line.trim();
+            td2.textContent = r.text;
+            if (!r.changed) {
+              var same = document.createElement('span');
+              same.className = 'same';
+              same.textContent = L.unchanged;
+              td2.appendChild(same);
+            }
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            body.appendChild(tr);
+            out.push(r.text);
+          });
+        }
+        outputText = out.join('\n');
+        $('scaled-table').hidden = !out.length;
+        $('empty-list').hidden = !!out.length;
+        $('copy-result-btn').disabled = !out.length;
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['servings', 'pan', 'have'].forEach(function (m) {
+          var on = m === next;
+          $('tab-' + m).setAttribute('aria-selected', on ? 'true' : 'false');
+          $('tab-' + m).tabIndex = on ? 0 : -1;
+          $('panel-' + m).hidden = !on;
+        });
+        compute();
+      }
+      function setQuick(k) {
+        quick = k;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-quick')) === k ? 'true' : 'false');
+        });
+      }
+      function clearPresets() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      }
+      function inUnit(v) {
+        if (unit === CFG.unit) return v;
+        return Math.round((unit === 'cm' ? v * 2.54 : v / 2.54) * 100) / 100;
+      }
+      function setUnit(next) {
+        if (next === unit) return;
+        var ratio = next === 'cm' ? 2.54 : 1 / 2.54;
+        ['src-d', 'src-l', 'src-w', 'dst-d', 'dst-l', 'dst-w'].forEach(function (id) {
+          var el = $(id), n = parseField(el.value);
+          if (!isFinite(n)) return;
+          var before = el.value;
+          /* switching back restores the exact earlier value instead of re-rounding */
+          el.value = el.value === el.dataset.converted ? el.dataset.original
+            : String(Math.round(n * ratio * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          el.dataset.original = before;
+          el.dataset.converted = el.value;
+        });
+        unit = next;
+        paintUnit();
+        compute();
+      }
+      function paintUnit() {
+        ['cm', 'inch'].forEach(function (u) { $('unit-' + u).setAttribute('aria-pressed', u === unit ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('.pan-unit'), function (el) { el.textContent = unit; });
+      }
+
+      ['servings', 'pan', 'have'].forEach(function (m, i, list) {
+        $('tab-' + m).addEventListener('click', function () { setMode(m); });
+        $('tab-' + m).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+          var next = list[(i + (ev.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+          setMode(next);
+          $('tab-' + next).focus();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var k = Number(btn.getAttribute('data-quick'));
+          var a = parseField($('serv-orig').value);
+          if (isFinite(a)) {
+            $('serv-new').value = String(Math.round(a * k * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          }
+          setQuick(k);
+          compute();
+          mascot('done');
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var p = CFG.presets[Number(btn.getAttribute('data-preset'))];
+          [['src', p[1], p[2]], ['dst', p[3], p[4]]].forEach(function (x) {
+            $(x[0] + '-shape').value = x[1];
+            if (x[1] === 'rect') {
+              $(x[0] + '-l').value = inUnit(x[2][0]);
+              $(x[0] + '-w').value = inUnit(x[2][1]);
+            } else {
+              $(x[0] + '-d').value = inUnit(x[2][0]);
+            }
+            syncShape(x[0]);
+          });
+          clearPresets();
+          btn.setAttribute('aria-pressed', 'true');
+          compute();
+          mascot('done');
+        });
+      });
+      $('unit-cm').addEventListener('click', function () { setUnit('cm'); });
+      $('unit-inch').addEventListener('click', function () { setUnit('inch'); });
+
+      function onEdit(ev) {
+        if (ev.target.id === 'serv-orig' || ev.target.id === 'serv-new') setQuick(null);
+        if (/^(src|dst)-/.test(ev.target.id)) {
+          clearPresets();
+          syncShape(ev.target.id.slice(0, 3));
+        }
+        compute();
+        mascot('working');
+        if (factor !== null && outputText) doneTimer = setTimeout(function () { mascot('done'); }, 1500);
+      }
+      form.addEventListener('input', onEdit);
+      form.addEventListener('change', function (ev) { if (ev.target.tagName === 'SELECT') onEdit(ev); });
+
+      $('sample-btn').addEventListener('click', function () {
+        $('ingredients').value = CFG.sample;
+        compute();
+        mascot('done');
+      });
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        compute();
+        if (factor === null) return;
+        mascot('done');
+        $('result-panel').scrollIntoView({ block: 'nearest' });
+      });
+      $('reset-btn').addEventListener('click', function () {
+        clearTimeout(doneTimer);
+        form.reset();
+        unit = CFG.unit;
+        paintUnit();
+        setQuick(null);
+        clearPresets();
+        syncShape('src');
+        syncShape('dst');
+        setMode('servings');
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      var copyBtn = $('copy-result-btn');
+      var copyTimer = null;
+      function flash(msg, ok) {
+        copyBtn.textContent = msg;
+        copyBtn.classList.toggle('copied', ok);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = L.copy; copyBtn.classList.remove('copied'); }, 2000);
+        if (ok) mascot('done');
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = outputText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        flash(ok ? L.copied : L.copy_fail, ok);
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!outputText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(outputText).then(function () { flash(L.copied, true); }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      syncShape('src');
+      syncShape('dst');
+      paintUnit();
+      compute();
+
+      function bind() { if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 }); }
+      if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+    })();
+  </script>
+</body>
+</html>

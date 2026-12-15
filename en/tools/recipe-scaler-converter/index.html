@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recipe Scaler &amp; Cake Pan Size Converter | Multiply or Halve Ingredients｜ants project</title>
+  <meta name="description" content="Free recipe scaler and cake pan converter. Scale by servings, pan size (round, square, rectangle) or the ingredients you have, and convert your whole ingredient list at once, fractions included.">
+  <link rel="canonical" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/recipe-scaler-converter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <meta property="og:title" content="Recipe Scaler &amp; Cake Pan Size Converter | Multiply or Halve Ingredients — ants project">
+  <meta property="og:description" content="Free recipe scaler and cake pan converter. Scale by servings, pan size (round, square, rectangle) or the ingredients you have, and convert your whole ingredient list at once, fractions included.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/en/tools/recipe-scaler-converter/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 18px; }
+    .mode-tab { appearance: none; min-height: 46px; padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 0.86rem; line-height: 1.35; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .mode-tab[aria-selected="true"] { background: #ffffff; color: var(--accent); border-color: var(--border-strong); }
+    [hidden] { display: none !important; }
+    .chip-label { margin: 14px 0 6px; font-size: 0.84rem; font-weight: 700; color: var(--text-muted); }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { appearance: none; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.86rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .input-with-unit { display: flex; align-items: center; gap: 8px; }
+    .input-with-unit input { flex: 1; min-width: 0; }
+    .input-unit { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); }
+    .unit-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.88rem; font-weight: 700; }
+    .pan-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .pan-box { min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px; }
+    .pan-box legend { padding: 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .ing-block { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .ing-block textarea { min-height: 170px; resize: vertical; line-height: 1.6; }
+    .ing-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .form-error { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .list-head h3 { margin: 0; font-size: 0.98rem; }
+    .copy-btn { min-height: 44px; }
+    .copy-btn:disabled { opacity: 0.45; cursor: default; }
+    .scaled-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10px; font-size: 0.9rem; background: #ffffff; }
+    .scaled-table th, .scaled-table td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    .scaled-table th { font-size: 0.8rem; color: var(--text-muted); }
+    .scaled-table td:first-child { color: var(--text-muted); }
+    .scaled-table td:last-child { font-weight: 700; }
+    .scaled-table .same { display: block; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); }
+    @media (min-width: 640px) { .pan-grid { grid-template-columns: 1fr 1fr; } .mode-tab { font-size: 0.92rem; } }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Recipe Scaler & Cake Pan Converter",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "en",
+      "url": "https://ants-tools.com/en/tools/recipe-scaler-converter/",
+      "description": "Free recipe scaler and cake pan converter. Scale by servings, pan size (round, square, rectangle) or the ingredients you have, and convert your whole ingredient list at once, fractions included.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "My scaled recipe calls for 1.5 eggs. What should I do?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Beat the eggs first, then measure. A large US egg is about 50 g, or roughly 3 tablespoons, without the shell, so 1.5 eggs is about 75 g or 4 1/2 tablespoons. Save the rest for an egg wash or scrambled eggs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "If I double a recipe, do I double the baking time?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Baking time depends mostly on batter depth and pan size, not the total amount. Two identical pans take about the same time as one. If the batter is deeper, lower the oven by about 25°F, bake longer and test the center with a toothpick."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should salt and baking powder be scaled the same way?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Up to about double, scaling them directly usually works. At triple or more, start with a little less salt, spice and leavening (around 80 to 90 percent), then adjust next time based on taste and rise."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much bigger is a 9-inch round pan than an 8-inch one?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "About 27 percent. The base area of a 9-inch round is 63.6 square inches versus 50.3 for an 8-inch round, so multiply the recipe by about 1.27 to keep the same batter depth."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/en/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Language">
+        <a href="/ja/tools/recipe-scaler-converter/" lang="ja">日本語</a>
+        <a href="/en/tools/recipe-scaler-converter/" lang="en" aria-current="page">EN</a>
+        <a href="/es/tools/recipe-scaler-converter/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/en/">Home</a></li>
+          <li aria-current="page">Recipe Scaler &amp; Cake Pan Converter</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Recipe Scaler &amp; Cake Pan Converter</h1>
+        <p>Get a multiplier from servings, pan size or what you have on hand, then rescale your whole ingredient list at once. Nothing you type leaves your browser.</p>
+      </header>
+
+      <section class="tool-panel" aria-label="Recipe Scaler &amp; Cake Pan Converter">
+        <form id="tool-form" novalidate>
+          <div class="mode-tabs" role="tablist" aria-label="How to set the multiplier">
+            <button type="button" role="tab" id="tab-servings" class="mode-tab" aria-controls="panel-servings" aria-selected="true">Servings</button>
+            <button type="button" role="tab" id="tab-pan" class="mode-tab" aria-controls="panel-pan" aria-selected="false">Pan size</button>
+            <button type="button" role="tab" id="tab-have" class="mode-tab" aria-controls="panel-have" aria-selected="false">What I have</button>
+          </div>
+
+          <div id="panel-servings" role="tabpanel" aria-labelledby="tab-servings">
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="serv-orig">Recipe makes (servings)</label>
+                <div class="input-with-unit"><input id="serv-orig" type="text" inputmode="decimal" autocomplete="off" value="4"><span class="input-unit">serv.</span></div>
+              </div>
+              <div class="form-field">
+                <label for="serv-new">You want (servings)</label>
+                <div class="input-with-unit"><input id="serv-new" type="text" inputmode="decimal" autocomplete="off" value="6"><span class="input-unit">serv.</span></div>
+              </div>
+            </div>
+            <p class="chip-label">Quick multipliers</p>
+            <div class="chip-row"><button type="button" class="chip" data-quick="0.5" aria-pressed="false">0.5x</button><button type="button" class="chip" data-quick="1.5" aria-pressed="false">1.5x</button><button type="button" class="chip" data-quick="2" aria-pressed="false">2x</button><button type="button" class="chip" data-quick="3" aria-pressed="false">3x</button></div>
+          </div>
+
+          <div id="panel-pan" role="tabpanel" aria-labelledby="tab-pan" hidden>
+            <div class="unit-row">
+              <span>Pan measurement unit</span>
+              <span class="chip-row"><button type="button" id="unit-cm" class="chip">cm</button><button type="button" id="unit-inch" class="chip">inch</button></span>
+            </div>
+            <p class="chip-label">Common pan swaps</p>
+            <div class="chip-row"><button type="button" class="chip" data-preset="0" aria-pressed="false">8" round → 9" round</button><button type="button" class="chip" data-preset="1" aria-pressed="false">9" round → 8" round</button><button type="button" class="chip" data-preset="2" aria-pressed="false">8" square → 9×13"</button><button type="button" class="chip" data-preset="3" aria-pressed="false">9" round → 9" square</button></div>
+            <div class="pan-grid" style="margin-top:12px">
+            <fieldset class="pan-box">
+              <legend>Pan in the recipe</legend>
+              <div class="form-field"><label for="src-shape">Shape</label><select id="src-shape"><option value="round" selected>Round</option><option value="square">Square</option><option value="rect">Rectangle</option></select></div>
+              <div class="form-field" id="src-d-field">
+                <label id="src-d-label" for="src-d">Diameter</label>
+                <div class="input-with-unit"><input id="src-d" type="text" inputmode="decimal" autocomplete="off" value="8"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="src-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="src-l">Length</label>
+                <div class="input-with-unit"><input id="src-l" type="text" inputmode="decimal" autocomplete="off" value="13"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="src-w">Width</label>
+                <div class="input-with-unit"><input id="src-w" type="text" inputmode="decimal" autocomplete="off" value="9"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="pan-box">
+              <legend>Pan you will use</legend>
+              <div class="form-field"><label for="dst-shape">Shape</label><select id="dst-shape"><option value="round" selected>Round</option><option value="square">Square</option><option value="rect">Rectangle</option></select></div>
+              <div class="form-field" id="dst-d-field">
+                <label id="dst-d-label" for="dst-d">Diameter</label>
+                <div class="input-with-unit"><input id="dst-d" type="text" inputmode="decimal" autocomplete="off" value="9"><span class="input-unit pan-unit">cm</span></div>
+              </div>
+              <div id="dst-rect" class="form-grid" hidden>
+                <div class="form-field">
+                <label for="dst-l">Length</label>
+                <div class="input-with-unit"><input id="dst-l" type="text" inputmode="decimal" autocomplete="off" value="13"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+                <div class="form-field">
+                <label for="dst-w">Width</label>
+                <div class="input-with-unit"><input id="dst-w" type="text" inputmode="decimal" autocomplete="off" value="9"><span class="input-unit pan-unit">cm</span></div>
+                </div>
+              </div>
+            </fieldset>
+            </div>
+          </div>
+
+          <div id="panel-have" role="tabpanel" aria-labelledby="tab-have" hidden>
+            <div class="form-grid form-grid--2col">
+              <div class="form-field">
+                <label for="have-orig">Amount in the recipe</label>
+                <div class="input-with-unit"><input id="have-orig" type="text" inputmode="decimal" autocomplete="off" value="3"></div>
+              </div>
+              <div class="form-field">
+                <label for="have-now">Amount you have</label>
+                <div class="input-with-unit"><input id="have-now" type="text" inputmode="decimal" autocomplete="off" value="2"></div>
+              </div>
+            </div>
+            <p class="field-hint">Example: the recipe needs 3 eggs but you have 2 → enter 3 and 2 (same unit for both).</p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+
+          <div class="ing-block form-field">
+            <div class="ing-head">
+              <label for="ingredients">Ingredients (one per line)</label>
+              <button type="button" id="sample-btn" class="chip">Load sample</button>
+            </div>
+            <textarea id="ingredients" rows="7" placeholder="1 1/2 cups all-purpose flour&#10;3/4 cup sugar&#10;2 eggs&#10;1 1/2 tbsp milk" spellcheck="false"></textarea>
+            <span class="field-hint">Fractions like 1/2, 1 1/2 and ½ work. Temperatures, times, percentages and pan sizes are left unchanged.</span>
+          </div>
+
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Scale recipe</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div class="result-header"><span class="result-label">Multiplier</span></div>
+          <div id="result-value" class="result-value" aria-live="polite">—</div>
+          <div id="result-sub" class="result-sub"></div>
+          <div class="list-head">
+            <h3>Scaled ingredients</h3>
+            <button type="button" id="copy-result-btn" class="copy-btn" disabled>Copy scaled ingredients</button>
+          </div>
+          <p id="empty-list" class="result-sub">Enter your ingredient list and the scaled amounts will appear here.</p>
+          <table id="scaled-table" class="scaled-table" hidden>
+            <thead><tr><th scope="col">Original</th><th scope="col">Scaled</th></tr></thead>
+            <tbody id="scaled-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>My scaled recipe calls for 1.5 eggs. What should I do?</summary>
+            <div class="faq-answer">Beat the eggs first, then measure. A large US egg is about 50 g, or roughly 3 tablespoons, without the shell, so 1.5 eggs is about 75 g or 4 1/2 tablespoons. Save the rest for an egg wash or scrambled eggs.</div>
+          </details>
+          <details class="faq-item">
+            <summary>If I double a recipe, do I double the baking time?</summary>
+            <div class="faq-answer">No. Baking time depends mostly on batter depth and pan size, not the total amount. Two identical pans take about the same time as one. If the batter is deeper, lower the oven by about 25°F, bake longer and test the center with a toothpick.</div>
+          </details>
+          <details class="faq-item">
+            <summary>Should salt and baking powder be scaled the same way?</summary>
+            <div class="faq-answer">Up to about double, scaling them directly usually works. At triple or more, start with a little less salt, spice and leavening (around 80 to 90 percent), then adjust next time based on taste and rise.</div>
+          </details>
+          <details class="faq-item">
+            <summary>How much bigger is a 9-inch round pan than an 8-inch one?</summary>
+            <div class="faq-answer">About 27 percent. The base area of a 9-inch round is 63.6 square inches versus 50.3 for an 8-inch round, so multiply the recipe by about 1.27 to keep the same batter depth.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>How to Use This Tool</h2>
+        <ol>
+            <li>Pick how to set the multiplier: Servings, Pan size or What I have.</li>
+            <li>Type your numbers and the multiplier appears right away. For pans, you can also tap a common swap.</li>
+            <li>Paste your ingredient list, or tap Load sample.</li>
+            <li>Check the scaled amounts, then tap Copy scaled ingredients to paste them into your notes.</li>
+        </ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Formula &amp; How It Works</h2>
+          <h3>The three formulas</h3>
+          <ul>
+            <li>Servings: multiplier = servings you want ÷ servings in the recipe</li>
+            <li>Pan size: multiplier = base area of your pan ÷ base area of the recipe’s pan</li>
+            <li>What you have: multiplier = amount you have ÷ amount in the recipe</li>
+          </ul>
+          <p>Base area is π × radius × radius for round pans, side × side for square pans and length × width for rectangular pans. This assumes you fill both pans to the same depth.</p>
+          <h3>Why isn’t 8 to 9 inches just 1.125×?</h3>
+          <p>A pan grows in two directions, so you square the ratio: (9 ÷ 8) × (9 ÷ 8) = <strong>1.27×</strong>. For the same reason a 6-inch to a roughly 7.2-inch pan is not 1.2× but 1.44×.</p>
+          <h3>Adjusting time and temperature</h3>
+          <p>Deeper batter cooks more slowly in the middle, so lower the temperature by about 25°F and allow extra time. Shallower batter finishes sooner, so check early. Ovens and pan materials vary, so trust the toothpick test.</p>
+          <h3>A note on cups and grams</h3>
+          <p>A US customary cup is 236.6 ml, while US nutrition labels use 240 ml. A cup measures volume, not weight: a cup of flour (about 120–130 g) weighs much less than a cup of sugar (about 200 g). Weigh ingredients when precision matters.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Related Tools</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/en/tools/split-bill-tip-calculator/">
+            <span class="tool-card-tag">Dining &amp; Money</span>
+            <h3>Split Bill &amp; Tip Calculator</h3>
+            <p>Split bills evenly or by custom ratios (1.5x, 1.0x, 0.5x) with tip presets (15%–25%), $1/$5 rounding, and one-click SMS summary copy.</p>
+          </a>
+          <a class="tool-card-link" href="/en/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Shopping &amp; Tax</span>
+            <h3>Discount &amp; Sales Tax Calculator</h3>
+            <p>Calculate final price with stacked % off discounts, extra coupons, and US sales tax, or reverse-calculate exact % off.</p>
+          </a>
+          <a class="tool-card-link" href="/en/">
+            <span class="tool-card-tag">All tools</span>
+            <h3>Browse all tools</h3>
+            <p>Back to the list of free calculators and converters on ants project.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/en/">Home</a></li>
+        <li><a href="/en/about.html">About</a></li>
+        <li><a href="/en/privacy.html">Privacy Policy</a></li>
+        <li><a href="/en/disclaimer.html">Disclaimer</a></li>
+        <li><a href="/en/about.html#contact" data-contact-link>Contact</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+    (function () {
+      var CFG = {"locale": "en-US", "unit": "inch", "sample": "1 1/2 cups all-purpose flour\n3/4 cup granulated sugar\n1/2 cup unsalted butter\n2 large eggs\n1 1/2 tsp baking powder\n1/2 cup whole milk\nPinch of salt", "presets": [["8\" round → 9\" round", "round", [8], "round", [9]], ["9\" round → 8\" round", "round", [9], "round", [8]], ["8\" square → 9×13\"", "square", [8], "rect", [13, 9]], ["9\" round → 9\" square", "round", [9], "square", [9]]], "text": {"dia": "Diameter", "side": "Side", "factor_fmt": "{n}×", "note_serv": "{a} servings → {b} servings", "note_quick": "Multiplier {k} selected directly", "note_pan": "Pan base area {a} → {b}", "note_have": "You have {b} of the {a} required", "err_input": "Enter a number greater than 0 (for example 2, 1.5 or 1/2).", "err_range": "That multiplier is out of range. Use values that give between 0.01× and 100×.", "unchanged": "unchanged", "copy": "Copy scaled ingredients", "copied": "Copied!", "copy_fail": "Copy failed"}};
+      var L = CFG.text;
+      function $(id) { return document.getElementById(id); }
+      var form = $('tool-form');
+      var nf2 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2 });
+      var nf1 = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 1 });
+      var nfSmall = new Intl.NumberFormat(CFG.locale, { maximumSignificantDigits: 2 });
+      var VULGAR = { '½': 1/2, '⅓': 1/3, '⅔': 2/3, '¼': 1/4, '¾': 3/4, '⅕': 1/5, '⅙': 1/6, '⅛': 1/8, '⅜': 3/8, '⅝': 5/8, '⅞': 7/8 };
+      var V = '[½⅓⅔¼¾⅕⅙⅛⅜⅝⅞]';
+      var NUM = '(?:\\d{1,3}(?:' + (CFG.locale === 'es-ES' ? '\\.' : ',') + '\\d{3})+(?!\\d)|\\d+)(?:[.,]\\d+)?';
+      var TOKEN = new RegExp(
+        '(\\d+)(?:\\s+|\\s*(?:と|and|y|\\+|-)\\s*)(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +  /* 1 1/2 */
+        '|(\\d+)\\s*[\\/⁄]\\s*(\\d+)' +                                          /* 1/2 */
+        '|(\\d+)?\\s?(' + V + ')' +                                              /* 1½ */
+        '|(' + NUM + ')', 'g');
+
+      var mode = 'servings', quick = null, unit = CFG.unit, factor = null, outputText = '';
+      var doneTimer = null;
+
+      function mascot(state) {
+        clearTimeout(doneTimer);
+        if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+      }
+      function halfWidth(s) {
+        return String(s).replace(/[０-９．／，％]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+      }
+      function toNumber(raw) {
+        var s = raw;
+        if (CFG.locale === 'es-ES') {
+          if (/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, '');
+          s = s.replace(',', '.');
+        } else if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)) {
+          s = s.replace(/,/g, '');
+        } else {
+          s = s.replace(',', '.');
+        }
+        return Number(s);
+      }
+      function tokenValue(m) {
+        if (m[1] !== undefined) return Number(m[1]) + Number(m[2]) / Number(m[3]);
+        if (m[4] !== undefined) return Number(m[4]) / Number(m[5]);
+        if (m[7] !== undefined) return Number(m[6] || 0) + VULGAR[m[7]];
+        return toNumber(m[8]);
+      }
+      /* a whole input field: one number, fraction or mixed number */
+      function parseField(value) {
+        var s = halfWidth(value).trim();
+        if (!s) return NaN;
+        TOKEN.lastIndex = 0;
+        var m = TOKEN.exec(s);
+        TOKEN.lastIndex = 0;
+        if (!m || m.index !== 0 || m[0].length !== s.length) return NaN;
+        var n = tokenValue(m);
+        return isFinite(n) && n > 0 && n < 1e6 ? n : NaN;
+      }
+      function fmt(n) {
+        if (n > 0 && n < 0.1) return nfSmall.format(n);
+        return (n >= 10 ? nf1 : nf2).format(n);
+      }
+      /* numbers that must not be scaled: temperature, time, %, pan size, item numbering, codes like T55 */
+      function keepAsIs(line, start, end) {
+        var after = line.slice(end);
+        var before = line.slice(0, start);
+        if (/^\s*-?\s*(%|℃|°|度|分(?!量)|秒|時間|号|cm|mm|センチ|inch|in\b|"|”|pulgadas|min\b|mins\b|minutes?\b|minutos?\b|hours?\b|hrs?\b|horas?\b|F\b|C\b)/i.test(after)) return true;
+        if (/[A-WYZa-wyz]$/.test(before)) return true;
+        if (/^\s*$/.test(before) && /^[.)]\s/.test(after)) return true;
+        if (/^\s*[×x]\s*\d+(\.\d+)?\s*(cm|inch|in\b|"|pulgadas)/i.test(after)) return true;
+        return false;
+      }
+      function scaleLine(line, k) {
+        var text = halfWidth(line), changed = false;
+        var out = text.replace(TOKEN, function () {
+          var m = Array.prototype.slice.call(arguments, 0, 9);
+          var offset = arguments[9];
+          if (keepAsIs(text, offset, offset + m[0].length)) return m[0];
+          var v = tokenValue(m);
+          if (!isFinite(v)) return m[0];
+          changed = true;
+          var next = text.charAt(offset + m[0].length);
+          return fmt(v * k) + (m[7] !== undefined && /[A-Za-z]/.test(next) ? ' ' : '');
+        });
+        return { text: changed ? out : line, changed: changed };
+      }
+
+      function panArea(prefix) {
+        var shape = $(prefix + '-shape').value;
+        if (shape === 'rect') return parseField($(prefix + '-l').value) * parseField($(prefix + '-w').value);
+        var d = parseField($(prefix + '-d').value);
+        return shape === 'round' ? Math.PI * d * d / 4 : d * d;
+      }
+      function syncShape(prefix) {
+        var shape = $(prefix + '-shape').value;
+        $(prefix + '-d-field').hidden = shape === 'rect';
+        $(prefix + '-rect').hidden = shape !== 'rect';
+        $(prefix + '-d-label').textContent = shape === 'round' ? L.dia : L.side;
+      }
+
+      function compute() {
+        var k, note;
+        if (mode === 'servings') {
+          if (quick !== null) {
+            k = quick;
+            note = L.note_quick.replace('{k}', L.factor_fmt.replace('{n}', nf2.format(k)));
+          } else {
+            var a = parseField($('serv-orig').value), b = parseField($('serv-new').value);
+            k = b / a;
+            note = L.note_serv.replace('{a}', nf2.format(a)).replace('{b}', nf2.format(b));
+          }
+        } else if (mode === 'pan') {
+          var s = panArea('src'), d = panArea('dst'), sq = unit === 'cm' ? ' cm²' : ' in²';
+          k = d / s;
+          note = L.note_pan.replace('{a}', nf1.format(s) + sq).replace('{b}', nf1.format(d) + sq);
+        } else {
+          var o = parseField($('have-orig').value), h = parseField($('have-now').value);
+          k = h / o;
+          note = L.note_have.replace('{a}', nf2.format(o)).replace('{b}', nf2.format(h));
+        }
+        var error = '';
+        if (!isFinite(k) || k <= 0) error = L.err_input;
+        else if (k < 0.01 - 1e-9 || k > 100 + 1e-9) error = L.err_range;
+        factor = error ? null : k;
+        $('form-error').hidden = !error;
+        $('form-error').textContent = error;
+        $('result-value').textContent = error ? '—' : L.factor_fmt.replace('{n}', nf2.format(k));
+        $('result-sub').textContent = error ? '' : note;
+        renderList();
+      }
+
+      function renderList() {
+        var lines = $('ingredients').value.split(/\r?\n/).filter(function (l) { return l.trim(); });
+        var body = $('scaled-body');
+        body.textContent = '';
+        var out = [];
+        if (factor !== null) {
+          lines.forEach(function (line) {
+            var r = scaleLine(line.trim(), factor);
+            var tr = document.createElement('tr');
+            var td1 = document.createElement('td');
+            var td2 = document.createElement('td');
+            td1.textContent = line.trim();
+            td2.textContent = r.text;
+            if (!r.changed) {
+              var same = document.createElement('span');
+              same.className = 'same';
+              same.textContent = L.unchanged;
+              td2.appendChild(same);
+            }
+            tr.appendChild(td1);
+            tr.appendChild(td2);
+            body.appendChild(tr);
+            out.push(r.text);
+          });
+        }
+        outputText = out.join('\n');
+        $('scaled-table').hidden = !out.length;
+        $('empty-list').hidden = !!out.length;
+        $('copy-result-btn').disabled = !out.length;
+      }
+
+      function setMode(next) {
+        mode = next;
+        ['servings', 'pan', 'have'].forEach(function (m) {
+          var on = m === next;
+          $('tab-' + m).setAttribute('aria-selected', on ? 'true' : 'false');
+          $('tab-' + m).tabIndex = on ? 0 : -1;
+          $('panel-' + m).hidden = !on;
+        });
+        compute();
+      }
+      function setQuick(k) {
+        quick = k;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (b) {
+          b.setAttribute('aria-pressed', Number(b.getAttribute('data-quick')) === k ? 'true' : 'false');
+        });
+      }
+      function clearPresets() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      }
+      function inUnit(v) {
+        if (unit === CFG.unit) return v;
+        return Math.round((unit === 'cm' ? v * 2.54 : v / 2.54) * 100) / 100;
+      }
+      function setUnit(next) {
+        if (next === unit) return;
+        var ratio = next === 'cm' ? 2.54 : 1 / 2.54;
+        ['src-d', 'src-l', 'src-w', 'dst-d', 'dst-l', 'dst-w'].forEach(function (id) {
+          var el = $(id), n = parseField(el.value);
+          if (!isFinite(n)) return;
+          var before = el.value;
+          /* switching back restores the exact earlier value instead of re-rounding */
+          el.value = el.value === el.dataset.converted ? el.dataset.original
+            : String(Math.round(n * ratio * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          el.dataset.original = before;
+          el.dataset.converted = el.value;
+        });
+        unit = next;
+        paintUnit();
+        compute();
+      }
+      function paintUnit() {
+        ['cm', 'inch'].forEach(function (u) { $('unit-' + u).setAttribute('aria-pressed', u === unit ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('.pan-unit'), function (el) { el.textContent = unit; });
+      }
+
+      ['servings', 'pan', 'have'].forEach(function (m, i, list) {
+        $('tab-' + m).addEventListener('click', function () { setMode(m); });
+        $('tab-' + m).addEventListener('keydown', function (ev) {
+          if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+          var next = list[(i + (ev.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+          setMode(next);
+          $('tab-' + next).focus();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-quick]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var k = Number(btn.getAttribute('data-quick'));
+          var a = parseField($('serv-orig').value);
+          if (isFinite(a)) {
+            $('serv-new').value = String(Math.round(a * k * 100) / 100).replace('.', CFG.locale === 'es-ES' ? ',' : '.');
+          }
+          setQuick(k);
+          compute();
+          mascot('done');
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (btn) {
+        btn.addEventListener('click', function () {
+          var p = CFG.presets[Number(btn.getAttribute('data-preset'))];
+          [['src', p[1], p[2]], ['dst', p[3], p[4]]].forEach(function (x) {
+            $(x[0] + '-shape').value = x[1];
+            if (x[1] === 'rect') {
+              $(x[0] + '-l').value = inUnit(x[2][0]);
+              $(x[0] + '-w').value = inUnit(x[2][1]);
+            } else {
+              $(x[0] + '-d').value = inUnit(x[2][0]);
+            }
+            syncShape(x[0]);
+          });
+          clearPresets();
+          btn.setAttribute('aria-pressed', 'true');
+          compute();
+          mascot('done');
+        });
+      });
+      $('unit-cm').addEventListener('click', function () { setUnit('cm'); });
+      $('unit-inch').addEventListener('click', function () { setUnit('inch'); });
+
+      function onEdit(ev) {
+        if (ev.target.id === 'serv-orig' || ev.target.id === 'serv-new') setQuick(null);
+        if (/^(src|dst)-/.test(ev.target.id)) {
+          clearPresets();
+          syncShape(ev.target.id.slice(0, 3));
+        }
+        compute();
+        mascot('working');
+        if (factor !== null && outputText) doneTimer = setTimeout(function () { mascot('done'); }, 1500);
+      }
+      form.addEventListener('input', onEdit);
+      form.addEventListener('change', function (ev) { if (ev.target.tagName === 'SELECT') onEdit(ev); });
+
+      $('sample-btn').addEventListener('click', function () {
+        $('ingredients').value = CFG.sample;
+        compute();
+        mascot('done');
+      });
+      form.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        compute();
+        if (factor === null) return;
+        mascot('done');
+        $('result-panel').scrollIntoView({ block: 'nearest' });
+      });
+      $('reset-btn').addEventListener('click', function () {
+        clearTimeout(doneTimer);
+        form.reset();
+        unit = CFG.unit;
+        paintUnit();
+        setQuick(null);
+        clearPresets();
+        syncShape('src');
+        syncShape('dst');
+        setMode('servings');
+        if (window.Mascot) window.Mascot.setState('idle');
+      });
+
+      var copyBtn = $('copy-result-btn');
+      var copyTimer = null;
+      function flash(msg, ok) {
+        copyBtn.textContent = msg;
+        copyBtn.classList.toggle('copied', ok);
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = L.copy; copyBtn.classList.remove('copied'); }, 2000);
+        if (ok) mascot('done');
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = outputText;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        flash(ok ? L.copied : L.copy_fail, ok);
+      }
+      copyBtn.addEventListener('click', function () {
+        if (!outputText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(outputText).then(function () { flash(L.copied, true); }, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+
+      syncShape('src');
+      syncShape('dst');
+      paintUnit();
+      compute();
+
+      function bind() { if (window.Mascot) window.Mascot.bindToolForm(form, { idleDelay: 8000 }); }
+      if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+    })();
+  </script>
+</body>
+</html>
