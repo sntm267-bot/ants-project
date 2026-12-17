@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>複利計算・積立シミュレーション｜毎月の積立額と年利から将来資産をグラフ試算｜ants project</title>
+  <meta name="description" content="初期投資額・毎月の積立額・想定年利・運用年数を入れるだけで、将来の資産額、運用益、72の法則による2倍になる年数をグラフと年次推移表で試算できる無料の複利計算ツールです。つみたて投資や長期の資産形成に。">
+  <link rel="canonical" href="https://ants-tools.com/ja/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/compound-interest-calculator/">
+  <meta property="og:title" content="複利計算・積立シミュレーション｜毎月の積立額と年利から将来資産をグラフ試算 — ants project">
+  <meta property="og:description" content="初期投資額・毎月の積立額・想定年利・運用年数を入れるだけで、将来の資産額、運用益、72の法則による2倍になる年数をグラフと年次推移表で試算できる無料の複利計算ツールです。つみたて投資や長期の資産形成に。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/ja/tools/compound-interest-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    [hidden] { display: none !important; }
+    .block { margin-top: 20px; }
+    .block:first-child { margin-top: 0; }
+    .slider { display: block; width: 100%; height: 44px; margin: 2px 0 0; accent-color: var(--accent); }
+    .input-unit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .input-unit .unit { min-width: 2.6em; font-weight: 700; color: var(--text-muted); }
+    .form-field input[type="text"] { font-variant-numeric: tabular-nums; }
+    .chip-label { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip { appearance: none; min-height: 46px; padding: 6px 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.88rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .hint { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+    .hint:empty { display: none; }
+    .form-error { margin: 14px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .copy-btn { min-height: 44px; }
+    .result-value { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .result-approx { font-size: 0.9rem; color: var(--text-muted); }
+    .result-approx:empty { display: none; }
+    .metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+    .metric { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+    .metric span { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .metric strong { display: block; font-size: 1.08rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .metric small { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .note { margin: 12px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+    .viz-title { margin: 24px 0 8px; font-size: 1rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--text-muted); }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .legend .k-principal { background: #111827; }
+    .legend .k-profit { background: #9ca3af; }
+    .chart { width: 100%; margin-top: 8px; }
+    .chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+    .chart text { font-size: 11px; fill: #6b7280; }
+    .chart .hit { fill: transparent; cursor: pointer; }
+    .chart .hit.active { fill: rgba(17, 24, 39, 0.07); }
+    .readout { min-height: 3.2em; margin: 6px 0 0; padding: 8px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.8rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); -webkit-overflow-scrolling: touch; }
+    .year-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+    .year-table th, .year-table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .year-table thead th { position: sticky; top: 0; background: var(--bg-subtle); font-size: 0.72rem; white-space: normal; line-height: 1.35; }
+    .year-table th:first-child, .year-table td:first-child { text-align: left; }
+    .year-table td:last-child { font-weight: 700; }
+    .year-table tbody tr:last-child td { border-bottom: 0; }
+    .usage-list { margin: 0; padding-left: 1.4em; }
+    .formula { padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem; overflow-wrap: anywhere; }
+    @media (min-width: 640px) {
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .year-table { font-size: 0.88rem; }
+      .year-table th, .year-table td { padding: 9px 12px; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "複利計算・積立シミュレーション",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "ja",
+      "url": "https://ants-tools.com/ja/tools/compound-interest-calculator/",
+      "description": "初期投資額・毎月の積立額・想定年利・運用年数を入れるだけで、将来の資産額、運用益、72の法則による2倍になる年数をグラフと年次推移表で試算できる無料の複利計算ツールです。つみたて投資や長期の資産形成に。",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "JPY"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "毎月複利と年1回複利では、どれくらい差が出ますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "同じ「年利5%」でも、毎月複利のほうが少し多く増えます。100万円を20年間運用した場合、年1回複利では約265万円、毎月複利では約271万円で、差は約6万円です。積立の場合は、お金が入ってから利益がつき始めるまでの期間も変わります。毎月3万円を年利5%で20年間積み立てると、このツールの前提では年1回複利が約1,190万円、毎月複利が約1,233万円です。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "想定年利は何%で試算するのが現実的ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "目的によりますが、株式と債券に分散する長期のつみたて投資なら年3〜5%、世界の株式中心なら年5〜7%程度で試す人が多い水準です。ただし、これは保証された利回りではなく、1年で20%以上値下がりする年もあります。まず3%（控えめ）、5%（標準）、7%（強気）の3通りを見比べて、低いほうでも計画が成り立つかを確認するのがおすすめです。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "税金やインフレはどう考えればいいですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "課税口座では、運用益に原則20.315%の税金がかかります。利益が500万円なら、税金は約102万円です。NISA口座の非課税枠の中で運用した利益には、この税金はかかりません。またインフレ（物価上昇）が年2%続くと、20年後の1,000万円の価値は今の約673万円に相当します。物価を考慮したいときは、想定年利から物価上昇率を引いた数字（例：5%−2%＝3%）で試算すると、今のお金の感覚に近い目安になります。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "72の法則はどれくらい正確ですか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "年1回複利で年利5〜10%あたりでは、かなり近い値になります。年利5%なら72の法則では14.4年、正確には約14.2年、年利7%なら約10.3年と約10.2年です。年利がとても低い場合や高い場合はずれが大きくなるため、このツールでは正確に計算した年数も並べて表示しています。"
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/ja/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="言語の切り替え">
+        <a href="/ja/tools/compound-interest-calculator/" lang="ja" aria-current="page">日本語</a>
+        <a href="/en/tools/compound-interest-calculator/" lang="en">EN</a>
+        <a href="/es/tools/compound-interest-calculator/" lang="es">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/ja/">ホーム</a></li>
+          <li aria-current="page">複利計算・積立シミュレーション</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>複利計算・積立シミュレーション</h1>
+        <p>毎月コツコツ積み立てたら、何年後にいくらになる？ 金額・年利・年数を動かすと、元本と運用益の育ち方がその場でグラフになります。</p>
+      </header>
+
+      <section class="tool-panel" aria-label="複利計算・積立シミュレーション">
+        <form id="tool-form" novalidate>
+
+          <div class="block form-field">
+            <label for="initial">初期投資額</label>
+            <div class="input-unit"><input id="initial" type="text" inputmode="decimal" autocomplete="off"><span class="unit" data-cur></span></div>
+            <p class="hint" id="initial-hint"></p>
+            <input class="slider" id="initial-range" type="range" aria-label="初期投資額">
+          </div>
+          <div class="block form-field">
+            <label for="monthly">毎月の積立額</label>
+            <div class="input-unit"><input id="monthly" type="text" inputmode="decimal" autocomplete="off"><span class="unit" data-cur></span></div>
+            <p class="hint" id="monthly-hint"></p>
+            <input class="slider" id="monthly-range" type="range" aria-label="毎月の積立額">
+          </div>
+          <div class="block form-field">
+            <label for="rate">想定年利（0.1〜15.0%）</label>
+            <div class="input-unit"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span class="unit">%</span></div>
+            <input class="slider" id="rate-range" type="range" min="0.1" max="15" step="0.1" aria-label="想定年利（0.1〜15.0%）">
+            <div class="chip-row">
+              <button type="button" class="chip" data-rate="3">3%</button>
+              <button type="button" class="chip" data-rate="5">5%</button>
+              <button type="button" class="chip" data-rate="7">7%</button>
+            </div>
+          </div>
+          <div class="block form-field">
+            <label for="years">運用年数（1〜50年）</label>
+            <div class="input-unit"><input id="years" type="text" inputmode="numeric" autocomplete="off"><span class="unit">年</span></div>
+            <input class="slider" id="years-range" type="range" min="1" max="50" step="1" aria-label="運用年数（1〜50年）">
+            <div class="chip-row">
+              <button type="button" class="chip" data-years="10">10年</button>
+              <button type="button" class="chip" data-years="20">20年</button>
+              <button type="button" class="chip" data-years="30">30年</button>
+            </div>
+          </div>
+          <div class="block">
+            <p class="chip-label">複利の頻度</p>
+            <div class="chip-row">
+              <button type="button" class="chip" data-freq="monthly" aria-pressed="true">毎月複利</button>
+              <button type="button" class="chip" data-freq="annual" aria-pressed="false">年1回複利</button>
+            </div>
+            <p class="hint" id="freq-hint"></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">計算する</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">リセット</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden>
+          <div class="result-header">
+            <span class="result-label">最終予想資産額</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">結果をコピー</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-approx" class="result-approx"></div>
+          <div class="metrics">
+            <div class="metric"><span>うち元本・積立合計</span><strong id="m-principal"></strong><small id="m-principal-sub"></small></div>
+            <div class="metric"><span>うち複利の利益</span><strong id="m-profit"></strong><small id="m-profit-sub"></small></div>
+            <div class="metric"><span>72の法則（元本が2倍になる目安）</span><strong id="m-72"></strong><small id="m-72-sub"></small></div>
+          </div>
+          <p class="note">※税金・手数料・物価上昇を考慮する前の試算です。年利が毎年一定と仮定しており、実際の運用成果を保証するものではありません。</p>
+
+          <h2 class="viz-title">資産の推移グラフ</h2>
+          <div class="legend"><span><i class="k-principal"></i>元本・積立累計</span><span><i class="k-profit"></i>複利の利益</span></div>
+          <div class="chart" id="chart"></div>
+          <p class="readout" id="readout" aria-live="polite"></p>
+
+          <h2 class="viz-title">年次推移表</h2>
+          <div class="table-wrap">
+            <table class="year-table">
+              <thead><tr><th scope="col">年目</th><th scope="col">累計積立額</th><th scope="col">累計利益</th><th scope="col">合計残高</th></tr></thead>
+              <tbody id="year-rows"></tbody>
+            </table>
+          </div>
+          <p class="note" id="table-unit"></p>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>よくある質問</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>毎月複利と年1回複利では、どれくらい差が出ますか？</summary>
+            <div class="faq-answer">同じ「年利5%」でも、毎月複利のほうが少し多く増えます。100万円を20年間運用した場合、年1回複利では約265万円、毎月複利では約271万円で、差は約6万円です。積立の場合は、お金が入ってから利益がつき始めるまでの期間も変わります。毎月3万円を年利5%で20年間積み立てると、このツールの前提では年1回複利が約1,190万円、毎月複利が約1,233万円です。</div>
+          </details>
+          <details class="faq-item">
+            <summary>想定年利は何%で試算するのが現実的ですか？</summary>
+            <div class="faq-answer">目的によりますが、株式と債券に分散する長期のつみたて投資なら年3〜5%、世界の株式中心なら年5〜7%程度で試す人が多い水準です。ただし、これは保証された利回りではなく、1年で20%以上値下がりする年もあります。まず3%（控えめ）、5%（標準）、7%（強気）の3通りを見比べて、低いほうでも計画が成り立つかを確認するのがおすすめです。</div>
+          </details>
+          <details class="faq-item">
+            <summary>税金やインフレはどう考えればいいですか？</summary>
+            <div class="faq-answer">課税口座では、運用益に原則20.315%の税金がかかります。利益が500万円なら、税金は約102万円です。NISA口座の非課税枠の中で運用した利益には、この税金はかかりません。またインフレ（物価上昇）が年2%続くと、20年後の1,000万円の価値は今の約673万円に相当します。物価を考慮したいときは、想定年利から物価上昇率を引いた数字（例：5%−2%＝3%）で試算すると、今のお金の感覚に近い目安になります。</div>
+          </details>
+          <details class="faq-item">
+            <summary>72の法則はどれくらい正確ですか？</summary>
+            <div class="faq-answer">年1回複利で年利5〜10%あたりでは、かなり近い値になります。年利5%なら72の法則では14.4年、正確には約14.2年、年利7%なら約10.3年と約10.2年です。年利がとても低い場合や高い場合はずれが大きくなるため、このツールでは正確に計算した年数も並べて表示しています。</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>このツールの使い方</h2>
+        <ol class="usage-list"><li>「初期投資額」に、いま運用に回せるまとまったお金を入れます。なければ 0 で構いません。</li><li>「毎月の積立額」を、スライダーを動かすか数字を直接入力して決めます。</li><li>「想定年利」と「運用年数」を選びます。3%・5%・7%、10年・20年・30年のボタンならワンタップです。</li><li>結果・グラフ・年次推移表は入力と同時に更新されます。グラフの棒に触れると、その年の内訳が出ます。</li><li>「結果をコピー」を押すと、条件と結果のまとめをメモやメッセージに貼り付けられます。</li></ol>
+      </section>
+
+      <section class="content-section">
+        <h2>計算式・仕組みの解説</h2>
+        <h3>単利と複利の違い</h3>
+        <p>単利は、最初の元本にだけ利益がつく増え方です。100万円を年利5%の単利で20年運用すると、利益は毎年5万円ずつで、合計は200万円になります。複利は、出た利益を元本に加えて、その合計にまた利益がつく増え方です。同じ条件を年1回複利で運用すると約265万円になり、単利より約65万円多くなります。期間が長いほど、この差は大きく開きます。</p>
+        <h3>複利の計算式</h3>
+        <p class="formula">FV = P(1 + r/n)^(nt) + 積立分</p>
+        <p>FV は将来の金額、P は初期投資額、r は年利（5%なら0.05）、n は1年に利益を組み入れる回数、t は運用年数です。毎月の積立額を M とすると、「積立分」は次のようになります。</p>
+        <p class="formula">毎月複利：M × ((1 + r/12)^(12t) − 1) ÷ (r/12)<br>年1回複利：12M × ((1 + r)^t − 1) ÷ r</p>
+        <p>毎月複利は毎月末に積み立てる前提、年1回複利はその年の積立分（12M）が年末に加わり翌年から利益がつく前提です。</p>
+        <h3>計算の具体例</h3>
+        <p>初期投資10万円、毎月3万円、年利5%、20年、毎月複利の場合、最終資産額は約1,260万円です。出したお金は10万円＋3万円×240ヶ月＝730万円なので、残りの約530万円が複利による利益です。</p>
+        <h3>72の法則</h3>
+        <p class="formula">お金が2倍になる年数 ≒ 72 ÷ 年利(%)</p>
+        <p>電卓がなくても使える目安です。年利3%なら約24年、6%なら約12年、8%なら約9年で2倍になります。これは追加の積立をせず、元本だけを複利で運用した場合の話です。</p>
+      </section>
+
+      <section class="content-section">
+        <h2>関連ツール</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/ja/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">お買い物</span>
+            <h3>割引・消費税計算ツール</h3>
+            <p>割引後の価格や、消費税込み・税抜きの金額をすばやく計算できます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/date-days-calculator/">
+            <span class="tool-card-tag">日付・カレンダー</span>
+            <h3>日数計算・期間計算ツール</h3>
+            <p>2つの日付の間の日数や、〇日後・〇ヶ月後の日付と曜日を調べられます。</p>
+          </a>
+          <a class="tool-card-link" href="/ja/tools/electricity-cost-calculator/">
+            <span class="tool-card-tag">節約・家計</span>
+            <h3>電気代計算機</h3>
+            <p>家電ごとの電気代を計算して、積立に回せる節約額を考えるのに役立ちます。</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/ja/">ホーム</a></li>
+        <li><a href="/ja/about.html">このサイトについて</a></li>
+        <li><a href="/ja/privacy.html">プライバシーポリシー</a></li>
+        <li><a href="/ja/disclaimer.html">免責事項</a></li>
+        <li><a href="/ja/about.html#contact" data-contact-link>お問い合わせ</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+(function () {
+  var CFG = {"locale": "ja-JP", "currency": "JPY", "symbols": {"JPY": "円"}, "decimal": ".", "defaults": {"initial": 100000, "monthly": 30000, "rate": 5.0, "years": 20}, "ranges": {"initial": [10000000, 10000], "monthly": [300000, 1000]}, "maxInitial": 100000000000.0, "maxMonthly": 1000000000.0, "copied": "コピーしました", "copyFail": "コピーできませんでした", "t": {"colon": "：", "errAmount": "初期投資額と毎月の積立額を数字で入力してください（使わない項目は 0 で大丈夫です）。", "errNegative": "金額は 0 以上で入力してください。", "errTooBig": "金額が大きすぎます。初期投資額は1,000億円まで、毎月の積立額は10億円までで入力してください。", "errZero": "初期投資額か毎月の積立額のどちらかに、1円以上の金額を入れてください。", "errRate": "想定年利は 0.1〜15.0% の範囲で入力してください。", "errYears": "運用年数は 1〜50 の整数で入力してください。", "share": "最終資産の {p}%", "about": "約 {y} 年", "exact": "年利{r}%・この複利頻度で正確に計算すると約 {y} 年", "tableUnit": "金額の単位：{c}", "axisX": "運用年数（年目）", "chartTitle": "資産の推移グラフ", "readout": "{y}年目：合計 {total}（元本・積立 {paid} ＋ 利益 {profit}）", "freqHint": {"monthly": "年利を12で割った率で、毎月末に利益を元本へ組み入れます。積立は毎月末に行う想定です。", "annual": "年に1回、年末に利益を元本へ組み入れます。その年の積立分は年末に加わり、翌年から利益がつく想定です。"}, "freqName": {"monthly": "毎月複利", "annual": "年1回複利"}, "copyTitle": "【複利計算・積立シミュレーションの結果】", "cInitial": "初期投資額", "cMonthly": "毎月の積立額", "cRate": "想定年利", "cYears": "運用年数", "nYears": "{y}年", "cFreq": "複利の頻度", "cFinal": "最終予想資産額", "cPaid": "元本・積立合計", "cProfit": "複利の利益", "c72": "2倍になる目安（72の法則）", "copyNote": "※税金・手数料控除前の試算"}, "lang": "ja", "url": "https://ants-tools.com/ja/tools/compound-interest-calculator/", "copy": "結果をコピー"};
+  var T = CFG.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var freq = 'monthly', cur = CFG.currency, lastCopy = '', series = null, doneTimer = null;
+  var pctF = new Intl.NumberFormat(CFG.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var rateF = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2 });
+  var intF = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 0, useGrouping: 'always' });
+
+  function money(v) {
+    return new Intl.NumberFormat(CFG.locale, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: 'always' }).format(v);
+  }
+  function axisMoney(v) {
+    if (v === 0) return '0';
+    return new Intl.NumberFormat(CFG.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  }
+  function man(v) {
+    if (CFG.lang !== 'ja' || !isFinite(v) || v < 10000) return '';
+    var m = Math.round(v / 10000), approx = (m * 10000 !== v) ? '約' : '';
+    var cho = Math.floor(m / 100000000), oku = Math.floor(m % 100000000 / 10000), rest = m % 10000, s = '';
+    if (cho) s += intF.format(cho) + '兆';
+    if (oku) s += intF.format(oku) + '億';
+    if (rest) s += intF.format(rest) + '万';
+    return approx + s + '円';
+  }
+  function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+
+  function parseNum(v, isRate) {
+    v = String(v || '').replace(/[０-９．，－]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/−/g, '-').replace(/[\s  ¥￥$€%円]/g, '');
+    if (isRate) v = v.replace(',', '.');
+    else if (CFG.lang === 'es') v = v.replace(/\./g, '').replace(',', '.');
+    else v = v.replace(/,/g, '');
+    if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(v)) return null;
+    return parseFloat(v);
+  }
+
+  function read() {
+    var P = parseNum($('initial').value), M = parseNum($('monthly').value),
+        R = parseNum($('rate').value, true), Y = parseNum($('years').value, true);
+    if (P === null || M === null) return { error: T.errAmount };
+    if (P < 0 || M < 0) return { error: T.errNegative };
+    if (P > CFG.maxInitial || M > CFG.maxMonthly) return { error: T.errTooBig };
+    if (P === 0 && M === 0) return { error: T.errZero };
+    if (R === null || R < 0.1 || R > 15) return { error: T.errRate };
+    if (Y === null || Y < 1 || Y > 50 || Math.floor(Y) !== Y) return { error: T.errYears };
+    return { P: P, M: M, R: R, Y: Y };
+  }
+
+  function balance(c, y) {
+    var r = c.R / 100;
+    if (freq === 'monthly') {
+      var i = r / 12, g = Math.pow(1 + i, 12 * y);
+      return c.P * g + c.M * (g - 1) / i;
+    }
+    var a = Math.pow(1 + r, y);
+    return c.P * a + 12 * c.M * (a - 1) / r;
+  }
+
+  function render() {
+    var c = read();
+    $('initial-hint').textContent = man(parseNum($('initial').value) || 0);
+    $('monthly-hint').textContent = man(parseNum($('monthly').value) || 0);
+    $('freq-hint').textContent = T.freqHint[freq];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cur]'), function (e) { e.textContent = CFG.symbols[cur]; });
+    press('rate', c.error ? parseNum($('rate').value, true) : c.R);
+    press('years', c.error ? parseNum($('years').value, true) : c.Y);
+    if (c.error) {
+      $('form-error').textContent = c.error; $('form-error').hidden = false;
+      $('result-panel').hidden = true; series = null; lastCopy = '';
+      return false;
+    }
+    $('form-error').hidden = true;
+    $('result-panel').hidden = false;
+    var rows = [];
+    for (var y = 1; y <= c.Y; y++) {
+      var total = Math.round(balance(c, y)), paid = Math.round(c.P + 12 * c.M * y);
+      rows.push({ y: y, paid: paid, profit: Math.max(0, total - paid), total: total });
+    }
+    series = rows;
+    var last = rows[rows.length - 1];
+    var share = last.total > 0 ? last.profit / last.total * 100 : 0;
+    var exact = Math.log(2) / (freq === 'monthly' ? 12 * Math.log(1 + c.R / 1200) : Math.log(1 + c.R / 100));
+    var y72 = pctF.format(72 / c.R);
+    $('result-value').textContent = money(last.total);
+    $('result-approx').textContent = man(last.total);
+    $('m-principal').textContent = money(last.paid);
+    $('m-principal-sub').textContent = man(last.paid);
+    $('m-profit').textContent = '+' + money(last.profit);
+    $('m-profit-sub').textContent = fill(T.share, { p: pctF.format(share) });
+    $('m-72').textContent = fill(T.about, { y: y72 });
+    $('m-72-sub').textContent = fill(T.exact, { r: rateF.format(c.R), y: pctF.format(exact) });
+    $('year-rows').innerHTML = rows.map(function (d) {
+      return '<tr><td>' + d.y + '</td><td>' + intF.format(d.paid) + '</td><td>' + intF.format(d.profit) + '</td><td>' + intF.format(d.total) + '</td></tr>';
+    }).join('');
+    $('table-unit').textContent = fill(T.tableUnit, { c: CFG.symbols[cur] });
+    lastCopy = [T.copyTitle,
+      T.cInitial + T.colon + money(c.P),
+      T.cMonthly + T.colon + money(c.M),
+      T.cRate + T.colon + rateF.format(c.R) + '%',
+      T.cYears + T.colon + fill(T.nYears, { y: c.Y }),
+      T.cFreq + T.colon + T.freqName[freq],
+      '---',
+      T.cFinal + T.colon + money(last.total),
+      T.cPaid + T.colon + money(last.paid),
+      T.cProfit + T.colon + money(last.profit) + ' (' + fill(T.share, { p: pctF.format(share) }) + ')',
+      T.c72 + T.colon + fill(T.about, { y: y72 }),
+      T.copyNote,
+      CFG.url].join('\n');
+    draw();
+    return true;
+  }
+
+  function press(kind, val) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-' + kind + ']'), function (b) {
+      b.setAttribute('aria-pressed', String(+b.getAttribute('data-' + kind) === val));
+    });
+  }
+
+  function niceStep(max) {
+    var raw = max / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), k = raw / p;
+    return (k <= 1 ? 1 : k <= 2 ? 2 : k <= 2.5 ? 2.5 : k <= 5 ? 5 : 10) * p;
+  }
+
+  function show(idx) {
+    var d = series[idx];
+    $('readout').textContent = fill(T.readout, { y: d.y, total: money(d.total), paid: money(d.paid), profit: money(d.profit) });
+    Array.prototype.forEach.call($('chart').querySelectorAll('.hit'), function (h, i) { h.classList.toggle('active', i === idx); });
+  }
+
+  function draw() {
+    if (!series) return;
+    var box = $('chart'), W = Math.max(260, Math.round(box.clientWidth || 320)), H = W < 500 ? 240 : 300;
+    var max = series[series.length - 1].total || 1, step = niceStep(max), top = Math.ceil(max / step) * step;
+    var ticks = [], v;
+    for (v = 0; v <= top + step / 2; v += step) ticks.push(v);
+    var longest = 0;
+    ticks.forEach(function (t) { longest = Math.max(longest, axisMoney(t).length); });
+    var L = Math.min(92, 12 + longest * (CFG.lang === 'en' ? 6.6 : 7.6)), R = 12, TOP = 10, B = 40;
+    var w = W - L - R, h = H - TOP - B, n = series.length, slot = w / n, bw = Math.max(2, Math.min(34, slot * 0.7));
+    var Yp = function (x) { return TOP + h - x / top * h; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + T.chartTitle + '">';
+    ticks.forEach(function (t) {
+      var yy = Yp(t).toFixed(1);
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e5e7eb"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (+yy + 4) + '" text-anchor="end">' + axisMoney(t) + '</text>';
+    });
+    var every = n <= 10 ? 1 : n <= 20 ? 5 : 10;
+    series.forEach(function (d, i) {
+      var x = L + slot * i + (slot - bw) / 2, yP = Yp(Math.min(d.paid, d.total)), yT = Yp(d.total);
+      s += '<rect data-part="principal" x="' + x.toFixed(2) + '" y="' + yP.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + (TOP + h - yP).toFixed(2) + '" fill="#111827"/>';
+      s += '<rect data-part="profit" x="' + x.toFixed(2) + '" y="' + yT.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + Math.max(0, yP - yT).toFixed(2) + '" fill="#9ca3af"/>';
+      if (d.y === 1 || d.y % every === 0) {
+        if (!(d.y === 1 && every > 1 && slot * (every - 1) < 18)) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (TOP + h + 16) + '" text-anchor="middle">' + d.y + '</text>';
+      }
+    });
+    s += '<text x="' + (L + w / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + T.axisX + '</text>';
+    series.forEach(function (d, i) {
+      s += '<rect class="hit" data-i="' + i + '" x="' + (L + slot * i).toFixed(2) + '" y="' + TOP + '" width="' + slot.toFixed(2) + '" height="' + h + '"/>';
+    });
+    box.innerHTML = s + '</svg>';
+    show(n - 1);
+  }
+
+  function mascot(state) {
+    if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+  }
+  function doneNow() {
+    clearTimeout(doneTimer);
+    if (render()) mascot('done');
+  }
+  function doneSoon() {
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(function () { if (series) mascot('done'); }, 900);
+  }
+
+  function formatField(id) {
+    var v = parseNum($(id).value);
+    if (v !== null) $(id).value = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2, useGrouping: 'always' }).format(v);
+  }
+
+  ['initial', 'monthly', 'rate', 'years'].forEach(function (id) {
+    var isAmount = id === 'initial' || id === 'monthly';
+    var field = $(id), range = $(id + '-range');
+    field.addEventListener('input', function () {
+      var v = parseNum(field.value, !isAmount);
+      if (v !== null) range.value = v;
+      mascot('working'); render(); doneSoon();
+    });
+    range.addEventListener('input', function () {
+      field.value = isAmount ? intF.format(+range.value) : range.value.replace('.', CFG.decimal);
+      mascot('working'); render(); doneSoon();
+    });
+    range.addEventListener('change', doneSoon);
+    if (isAmount) field.addEventListener('change', function () { formatField(id); doneSoon(); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rate], [data-years]'), function (b) {
+    b.addEventListener('click', function () {
+      var id = b.hasAttribute('data-rate') ? 'rate' : 'years', v = b.getAttribute('data-' + id);
+      $(id).value = id === 'rate' ? (+v).toFixed(1).replace('.', CFG.decimal) : v;
+      $(id + '-range').value = v;
+      doneNow();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-freq]'), function (b) {
+    b.addEventListener('click', function () {
+      freq = b.getAttribute('data-freq');
+      press2('freq', freq);
+      doneNow();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-currency]'), function (b) {
+    b.addEventListener('click', function () {
+      cur = b.getAttribute('data-currency');
+      press2('currency', cur);
+      doneNow();
+    });
+  });
+  function press2(kind, val) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-' + kind + ']'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-' + kind) === val));
+    });
+  }
+
+  function chartPick(ev) {
+    var i = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-i');
+    if (i !== null && i !== undefined && series) show(+i);
+  }
+  $('chart').addEventListener('pointermove', chartPick);
+  $('chart').addEventListener('click', chartPick);
+
+  function defaults() {
+    var d = CFG.defaults;
+    freq = 'monthly'; press2('freq', freq);
+    ['initial', 'monthly'].forEach(function (id) {
+      var r = $(id + '-range');
+      r.min = 0; r.max = CFG.ranges[id][0]; r.step = CFG.ranges[id][1]; r.value = d[id];
+      $(id).value = intF.format(d[id]);
+    });
+    $('rate').value = d.rate.toFixed(1).replace('.', CFG.decimal); $('rate-range').value = d.rate;
+    $('years').value = String(d.years); $('years-range').value = d.years;
+  }
+
+  $('tool-form').addEventListener('submit', function (ev) { ev.preventDefault(); doneNow(); });
+  $('reset-btn').addEventListener('click', function () {
+    clearTimeout(doneTimer);
+    defaults(); render(); mascot('working');
+  });
+
+  var copyBtn = $('copy-result-btn'), copyTimer = null;
+  function copyDone(ok) {
+    copyBtn.textContent = ok ? CFG.copied : CFG.copyFail;
+    copyBtn.classList.toggle('copied', ok);
+    if (ok) { clearTimeout(doneTimer); mascot('done'); }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyBtn.textContent = CFG.copy; copyBtn.classList.remove('copied'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    copyDone(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    if (!lastCopy) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCopy).then(function () { copyDone(true); }, function () { fallbackCopy(lastCopy); });
+    } else { fallbackCopy(lastCopy); }
+  });
+
+  defaults();
+  render();
+  var lastW = $('chart').clientWidth;
+  window.addEventListener('resize', function () {
+    if ($('chart').clientWidth !== lastW) { lastW = $('chart').clientWidth; draw(); }
+  });
+  function bind() { if (window.Mascot) window.Mascot.bindToolForm('#tool-form', { idleDelay: 8000 }); }
+  if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+})();
+</script>
+</body>
+</html>

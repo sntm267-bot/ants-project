@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Interés Compuesto | Simulador de Ahorro Mensual y Gráfico｜ants project</title>
+  <meta name="description" content="Calcula cuánto puede crecer tu dinero con interés compuesto: introduce capital inicial, aporte mensual, tasa anual y años para ver el valor final, los intereses ganados, un gráfico, la tabla año por año y la regla del 72. En € o $.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/compound-interest-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/compound-interest-calculator/">
+  <meta property="og:title" content="Calculadora de Interés Compuesto | Simulador de Ahorro Mensual y Gráfico — ants project">
+  <meta property="og:description" content="Calcula cuánto puede crecer tu dinero con interés compuesto: introduce capital inicial, aporte mensual, tasa anual y años para ver el valor final, los intereses ganados, un gráfico, la tabla año por año y la regla del 72. En € o $.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/compound-interest-calculator/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    [hidden] { display: none !important; }
+    .block { margin-top: 20px; }
+    .block:first-child { margin-top: 0; }
+    .slider { display: block; width: 100%; height: 44px; margin: 2px 0 0; accent-color: var(--accent); }
+    .input-unit { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .input-unit .unit { min-width: 2.6em; font-weight: 700; color: var(--text-muted); }
+    .form-field input[type="text"] { font-variant-numeric: tabular-nums; }
+    .chip-label { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip { appearance: none; min-height: 46px; padding: 6px 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: #ffffff; color: var(--text); font-size: 0.88rem; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .hint { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+    .hint:empty { display: none; }
+    .form-error { margin: 14px 0 0; padding: 10px 14px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.88rem; }
+    .copy-btn { min-height: 44px; }
+    .result-value { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .result-approx { font-size: 0.9rem; color: var(--text-muted); }
+    .result-approx:empty { display: none; }
+    .metrics { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+    .metric { background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; }
+    .metric span { display: block; font-size: 0.76rem; color: var(--text-muted); }
+    .metric strong { display: block; font-size: 1.08rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .metric small { display: block; font-size: 0.78rem; color: var(--text-muted); }
+    .note { margin: 12px 0 0; font-size: 0.8rem; color: var(--text-muted); line-height: 1.6; }
+    .viz-title { margin: 24px 0 8px; font-size: 1rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--text-muted); }
+    .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+    .legend .k-principal { background: #111827; }
+    .legend .k-profit { background: #9ca3af; }
+    .chart { width: 100%; margin-top: 8px; }
+    .chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+    .chart text { font-size: 11px; fill: #6b7280; }
+    .chart .hit { fill: transparent; cursor: pointer; }
+    .chart .hit.active { fill: rgba(17, 24, 39, 0.07); }
+    .readout { min-height: 3.2em; margin: 6px 0 0; padding: 8px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.8rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .table-wrap { max-height: 420px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); -webkit-overflow-scrolling: touch; }
+    .year-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
+    .year-table th, .year-table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .year-table thead th { position: sticky; top: 0; background: var(--bg-subtle); font-size: 0.72rem; white-space: normal; line-height: 1.35; }
+    .year-table th:first-child, .year-table td:first-child { text-align: left; }
+    .year-table td:last-child { font-weight: 700; }
+    .year-table tbody tr:last-child td { border-bottom: 0; }
+    .usage-list { margin: 0; padding-left: 1.4em; }
+    .formula { padding: 10px 12px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-family: ui-monospace, Consolas, monospace; font-size: 0.84rem; overflow-wrap: anywhere; }
+    @media (min-width: 640px) {
+      .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .year-table { font-size: 0.88rem; }
+      .year-table th, .year-table td { padding: 9px 12px; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Calculadora de Interés Compuesto",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/compound-interest-calculator/",
+      "description": "Calcula cuánto puede crecer tu dinero con interés compuesto: introduce capital inicial, aporte mensual, tasa anual y años para ver el valor final, los intereses ganados, un gráfico, la tabla año por año y la regla del 72. En € o $.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuánta diferencia hay entre capitalización mensual y anual?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Con la misma tasa anual nominal, la capitalización mensual crece un poco más. 10.000 € al 6 % durante 20 años se convierten en unos 32.071 € con capitalización anual y en unos 33.102 € con capitalización mensual: algo más de 1.000 € de diferencia. Con aportes también influye el momento en que entra el dinero: 1.000 € más 200 € al mes al 6 % durante 20 años dan unos 91.493 € (anual, tal como se modela aquí) frente a unos 95.718 € (mensual)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué tasa anual es realista para simular?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Depende de dónde pongas el dinero. Para depósitos o cuentas remuneradas suele tener sentido probar con un 1–3 %; para una cartera diversificada de acciones y bonos, con un 4–6 %; y para una cartera sobre todo de acciones a muy largo plazo, con un 6–8 %. Ninguna de esas cifras está garantizada y en bolsa hay años con caídas fuertes. Compara un escenario prudente y otro optimista, y comprueba que tu plan funciona también con el prudente."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo tengo en cuenta los impuestos y la inflación?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Esta calculadora muestra el crecimiento antes de impuestos. En España, las ganancias del ahorro tributan por tramos, aproximadamente entre el 19 % y el 30 %; en México y en otros países las reglas son distintas, así que consulta las de tu país. Para la inflación, resta la inflación esperada a la tasa (por ejemplo, 6 % − 3 % = 3 %) y tendrás una aproximación en dinero de hoy. Con una inflación del 3 % anual, 100.000 € dentro de 20 años comprarán más o menos lo que hoy compran 55.000 €."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Es precisa la regla del 72?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Se acerca mucho con tasas habituales y capitalización anual. Al 6 % la regla dice 12 años y el cálculo exacto da unos 11,9; al 8 % ambos dan unos 9 años. Con tasas muy bajas o muy altas se desvía más, por eso la calculadora muestra también la cifra exacta."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Cambiar idioma">
+        <a href="/ja/tools/compound-interest-calculator/" lang="ja">日本語</a>
+        <a href="/en/tools/compound-interest-calculator/" lang="en">EN</a>
+        <a href="/es/tools/compound-interest-calculator/" lang="es" aria-current="page">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Calculadora de Interés Compuesto</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Calculadora de Interés Compuesto</h1>
+        <p>¿Cuánto tendrás si ahorras un poco cada mes? Mueve los controles y verás cómo crecen tus aportes y tus intereses, año tras año.</p>
+      </header>
+
+      <section class="tool-panel" aria-label="Calculadora de Interés Compuesto">
+        <form id="tool-form" novalidate>
+          <div>
+            <p class="chip-label">Moneda</p>
+            <div class="chip-row">
+              <button type="button" class="chip" data-currency="EUR" aria-pressed="true">€ Euro</button>
+              <button type="button" class="chip" data-currency="USD" aria-pressed="false">$ Dólar / peso</button>
+            </div>
+          </div>
+          <div class="block form-field">
+            <label for="initial">Capital inicial</label>
+            <div class="input-unit"><input id="initial" type="text" inputmode="decimal" autocomplete="off"><span class="unit" data-cur></span></div>
+            <p class="hint" id="initial-hint"></p>
+            <input class="slider" id="initial-range" type="range" aria-label="Capital inicial">
+          </div>
+          <div class="block form-field">
+            <label for="monthly">Aporte mensual</label>
+            <div class="input-unit"><input id="monthly" type="text" inputmode="decimal" autocomplete="off"><span class="unit" data-cur></span></div>
+            <p class="hint" id="monthly-hint"></p>
+            <input class="slider" id="monthly-range" type="range" aria-label="Aporte mensual">
+          </div>
+          <div class="block form-field">
+            <label for="rate">Tasa anual (0,1–15,0 %)</label>
+            <div class="input-unit"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span class="unit">%</span></div>
+            <input class="slider" id="rate-range" type="range" min="0.1" max="15" step="0.1" aria-label="Tasa anual (0,1–15,0 %)">
+            <div class="chip-row">
+              <button type="button" class="chip" data-rate="3">3 %</button>
+              <button type="button" class="chip" data-rate="5">5 %</button>
+              <button type="button" class="chip" data-rate="7">7 %</button>
+            </div>
+          </div>
+          <div class="block form-field">
+            <label for="years">Plazo (1–50 años)</label>
+            <div class="input-unit"><input id="years" type="text" inputmode="numeric" autocomplete="off"><span class="unit">años</span></div>
+            <input class="slider" id="years-range" type="range" min="1" max="50" step="1" aria-label="Plazo (1–50 años)">
+            <div class="chip-row">
+              <button type="button" class="chip" data-years="10">10 años</button>
+              <button type="button" class="chip" data-years="20">20 años</button>
+              <button type="button" class="chip" data-years="30">30 años</button>
+            </div>
+          </div>
+          <div class="block">
+            <p class="chip-label">Frecuencia de capitalización</p>
+            <div class="chip-row">
+              <button type="button" class="chip" data-freq="monthly" aria-pressed="true">Mensual</button>
+              <button type="button" class="chip" data-freq="annual" aria-pressed="false">Anual</button>
+            </div>
+            <p class="hint" id="freq-hint"></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+          <div class="btn-actions">
+            <button type="submit" class="btn btn-primary">Calcular</button>
+            <button type="button" id="reset-btn" class="btn btn-secondary">Restablecer</button>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel" hidden>
+          <div class="result-header">
+            <span class="result-label">Valor final estimado</span>
+            <button type="button" id="copy-result-btn" class="copy-btn">Copiar resultado</button>
+          </div>
+          <div id="result-value" class="result-value">—</div>
+          <div id="result-approx" class="result-approx"></div>
+          <div class="metrics">
+            <div class="metric"><span>Capital + aportes</span><strong id="m-principal"></strong><small id="m-principal-sub"></small></div>
+            <div class="metric"><span>Intereses compuestos ganados</span><strong id="m-profit"></strong><small id="m-profit-sub"></small></div>
+            <div class="metric"><span>Regla del 72 (tiempo para duplicar)</span><strong id="m-72"></strong><small id="m-72-sub"></small></div>
+          </div>
+          <p class="note">Estimación antes de impuestos, comisiones e inflación, suponiendo la misma rentabilidad todos los años. Los resultados reales variarán y no están garantizados.</p>
+
+          <h2 class="viz-title">Evolución del ahorro</h2>
+          <div class="legend"><span><i class="k-principal"></i>Capital + aportes</span><span><i class="k-profit"></i>Intereses ganados</span></div>
+          <div class="chart" id="chart"></div>
+          <p class="readout" id="readout" aria-live="polite"></p>
+
+          <h2 class="viz-title">Tabla año por año</h2>
+          <div class="table-wrap">
+            <table class="year-table">
+              <thead><tr><th scope="col">Año</th><th scope="col">Total aportado</th><th scope="col">Intereses acumulados</th><th scope="col">Saldo total</th></tr></thead>
+              <tbody id="year-rows"></tbody>
+            </table>
+          </div>
+          <p class="note" id="table-unit"></p>
+        </div>
+      </section>
+
+      <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+      <section class="content-section">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>¿Cuánta diferencia hay entre capitalización mensual y anual?</summary>
+            <div class="faq-answer">Con la misma tasa anual nominal, la capitalización mensual crece un poco más. 10.000 € al 6 % durante 20 años se convierten en unos 32.071 € con capitalización anual y en unos 33.102 € con capitalización mensual: algo más de 1.000 € de diferencia. Con aportes también influye el momento en que entra el dinero: 1.000 € más 200 € al mes al 6 % durante 20 años dan unos 91.493 € (anual, tal como se modela aquí) frente a unos 95.718 € (mensual).</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué tasa anual es realista para simular?</summary>
+            <div class="faq-answer">Depende de dónde pongas el dinero. Para depósitos o cuentas remuneradas suele tener sentido probar con un 1–3 %; para una cartera diversificada de acciones y bonos, con un 4–6 %; y para una cartera sobre todo de acciones a muy largo plazo, con un 6–8 %. Ninguna de esas cifras está garantizada y en bolsa hay años con caídas fuertes. Compara un escenario prudente y otro optimista, y comprueba que tu plan funciona también con el prudente.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo tengo en cuenta los impuestos y la inflación?</summary>
+            <div class="faq-answer">Esta calculadora muestra el crecimiento antes de impuestos. En España, las ganancias del ahorro tributan por tramos, aproximadamente entre el 19 % y el 30 %; en México y en otros países las reglas son distintas, así que consulta las de tu país. Para la inflación, resta la inflación esperada a la tasa (por ejemplo, 6 % − 3 % = 3 %) y tendrás una aproximación en dinero de hoy. Con una inflación del 3 % anual, 100.000 € dentro de 20 años comprarán más o menos lo que hoy compran 55.000 €.</div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Es precisa la regla del 72?</summary>
+            <div class="faq-answer">Se acerca mucho con tasas habituales y capitalización anual. Al 6 % la regla dice 12 años y el cálculo exacto da unos 11,9; al 8 % ambos dan unos 9 años. Con tasas muy bajas o muy altas se desvía más, por eso la calculadora muestra también la cifra exacta.</div>
+          </details>
+        </div>
+      </section>
+
+      <section class="content-section">
+        <h2>Cómo usar esta calculadora</h2>
+        <ol class="usage-list"><li>Elige la moneda (€ o $) y escribe tu capital inicial. Si empiezas de cero, pon 0.</li><li>Ajusta el aporte mensual con el control deslizante o escribe la cantidad exacta.</li><li>Elige la tasa anual y el plazo. Los botones de 3 %, 5 %, 7 % y de 10, 20 o 30 años los rellenan con un toque.</li><li>El resultado, el gráfico y la tabla se actualizan mientras escribes. Toca una barra para ver el desglose de ese año.</li><li>Pulsa «Copiar resultado» para pegar las condiciones y el resumen en una nota o un mensaje.</li></ol>
+      </section>
+
+      <section class="content-section">
+        <h2>Fórmula y explicación</h2>
+        <h3>Interés simple e interés compuesto</h3>
+        <p>El interés simple se calcula solo sobre el dinero inicial: 10.000 € al 6 % simple generan 600 € cada año, así que a los 20 años tendrías 22.000 €. El interés compuesto se calcula sobre el dinero inicial más los intereses ya acumulados. Esos mismos 10.000 € al 6 % compuesto anual llegan a unos 32.071 €, unos 10.000 € más. Cuanto más largo es el plazo, mayor es la diferencia.</p>
+        <h3>La fórmula del interés compuesto</h3>
+        <p class="formula">FV = P(1 + r/n)^(nt) + aportes</p>
+        <p>FV es el valor futuro, P el capital inicial, r la tasa anual (0,06 para un 6 %), n las veces que se capitaliza al año y t el número de años. Con un aporte mensual M, la parte de los aportes es:</p>
+        <p class="formula">Mensual: M × ((1 + r/12)^(12t) − 1) ÷ (r/12)<br>Anual: 12M × ((1 + r)^t − 1) ÷ r</p>
+        <p>La versión mensual supone que aportas a final de cada mes. La anual supone que los aportes del año (12M) se suman a final de año y empiezan a generar intereses al año siguiente.</p>
+        <h3>Un ejemplo</h3>
+        <p>Con 1.000 € iniciales, 200 € al mes y un 6 % con capitalización mensual durante 20 años, terminas con unos 95.718 €. Habrás aportado 1.000 € + 200 € × 240 = 49.000 €, así que unos 46.718 € son intereses compuestos.</p>
+        <h3>La regla del 72</h3>
+        <p class="formula">Años para duplicar ≈ 72 ÷ tasa anual (%)</p>
+        <p>Es un atajo para calcular de cabeza: al 3 % el dinero se duplica en unos 24 años, al 6 % en unos 12 y al 8 % en unos 9. Se aplica a un capital que se deja crecer, sin nuevos aportes.</p>
+      </section>
+
+      <section class="content-section">
+        <h2>Herramientas relacionadas</h2>
+        <div class="tool-grid">
+          <a class="tool-card-link" href="/es/tools/discount-tax-calculator/">
+            <span class="tool-card-tag">Compras</span>
+            <h3>Calculadora de Descuentos e IVA</h3>
+            <p>Calcula el precio rebajado y el total con o sin IVA en segundos.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/date-days-calculator/">
+            <span class="tool-card-tag">Fecha y Calendario</span>
+            <h3>Calculadora de Días entre Fechas</h3>
+            <p>Cuenta los días entre dos fechas o suma días, meses y años a una fecha.</p>
+          </a>
+          <a class="tool-card-link" href="/es/tools/electricity-cost-calculator/">
+            <span class="tool-card-tag">Energía y Hogar</span>
+            <h3>Calculadora de Consumo Eléctrico</h3>
+            <p>Calcula lo que gasta cada aparato y descubre cuánto podrías ahorrar al mes.</p>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+(function () {
+  var CFG = {"locale": "es-ES", "currency": "EUR", "symbols": {"EUR": "€", "USD": "$"}, "decimal": ",", "defaults": {"initial": 1000, "monthly": 200, "rate": 6.0, "years": 20}, "ranges": {"initial": [100000, 500], "monthly": [3000, 10]}, "maxInitial": 1000000000.0, "maxMonthly": 10000000.0, "copied": "¡Copiado!", "copyFail": "No se pudo copiar", "t": {"colon": ": ", "errAmount": "Escribe los dos importes con números (pon 0 en el que no vayas a usar).", "errNegative": "Los importes no pueden ser negativos. Escribe 0 o más.", "errTooBig": "Ese importe es demasiado grande. El máximo es 1.000 millones de capital inicial y 10 millones al mes.", "errZero": "Indica un capital inicial o un aporte mensual mayor que 0.", "errRate": "Escribe una tasa anual entre 0,1 % y 15,0 %.", "errYears": "Escribe un número entero de años entre 1 y 50.", "share": "{p} % del saldo final", "about": "Unos {y} años", "exact": "Cálculo exacto al {r} % con esta capitalización: unos {y} años", "tableUnit": "Importes en {c}", "axisX": "Años", "chartTitle": "Evolución del ahorro", "readout": "Año {y}: {total} en total ({paid} aportados + {profit} de intereses)", "freqHint": {"monthly": "Los intereses se suman cada mes, a 1/12 de la tasa anual. Los aportes se hacen a final de mes.", "annual": "Los intereses se suman una vez al año. Los aportes de cada año entran a final de año y empiezan a generar intereses al año siguiente."}, "freqName": {"monthly": "Mensual", "annual": "Anual"}, "copyTitle": "Simulación de interés compuesto", "cInitial": "Capital inicial", "cMonthly": "Aporte mensual", "cRate": "Tasa anual", "cYears": "Plazo", "nYears": "{y} años", "cFreq": "Capitalización", "cFinal": "Valor final estimado", "cPaid": "Capital + aportes", "cProfit": "Intereses ganados", "c72": "Tiempo para duplicar (regla del 72)", "copyNote": "Antes de impuestos, comisiones e inflación."}, "lang": "es", "url": "https://ants-tools.com/es/tools/compound-interest-calculator/", "copy": "Copiar resultado"};
+  var T = CFG.t;
+  var $ = function (id) { return document.getElementById(id); };
+  var freq = 'monthly', cur = CFG.currency, lastCopy = '', series = null, doneTimer = null;
+  var pctF = new Intl.NumberFormat(CFG.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var rateF = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2 });
+  var intF = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 0, useGrouping: 'always' });
+
+  function money(v) {
+    return new Intl.NumberFormat(CFG.locale, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: 'always' }).format(v);
+  }
+  function axisMoney(v) {
+    if (v === 0) return '0';
+    return new Intl.NumberFormat(CFG.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(v);
+  }
+  function man(v) {
+    if (CFG.lang !== 'ja' || !isFinite(v) || v < 10000) return '';
+    var m = Math.round(v / 10000), approx = (m * 10000 !== v) ? '約' : '';
+    var cho = Math.floor(m / 100000000), oku = Math.floor(m % 100000000 / 10000), rest = m % 10000, s = '';
+    if (cho) s += intF.format(cho) + '兆';
+    if (oku) s += intF.format(oku) + '億';
+    if (rest) s += intF.format(rest) + '万';
+    return approx + s + '円';
+  }
+  function fill(s, o) { return s.replace(/\{(\w+)\}/g, function (_, k) { return o[k]; }); }
+
+  function parseNum(v, isRate) {
+    v = String(v || '').replace(/[０-９．，－]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+      .replace(/−/g, '-').replace(/[\s  ¥￥$€%円]/g, '');
+    if (isRate) v = v.replace(',', '.');
+    else if (CFG.lang === 'es') v = v.replace(/\./g, '').replace(',', '.');
+    else v = v.replace(/,/g, '');
+    if (!/^-?(\d+(\.\d*)?|\.\d+)$/.test(v)) return null;
+    return parseFloat(v);
+  }
+
+  function read() {
+    var P = parseNum($('initial').value), M = parseNum($('monthly').value),
+        R = parseNum($('rate').value, true), Y = parseNum($('years').value, true);
+    if (P === null || M === null) return { error: T.errAmount };
+    if (P < 0 || M < 0) return { error: T.errNegative };
+    if (P > CFG.maxInitial || M > CFG.maxMonthly) return { error: T.errTooBig };
+    if (P === 0 && M === 0) return { error: T.errZero };
+    if (R === null || R < 0.1 || R > 15) return { error: T.errRate };
+    if (Y === null || Y < 1 || Y > 50 || Math.floor(Y) !== Y) return { error: T.errYears };
+    return { P: P, M: M, R: R, Y: Y };
+  }
+
+  function balance(c, y) {
+    var r = c.R / 100;
+    if (freq === 'monthly') {
+      var i = r / 12, g = Math.pow(1 + i, 12 * y);
+      return c.P * g + c.M * (g - 1) / i;
+    }
+    var a = Math.pow(1 + r, y);
+    return c.P * a + 12 * c.M * (a - 1) / r;
+  }
+
+  function render() {
+    var c = read();
+    $('initial-hint').textContent = man(parseNum($('initial').value) || 0);
+    $('monthly-hint').textContent = man(parseNum($('monthly').value) || 0);
+    $('freq-hint').textContent = T.freqHint[freq];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cur]'), function (e) { e.textContent = CFG.symbols[cur]; });
+    press('rate', c.error ? parseNum($('rate').value, true) : c.R);
+    press('years', c.error ? parseNum($('years').value, true) : c.Y);
+    if (c.error) {
+      $('form-error').textContent = c.error; $('form-error').hidden = false;
+      $('result-panel').hidden = true; series = null; lastCopy = '';
+      return false;
+    }
+    $('form-error').hidden = true;
+    $('result-panel').hidden = false;
+    var rows = [];
+    for (var y = 1; y <= c.Y; y++) {
+      var total = Math.round(balance(c, y)), paid = Math.round(c.P + 12 * c.M * y);
+      rows.push({ y: y, paid: paid, profit: Math.max(0, total - paid), total: total });
+    }
+    series = rows;
+    var last = rows[rows.length - 1];
+    var share = last.total > 0 ? last.profit / last.total * 100 : 0;
+    var exact = Math.log(2) / (freq === 'monthly' ? 12 * Math.log(1 + c.R / 1200) : Math.log(1 + c.R / 100));
+    var y72 = pctF.format(72 / c.R);
+    $('result-value').textContent = money(last.total);
+    $('result-approx').textContent = man(last.total);
+    $('m-principal').textContent = money(last.paid);
+    $('m-principal-sub').textContent = man(last.paid);
+    $('m-profit').textContent = '+' + money(last.profit);
+    $('m-profit-sub').textContent = fill(T.share, { p: pctF.format(share) });
+    $('m-72').textContent = fill(T.about, { y: y72 });
+    $('m-72-sub').textContent = fill(T.exact, { r: rateF.format(c.R), y: pctF.format(exact) });
+    $('year-rows').innerHTML = rows.map(function (d) {
+      return '<tr><td>' + d.y + '</td><td>' + intF.format(d.paid) + '</td><td>' + intF.format(d.profit) + '</td><td>' + intF.format(d.total) + '</td></tr>';
+    }).join('');
+    $('table-unit').textContent = fill(T.tableUnit, { c: CFG.symbols[cur] });
+    lastCopy = [T.copyTitle,
+      T.cInitial + T.colon + money(c.P),
+      T.cMonthly + T.colon + money(c.M),
+      T.cRate + T.colon + rateF.format(c.R) + '%',
+      T.cYears + T.colon + fill(T.nYears, { y: c.Y }),
+      T.cFreq + T.colon + T.freqName[freq],
+      '---',
+      T.cFinal + T.colon + money(last.total),
+      T.cPaid + T.colon + money(last.paid),
+      T.cProfit + T.colon + money(last.profit) + ' (' + fill(T.share, { p: pctF.format(share) }) + ')',
+      T.c72 + T.colon + fill(T.about, { y: y72 }),
+      T.copyNote,
+      CFG.url].join('\n');
+    draw();
+    return true;
+  }
+
+  function press(kind, val) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-' + kind + ']'), function (b) {
+      b.setAttribute('aria-pressed', String(+b.getAttribute('data-' + kind) === val));
+    });
+  }
+
+  function niceStep(max) {
+    var raw = max / 4, p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), k = raw / p;
+    return (k <= 1 ? 1 : k <= 2 ? 2 : k <= 2.5 ? 2.5 : k <= 5 ? 5 : 10) * p;
+  }
+
+  function show(idx) {
+    var d = series[idx];
+    $('readout').textContent = fill(T.readout, { y: d.y, total: money(d.total), paid: money(d.paid), profit: money(d.profit) });
+    Array.prototype.forEach.call($('chart').querySelectorAll('.hit'), function (h, i) { h.classList.toggle('active', i === idx); });
+  }
+
+  function draw() {
+    if (!series) return;
+    var box = $('chart'), W = Math.max(260, Math.round(box.clientWidth || 320)), H = W < 500 ? 240 : 300;
+    var max = series[series.length - 1].total || 1, step = niceStep(max), top = Math.ceil(max / step) * step;
+    var ticks = [], v;
+    for (v = 0; v <= top + step / 2; v += step) ticks.push(v);
+    var longest = 0;
+    ticks.forEach(function (t) { longest = Math.max(longest, axisMoney(t).length); });
+    var L = Math.min(92, 12 + longest * (CFG.lang === 'en' ? 6.6 : 7.6)), R = 12, TOP = 10, B = 40;
+    var w = W - L - R, h = H - TOP - B, n = series.length, slot = w / n, bw = Math.max(2, Math.min(34, slot * 0.7));
+    var Yp = function (x) { return TOP + h - x / top * h; };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + T.chartTitle + '">';
+    ticks.forEach(function (t) {
+      var yy = Yp(t).toFixed(1);
+      s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#e5e7eb"/>';
+      s += '<text x="' + (L - 6) + '" y="' + (+yy + 4) + '" text-anchor="end">' + axisMoney(t) + '</text>';
+    });
+    var every = n <= 10 ? 1 : n <= 20 ? 5 : 10;
+    series.forEach(function (d, i) {
+      var x = L + slot * i + (slot - bw) / 2, yP = Yp(Math.min(d.paid, d.total)), yT = Yp(d.total);
+      s += '<rect data-part="principal" x="' + x.toFixed(2) + '" y="' + yP.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + (TOP + h - yP).toFixed(2) + '" fill="#111827"/>';
+      s += '<rect data-part="profit" x="' + x.toFixed(2) + '" y="' + yT.toFixed(2) + '" width="' + bw.toFixed(2) + '" height="' + Math.max(0, yP - yT).toFixed(2) + '" fill="#9ca3af"/>';
+      if (d.y === 1 || d.y % every === 0) {
+        if (!(d.y === 1 && every > 1 && slot * (every - 1) < 18)) s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (TOP + h + 16) + '" text-anchor="middle">' + d.y + '</text>';
+      }
+    });
+    s += '<text x="' + (L + w / 2) + '" y="' + (H - 5) + '" text-anchor="middle">' + T.axisX + '</text>';
+    series.forEach(function (d, i) {
+      s += '<rect class="hit" data-i="' + i + '" x="' + (L + slot * i).toFixed(2) + '" y="' + TOP + '" width="' + slot.toFixed(2) + '" height="' + h + '"/>';
+    });
+    box.innerHTML = s + '</svg>';
+    show(n - 1);
+  }
+
+  function mascot(state) {
+    if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+  }
+  function doneNow() {
+    clearTimeout(doneTimer);
+    if (render()) mascot('done');
+  }
+  function doneSoon() {
+    clearTimeout(doneTimer);
+    doneTimer = setTimeout(function () { if (series) mascot('done'); }, 900);
+  }
+
+  function formatField(id) {
+    var v = parseNum($(id).value);
+    if (v !== null) $(id).value = new Intl.NumberFormat(CFG.locale, { maximumFractionDigits: 2, useGrouping: 'always' }).format(v);
+  }
+
+  ['initial', 'monthly', 'rate', 'years'].forEach(function (id) {
+    var isAmount = id === 'initial' || id === 'monthly';
+    var field = $(id), range = $(id + '-range');
+    field.addEventListener('input', function () {
+      var v = parseNum(field.value, !isAmount);
+      if (v !== null) range.value = v;
+      mascot('working'); render(); doneSoon();
+    });
+    range.addEventListener('input', function () {
+      field.value = isAmount ? intF.format(+range.value) : range.value.replace('.', CFG.decimal);
+      mascot('working'); render(); doneSoon();
+    });
+    range.addEventListener('change', doneSoon);
+    if (isAmount) field.addEventListener('change', function () { formatField(id); doneSoon(); });
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-rate], [data-years]'), function (b) {
+    b.addEventListener('click', function () {
+      var id = b.hasAttribute('data-rate') ? 'rate' : 'years', v = b.getAttribute('data-' + id);
+      $(id).value = id === 'rate' ? (+v).toFixed(1).replace('.', CFG.decimal) : v;
+      $(id + '-range').value = v;
+      doneNow();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-freq]'), function (b) {
+    b.addEventListener('click', function () {
+      freq = b.getAttribute('data-freq');
+      press2('freq', freq);
+      doneNow();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-currency]'), function (b) {
+    b.addEventListener('click', function () {
+      cur = b.getAttribute('data-currency');
+      press2('currency', cur);
+      doneNow();
+    });
+  });
+  function press2(kind, val) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-' + kind + ']'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-' + kind) === val));
+    });
+  }
+
+  function chartPick(ev) {
+    var i = ev.target && ev.target.getAttribute && ev.target.getAttribute('data-i');
+    if (i !== null && i !== undefined && series) show(+i);
+  }
+  $('chart').addEventListener('pointermove', chartPick);
+  $('chart').addEventListener('click', chartPick);
+
+  function defaults() {
+    var d = CFG.defaults;
+    freq = 'monthly'; press2('freq', freq);
+    ['initial', 'monthly'].forEach(function (id) {
+      var r = $(id + '-range');
+      r.min = 0; r.max = CFG.ranges[id][0]; r.step = CFG.ranges[id][1]; r.value = d[id];
+      $(id).value = intF.format(d[id]);
+    });
+    $('rate').value = d.rate.toFixed(1).replace('.', CFG.decimal); $('rate-range').value = d.rate;
+    $('years').value = String(d.years); $('years-range').value = d.years;
+  }
+
+  $('tool-form').addEventListener('submit', function (ev) { ev.preventDefault(); doneNow(); });
+  $('reset-btn').addEventListener('click', function () {
+    clearTimeout(doneTimer);
+    defaults(); render(); mascot('working');
+  });
+
+  var copyBtn = $('copy-result-btn'), copyTimer = null;
+  function copyDone(ok) {
+    copyBtn.textContent = ok ? CFG.copied : CFG.copyFail;
+    copyBtn.classList.toggle('copied', ok);
+    if (ok) { clearTimeout(doneTimer); mascot('done'); }
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () { copyBtn.textContent = CFG.copy; copyBtn.classList.remove('copied'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    copyDone(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    if (!lastCopy) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCopy).then(function () { copyDone(true); }, function () { fallbackCopy(lastCopy); });
+    } else { fallbackCopy(lastCopy); }
+  });
+
+  defaults();
+  render();
+  var lastW = $('chart').clientWidth;
+  window.addEventListener('resize', function () {
+    if ($('chart').clientWidth !== lastW) { lastW = $('chart').clientWidth; draw(); }
+  });
+  function bind() { if (window.Mascot) window.Mascot.bindToolForm('#tool-form', { idleDelay: 8000 }); }
+  if (window.Mascot) bind(); else window.addEventListener('DOMContentLoaded', bind);
+})();
+</script>
+</body>
+</html>
