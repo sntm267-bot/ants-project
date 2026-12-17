@@ -155,14 +155,6 @@
               "@type": "Answer",
               "text": "No. Todos los cálculos se ejecutan únicamente en tu navegador; los datos que introduces nunca salen de tu dispositivo."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "¿Por qué puede variar el signo si nací justo en el cambio de mes?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Esta calculadora utiliza los rangos de fechas estándar del zodiaco tropical. Como la hora exacta en que el Sol cambia de signo varía ligeramente cada año, en fechas límite conviene consultar la hora de nacimiento."
-            }
           }
         ]
       }
@@ -195,7 +187,7 @@
 
       <header class="page-header">
         <h1>Calculadora de Fecha de Nacimiento</h1>
-        <p>Introduce tu fecha de nacimiento para descubrir al instante el día de la semana en que naciste, tu edad exacta, cuántos días faltan para tu próximo cumpleaños, tu signo del zodiaco y sus compatibilidades.</p>
+        <p>Tu día de nacimiento, edad y signo en un momento.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -303,15 +295,11 @@
             <summary>¿Se guarda o envía mi fecha de nacimiento a algún servidor?</summary>
             <div class="faq-answer">No. Todos los cálculos se ejecutan únicamente en tu navegador; los datos que introduces nunca salen de tu dispositivo.</div>
           </details>
-          <details class="faq-item">
-            <summary>¿Por qué puede variar el signo si nací justo en el cambio de mes?</summary>
-            <div class="faq-answer">Esta calculadora utiliza los rangos de fechas estándar del zodiaco tropical. Como la hora exacta en que el Sol cambia de signo varía ligeramente cada año, en fechas límite conviene consultar la hora de nacimiento.</div>
-          </details>
         </div>
       </section>
 
       <section class="content-section">
-        <h2>Cómo funciona el cálculo</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Cómo funciona el cálculo</h2></summary><div class="faq-answer">
         <p>
           La herramienta utiliza el calendario gregoriano y la fecha local de tu navegador, teniendo en cuenta con exactitud los años bisiestos (años divisibles entre 4, salvo los fines de siglo no divisibles entre 400).
         </p>
@@ -319,6 +307,7 @@
           <li><strong>Edad exacta y próximo cumpleaños</strong>: Se comparan el año, mes y día actuales con tu fecha de nacimiento para calcular años, meses y días cumplidos, el total de días vividos y cuántos días faltan para tu próximo cumpleaños.</li>
           <li><strong>Signo del zodiaco y compatibilidad</strong>: Tu signo corresponde a los rangos clásicos del zodiaco occidental. Los signos más afines comparten tu elemento (Fuego, Tierra, Aire o Agua), mientras que los signos que requieren más cuidado tienen un ritmo diferente que se equilibra con paciencia y diálogo.</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">

@@ -299,14 +299,6 @@
               "@type": "Answer",
               "text": "Sí. El contador utiliza segmentación Unicode completa, por lo que palabras con tildes (á, é, í, ó, ú), diéresis (ü), la letra ñ y signos propios del español se contabilizan con total precisión sin dividirse en varias palabras."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "¿Es seguro pegar textos privados o borradores?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Totalmente seguro. Todo el conteo y la limpieza de texto se ejecutan exclusivamente dentro de tu navegador (JavaScript) y ningún dato se envía ni se guarda en servidores externos."
-            }
           }
         ]
       }
@@ -339,7 +331,7 @@
 
       <header class="page-header">
         <h1>Contador de Palabras y Caracteres</h1>
-        <p>Cuenta palabras, caracteres (con tildes y ñ), líneas, párrafos, tiempo de lectura y discurso, y límites de redes sociales o SEO en tiempo real.</p>
+        <p>Cuenta palabras y tiempo de lectura.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -456,17 +448,10 @@
 
       <div class="ad-slot-placeholder" aria-hidden="true"></div>
 
-      <section class="content-section">
-        <h2>Cómo usar esta herramienta</h2>
-        <ol>
-          <li><strong>Escribe o pega tu texto</strong>: Al introducir cualquier texto en el cuadro superior, el contador actualiza de inmediato el número de palabras, caracteres, líneas y párrafos.</li>
-          <li><strong>Limpia el formato</strong>: Usa el botón <strong>Limpiar espacios y líneas extra</strong> para eliminar espacios sobrantes al inicio o final de cada línea y reducir saltos vacíos repetidos.</li>
-          <li><strong>Revisa tiempos y límites</strong>: Ajusta la velocidad (Lenta, Normal o Rápida) para calcular cuánto tarda en leerse o decirse en voz alta, y pulsa <strong>Copiar resultado</strong> para guardar el resumen.</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Lógica de conteo y fórmulas</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Lógica de conteo y fórmulas</h2></summary><div class="faq-answer">
         <p>El análisis utiliza reglas Unicode completas para reconocer letras acentuadas (á, é, í, ó, ú, ü), la letra ñ, números y emojis sin errores de división.</p>
         <div class="example-box">
           <strong>Ejemplo: Un texto o discurso de 440 palabras</strong><br>
@@ -478,6 +463,7 @@
           <li><strong>Palabras y párrafos</strong>: Las palabras se identifican mediante secuencias continuas de letras y dígitos Unicode; los párrafos se cuentan como bloques de texto separados por líneas en blanco.</li>
           <li><strong>Velocidad estándar (PPM)</strong>: Se usa 220 palabras por minuto para lectura silenciosa (Lenta 180 / Rápida 270) y 130 palabras por minuto para discurso hablado (Lenta 110 / Rápida 155).</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">
@@ -494,10 +480,6 @@
           <details class="faq-item">
             <summary>¿Cuenta correctamente las tildes, la ñ y los signos ¿ ¡?</summary>
             <div class="faq-answer">Sí. El contador utiliza segmentación Unicode completa, por lo que palabras con tildes (á, é, í, ó, ú), diéresis (ü), la letra ñ y signos propios del español se contabilizan con total precisión sin dividirse en varias palabras.</div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Es seguro pegar textos privados o borradores?</summary>
-            <div class="faq-answer">Totalmente seguro. Todo el conteo y la limpieza de texto se ejecutan exclusivamente dentro de tu navegador (JavaScript) y ningún dato se envía ni se guarda en servidores externos.</div>
           </details>
         </div>
       </section>

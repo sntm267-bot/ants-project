@@ -76,7 +76,7 @@
           "name": "What is a kWh?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "A kilowatt-hour is a unit of energy used. A 1,000-watt (1 kW) appliance running for one hour uses 1 kWh, and a 100-watt device needs ten hours to use the same amount. Your electric bill is mostly the number of kWh multiplied by your rate."
+            "text": "A kilowatt-hour is a unit of energy used. A 1,000-watt (1 kW) appliance running for one hour uses 1 kWh, and a 100-watt device needs ten hours to use the same amount."
           }
         },
         {
@@ -84,7 +84,7 @@
           "name": "What is the cheapest way to heat with electricity in winter?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For warming a whole room, a heat pump is usually much cheaper than a space heater because it moves heat instead of making it, often delivering two to four times as much heat per kWh. Plug-in space heaters give about as much heat as the electricity they use. If you only need to warm yourself, an electric blanket or heated throw uses far less. Very cold weather and poor insulation change the picture."
+            "text": "For warming a whole room, a heat pump is usually much cheaper than a space heater because it moves heat instead of making it, often delivering two to four times as much heat per kWh. Plug-in space heaters give about as much heat as the electricity they use."
           }
         },
         {
@@ -92,15 +92,7 @@
           "name": "How much does standby power cost?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Research from Lawrence Berkeley National Laboratory puts standby power at roughly 5 to 10 percent of home electricity use. A single 1-watt standby draw left on all year is about 8.8 kWh, or roughly $1.49 at $0.17 per kWh. A switched power strip is an easy way to cut it."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why is my actual bill different from this estimate?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "The calculator assumes the appliance draws the wattage you entered the whole time it is on. Many appliances cycle or change power. Bills can also include fixed service charges, tiered or time-of-use rates, taxes and fees."
+            "text": "Research from Lawrence Berkeley National Laboratory puts standby power at roughly 5 to 10 percent of home electricity use. A single 1-watt standby draw left on all year is about 8.8 kWh, or roughly $1.49 at $0.17 per kWh."
           }
         }
       ]
@@ -134,7 +126,7 @@
 
       <header class="page-header">
         <h1>Electricity Cost Calculator</h1>
-        <p>Enter the power draw and daily run time of an appliance to estimate what it costs to run and how many kWh it uses.</p>
+        <p>See what an appliance costs to run.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -182,7 +174,7 @@
               <button type="button" class="chip" data-price="0.25" aria-pressed="false">$0.25</button>
               <button type="button" class="chip" data-price="0.35" aria-pressed="false">$0.35</button>
             </div>
-            <span class="field-hint">$0.17 is a rough U.S. residential average. Your bill shows your real rate.</span>
+            <span class="field-hint">$0.17 is a U.S. average.</span>
           </div>
 
           <div class="btn-actions">
@@ -237,38 +229,28 @@
         <div class="faq-list">
           <details class="faq-item">
             <summary>What is a kWh?</summary>
-            <div class="faq-answer">A kilowatt-hour is a unit of energy used. A 1,000-watt (1 kW) appliance running for one hour uses 1 kWh, and a 100-watt device needs ten hours to use the same amount. Your electric bill is mostly the number of kWh multiplied by your rate.</div>
+            <div class="faq-answer">A kilowatt-hour is a unit of energy used. A 1,000-watt (1 kW) appliance running for one hour uses 1 kWh, and a 100-watt device needs ten hours to use the same amount.</div>
           </details>
           <details class="faq-item">
             <summary>What is the cheapest way to heat with electricity in winter?</summary>
-            <div class="faq-answer">For warming a whole room, a heat pump is usually much cheaper than a space heater because it moves heat instead of making it, often delivering two to four times as much heat per kWh. Plug-in space heaters give about as much heat as the electricity they use. If you only need to warm yourself, an electric blanket or heated throw uses far less. Very cold weather and poor insulation change the picture.</div>
+            <div class="faq-answer">For warming a whole room, a heat pump is usually much cheaper than a space heater because it moves heat instead of making it, often delivering two to four times as much heat per kWh. Plug-in space heaters give about as much heat as the electricity they use.</div>
           </details>
           <details class="faq-item">
             <summary>How much does standby power cost?</summary>
-            <div class="faq-answer">Research from Lawrence Berkeley National Laboratory puts standby power at roughly 5 to 10 percent of home electricity use. A single 1-watt standby draw left on all year is about 8.8 kWh, or roughly $1.49 at $0.17 per kWh. A switched power strip is an easy way to cut it.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Why is my actual bill different from this estimate?</summary>
-            <div class="faq-answer">The calculator assumes the appliance draws the wattage you entered the whole time it is on. Many appliances cycle or change power. Bills can also include fixed service charges, tiered or time-of-use rates, taxes and fees.</div>
+            <div class="faq-answer">Research from Lawrence Berkeley National Laboratory puts standby power at roughly 5 to 10 percent of home electricity use. A single 1-watt standby draw left on all year is about 8.8 kWh, or roughly $1.49 at $0.17 per kWh.</div>
           </details>
         </div>
       </section>
 
-      <section class="content-section">
-        <h2>How to Use This Calculator</h2>
-        <ol>
-          <li><strong>Pick a preset or enter watts</strong>: Tap an appliance to fill in typical values, or type the wattage from the label or manual.</li>
-          <li><strong>Check daily use and your rate</strong>: Enter hours and minutes per day. Replace the default rate with the one on your bill if you know it.</li>
-          <li><strong>Read and compare</strong>: See the cost per hour, day, month and year. Open the comparison to find the savings, and use Copy result to share it.</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Formula & How It Works</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Formula & How It Works</h2></summary><div class="faq-answer">
         <div class="formula-box">Energy (kWh) = Power (W) ÷ 1,000 × Hours<br>Cost ($) = Energy (kWh) × Rate ($ per kWh)</div>
         <p>Example: a 1,500 W space heater used 4 hours a day at $0.17 per kWh costs 1,500 ÷ 1,000 × 4 × 0.17 = <strong>$1.02 per day</strong>. That is $30.60 over 30 days and $372.30 over 365 days.</p>
         <h3>Rated wattage vs. actual average draw</h3>
         <p>The wattage on a label is usually the rated or maximum draw. Thermostat-controlled heaters switch on and off, inverter air conditioners ramp up and down, and refrigerator compressors run only part of the time, so the average can be much lower.</p><p>For a closer number, measure the appliance with a plug-in energy monitor or check the yearly kWh on its EnergyGuide label. Large 240 V equipment such as central air cannot be measured with a standard plug-in meter.</p>
+      </div></details>
       </section>
 
       <section class="content-section">

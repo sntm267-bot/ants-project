@@ -208,14 +208,6 @@
               "@type": "Answer",
               "text": "Dividing 1366 and 768 by their Greatest Common Divisor (2) gives the exact ratio 683:384, which is extremely close to 16:9. Showing both gives you mathematical precision and practical display standards at a glance."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "Is my device or screen information sent to a server?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Screen detection and aspect ratio math happen 100% locally in your browser—nothing is transmitted or logged externally."
-            }
           }
         ]
       }
@@ -248,7 +240,7 @@
 
       <header class="page-header">
         <h1>What Is My Screen Size?</h1>
-        <p>Instantly view your device's screen resolution, live browser viewport, aspect ratio, and Device Pixel Ratio (DPR). Resize your window to watch values update in real time.</p>
+        <p>Check this device’s screen size.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="live-heading">
@@ -285,7 +277,6 @@
         </div>
 
         <h2 class="sub-heading">Custom Resolution &amp; Aspect Ratio Calculator</h2>
-        <p class="sub-lead">Enter any width and height in pixels to get the exact GCD ratio, closest standard aspect ratio, and pixel-area comparison against HD, Full HD, 4K, and mobile.</p>
 
         <form id="custom-form" novalidate>
           <div class="form-grid form-grid--2col">
@@ -371,15 +362,11 @@
             <summary>Why does 1366×768 show both 683:384 and ~16:9?</summary>
             <div class="faq-answer">Dividing 1366 and 768 by their Greatest Common Divisor (2) gives the exact ratio 683:384, which is extremely close to 16:9. Showing both gives you mathematical precision and practical display standards at a glance.</div>
           </details>
-          <details class="faq-item">
-            <summary>Is my device or screen information sent to a server?</summary>
-            <div class="faq-answer">No. Screen detection and aspect ratio math happen 100% locally in your browser—nothing is transmitted or logged externally.</div>
-          </details>
         </div>
       </section>
 
       <section class="content-section">
-        <h2>How Screen Detection &amp; Aspect Ratios Work</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">How Screen Detection &amp; Aspect Ratios Work</h2></summary><div class="faq-answer">
         <p>
           This tool reads your browser's built-in <code>window.screen</code>, <code>window.innerWidth / innerHeight</code>, and <code>window.devicePixelRatio</code> properties in real time.
         </p>
@@ -388,6 +375,7 @@
           <li><strong>GCD Aspect Ratio Formula</strong>: Using Euclid's algorithm, we compute the Greatest Common Divisor (GCD) of width <code>W</code> and height <code>H</code>, then simplify to <code>(W ÷ GCD) : (H ÷ GCD)</code>. For example, 1920 × 1080 divides by 120 to yield <strong>16:9</strong>.</li>
           <li><strong>Closest Standard Ratio</strong>: We compare the decimal ratio <code>W ÷ H</code> against widely used display and video standards (16:9, 16:10, 4:3, 3:2, 1:1, 21:9, 9:16, 9:19.5) to surface the nearest practical match.</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">

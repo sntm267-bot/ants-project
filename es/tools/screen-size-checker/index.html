@@ -208,14 +208,6 @@
               "@type": "Answer",
               "text": "Al dividir 1366 y 768 entre su máximo común divisor (2) se obtiene la proporción exacta 683:384, que es prácticamente igual a 16:9. Mostrar ambos datos combina rigor matemático y referencia práctica."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "¿Se envía la información de mi pantalla a algún servidor?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Tanto la detección de pantalla como los cálculos de relación de aspecto se ejecutan al 100% en tu navegador y nunca se envían al exterior."
-            }
           }
         ]
       }
@@ -248,7 +240,7 @@
 
       <header class="page-header">
         <h1>Tamaño de Pantalla y Relación de Aspecto</h1>
-        <p>Comprueba al instante la resolución de tu dispositivo, el área visible del navegador (Viewport), la relación de aspecto y el DPR. Al cambiar el tamaño de la ventana, los datos se actualizan en tiempo real.</p>
+        <p>Mira el tamaño de pantalla de este dispositivo.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="live-heading">
@@ -285,7 +277,6 @@
         </div>
 
         <h2 class="sub-heading">Calculadora de Resolución y Relación de Aspecto</h2>
-        <p class="sub-lead">Introduce cualquier ancho y alto en píxeles para obtener la proporción exacta por MCD, el estándar más cercano y una comparativa con HD, Full HD, 4K y móvil.</p>
 
         <form id="custom-form" novalidate>
           <div class="form-grid form-grid--2col">
@@ -371,15 +362,11 @@
             <summary>¿Por qué 1366×768 muestra tanto 683:384 como ~16:9?</summary>
             <div class="faq-answer">Al dividir 1366 y 768 entre su máximo común divisor (2) se obtiene la proporción exacta 683:384, que es prácticamente igual a 16:9. Mostrar ambos datos combina rigor matemático y referencia práctica.</div>
           </details>
-          <details class="faq-item">
-            <summary>¿Se envía la información de mi pantalla a algún servidor?</summary>
-            <div class="faq-answer">No. Tanto la detección de pantalla como los cálculos de relación de aspecto se ejecutan al 100% en tu navegador y nunca se envían al exterior.</div>
-          </details>
         </div>
       </section>
 
       <section class="content-section">
-        <h2>Cómo funciona el cálculo y los conceptos clave</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Cómo funciona el cálculo y los conceptos clave</h2></summary><div class="faq-answer">
         <p>
           Esta herramienta consulta en tiempo real las propiedades nativas de tu navegador (<code>window.screen</code>, <code>window.innerWidth / innerHeight</code> y <code>window.devicePixelRatio</code>).
         </p>
@@ -388,6 +375,7 @@
           <li><strong>Fórmula de relación de aspecto (MCD)</strong>: Mediante el algoritmo de Euclides se calcula el Máximo Común Divisor (MCD) entre ancho <code>W</code> y alto <code>H</code>, simplificando a <code>(W ÷ MCD) : (H ÷ MCD)</code>. Por ejemplo, 1920 × 1080 dividido entre 120 da exactamente <strong>16:9</strong>.</li>
           <li><strong>Estándar más cercano</strong>: Se compara el cociente decimal <code>W ÷ H</code> con las proporciones más usadas en monitores, vídeo y móviles (16:9, 16:10, 4:3, 3:2, 1:1, 21:9, 9:16, 9:19.5) para indicar la coincidencia más práctica.</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">

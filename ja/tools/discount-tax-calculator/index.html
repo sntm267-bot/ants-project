@@ -256,14 +256,6 @@
               "@type": "Answer",
               "text": "初期設定では日本の多くの店舗で採用されている「切り捨て」で計算しますが、端数処理の選択メニューから「四捨五入」「切り上げ」に切り替えて確認することもできます。"
             }
-          },
-          {
-            "@type": "Question",
-            "name": "値札の元の価格とセール価格から何%OFFか逆算できますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "はい。上部のタブを「割引率の逆算」に切り替え、元の価格と割引後の価格を入力すると、正確な割引率（%OFF）と安くなった金額をすぐに確認できます。"
-            }
           }
         ]
       }
@@ -296,7 +288,7 @@
 
       <header class="page-header">
         <h1>割引・セール価格計算機</h1>
-        <p>割引率（%OFF）・重ね割引クーポン・消費税（8%・10%）をまとめて計算。元の価格とセール価格から割引率を逆算することもできます。</p>
+        <p>割引後の、税込みの値段がわかります。</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -428,17 +420,10 @@
 
       <div class="ad-slot-placeholder" aria-hidden="true"></div>
 
-      <section class="content-section">
-        <h2>このツールの使い方</h2>
-        <ol>
-          <li><strong>割引＆税込計算</strong>：商品の元の価格を入力し、1つ目の割引率（10%・20%・30%・50%ボタンまたは自由入力）を選びます。レジでの追加クーポンがある場合は「追加割引・クーポン」に%OFFまたは円引きを入力してください。</li>
-          <li><strong>消費税の設定</strong>：標準税率（10%）・軽減税率（8%）・非課税/税込計算（0%）を選び、元の価格が「税抜」か「すでに税込」かを指定して「計算する」を押します。</li>
-          <li><strong>割引率の逆算</strong>：上部の「割引率の逆算」タブに切り替え、元の価格とセール価格を入力すると「何%OFFか」「いくら安くなったか」がすぐわかります。</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>計算式・仕組みの解説</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">計算式・仕組みの解説</h2></summary><div class="faq-answer">
         <p>割引を2回重ねて適用する場合（例：セール20%OFF＋会員クーポンでさらに10%OFF）、2つの割引率を単純に足し算するのではなく、<strong>1回目の割引後の金額に対して2回目の割引を掛け算</strong>して計算します。</p>
         <div class="example-box">
           <strong>具体例：定価 10,000円（税抜）が「20%OFF＋さらに10%OFF」（消費税10%）の場合</strong><br>
@@ -452,6 +437,7 @@
           <li><strong>定額クーポンの場合</strong>：割引後価格 ＝ 元の価格 × (1 − 割引率1 ÷ 100) − クーポン金額</li>
           <li><strong>割引率の逆算式</strong>：割引率（%）＝ (元の価格 − 割引後の価格) ÷ 元の価格 × 100</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">
@@ -468,10 +454,6 @@
           <details class="faq-item">
             <summary>1円未満の端数はどのように処理されますか？</summary>
             <div class="faq-answer">初期設定では日本の多くの店舗で採用されている「切り捨て」で計算しますが、端数処理の選択メニューから「四捨五入」「切り上げ」に切り替えて確認することもできます。</div>
-          </details>
-          <details class="faq-item">
-            <summary>値札の元の価格とセール価格から何%OFFか逆算できますか？</summary>
-            <div class="faq-answer">はい。上部のタブを「割引率の逆算」に切り替え、元の価格と割引後の価格を入力すると、正確な割引率（%OFF）と安くなった金額をすぐに確認できます。</div>
           </details>
         </div>
       </section>

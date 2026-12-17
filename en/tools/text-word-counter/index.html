@@ -302,14 +302,6 @@
               "@type": "Answer",
               "text": "Reading time divides your word count by 225 WPM (the typical adult silent reading speed), while speaking time divides by 130 WPM. You can switch between Slow, Normal, and Fast presets to match your audience."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "Is my text sent to a server or stored anywhere?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Every calculation and cleanup action runs 100% locally inside your browser using JavaScript. Your text never leaves your device, making it safe for private drafts, essays, and work documents."
-            }
           }
         ]
       }
@@ -342,7 +334,7 @@
 
       <header class="page-header">
         <h1>Word &amp; Character Counter</h1>
-        <p>Count words, characters, lines, paragraphs, reading time, speaking time, and social/SEO character limits in real time—100% privately in your browser.</p>
+        <p>Count words and reading time.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -457,17 +449,10 @@
 
       <div class="ad-slot-placeholder" aria-hidden="true"></div>
 
-      <section class="content-section">
-        <h2>How to Use</h2>
-        <ol>
-          <li><strong>Type or Paste</strong>: Enter or paste any text into the editor above. Word count, character count, lines, paragraphs, and platform limit bars update instantly.</li>
-          <li><strong>Clean &amp; Format</strong>: Click <strong>Clean Whitespace &amp; Blank Lines</strong> to strip extra leading/trailing spaces and collapse multiple blank lines in one click.</li>
-          <li><strong>Estimate Delivery Time &amp; Copy</strong>: Toggle Slow, Normal, or Fast pace to check reading and speaking time, then click <strong>Copy Result</strong> to copy a compact stats summary.</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Counting Logic &amp; Formulas</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Counting Logic &amp; Formulas</h2></summary><div class="faq-answer">
         <p>This counter uses Unicode-aware word and grapheme segmentation so contractions (like "don't"), hyphenated words, numbers, accents, and emojis are counted accurately without splitting multi-byte characters.</p>
         <div class="example-box">
           <strong>Example: A 450-word article or speech</strong><br>
@@ -479,6 +464,7 @@
           <li><strong>Words &amp; Paragraphs</strong>: Words match continuous letter/number sequences including internal apostrophes and hyphens. Paragraphs are blocks of non-empty text separated by blank lines.</li>
           <li><strong>WPM Benchmarks</strong>: Standard silent reading is modeled at 225 WPM (Slow 180 / Fast 280), and clear spoken delivery at 130 WPM (Slow 110 / Fast 160).</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">
@@ -495,10 +481,6 @@
           <details class="faq-item">
             <summary>How are reading time and speaking time calculated?</summary>
             <div class="faq-answer">Reading time divides your word count by 225 WPM (the typical adult silent reading speed), while speaking time divides by 130 WPM. You can switch between Slow, Normal, and Fast presets to match your audience.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Is my text sent to a server or stored anywhere?</summary>
-            <div class="faq-answer">No. Every calculation and cleanup action runs 100% locally inside your browser using JavaScript. Your text never leaves your device, making it safe for private drafts, essays, and work documents.</div>
           </details>
         </div>
       </section>

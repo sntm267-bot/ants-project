@@ -385,14 +385,6 @@
               "@type": "Answer",
               "text": "Each group is assigned a multiplier (for example, 1.5x for diners who ordered drinks, 1.0x for standard, and 0.5x for someone who only had an appetizer). The calculator sums all weighted shares and distributes the bill plus tip proportionally so everyone pays a fair share."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "Why round up to the nearest $1 or $5?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Rounding up each person's share to the nearest $1 or $5 makes Venmo, Zelle, or cash payments cleaner and guarantees the person paying the check is never left short by cents or rounding differences. Any small surplus is clearly displayed."
-            }
           }
         ]
       }
@@ -425,7 +417,7 @@
 
       <header class="page-header">
         <h1>Split Bill &amp; Tip Calculator</h1>
-        <p>Split dinner or group bills evenly or with custom ratios (1.5x, 1.0x, 0.5x). Includes one-tap tip presets, $1/$5 rounding, and a ready-to-paste summary for text or group chats.</p>
+        <p>See how much each person pays.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -522,17 +514,10 @@
 
       <div class="ad-slot-placeholder" aria-hidden="true"></div>
 
-      <section class="content-section">
-        <h2>How to Use</h2>
-        <ol>
-          <li><strong>Even Split</strong>: Enter the bill total, adjust the number of people, and tap a tip preset (15%, 18%, 20%, or 25%) or enter any custom tip percentage.</li>
-          <li><strong>Custom Split (Ratios)</strong>: Switch to the <strong>Custom Split</strong> tab when some people ordered drinks or extra dishes. Assign a multiplier such as 1.5x, 1.0x, or 0.5x to each group.</li>
-          <li><strong>Round &amp; Share</strong>: Choose Exact ($0.01), $1, or $5 rounding, then click <strong>Copy Result</strong> to paste a clean breakdown directly into iMessage, SMS, Slack, or WhatsApp.</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Formula &amp; How It Works</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Formula &amp; How It Works</h2></summary><div class="faq-answer">
         <p>First, the calculator adds the selected tip percentage to the bill total. For custom splits, it computes the total weighted shares across all groups and allocates the grand total proportionally before applying your chosen rounding rule.</p>
         <div class="example-box">
           <strong>Example: $120.00 bill + 18% tip ($21.60) = $141.60 total (4 people, Custom Split)</strong><br>
@@ -548,6 +533,7 @@
           <li><strong>Custom Group Share</strong>: Total with Tip × (Group Ratio ÷ Sum of All Group Shares)</li>
           <li><strong>Rounding Up Protection</strong>: Choosing "Round up" with $1 or $5 increments ensures the host who paid the tab never comes up short, while displaying any extra change transparently.</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">
@@ -564,10 +550,6 @@
           <details class="faq-item">
             <summary>How does Custom Split (Ratios) work when some people had drinks and others didn't?</summary>
             <div class="faq-answer">Each group is assigned a multiplier (for example, 1.5x for diners who ordered drinks, 1.0x for standard, and 0.5x for someone who only had an appetizer). The calculator sums all weighted shares and distributes the bill plus tip proportionally so everyone pays a fair share.</div>
-          </details>
-          <details class="faq-item">
-            <summary>Why round up to the nearest $1 or $5?</summary>
-            <div class="faq-answer">Rounding up each person's share to the nearest $1 or $5 makes Venmo, Zelle, or cash payments cleaner and guarantees the person paying the check is never left short by cents or rounding differences. Any small surplus is clearly displayed.</div>
           </details>
         </div>
       </section>

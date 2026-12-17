@@ -84,7 +84,7 @@
           "name": "Does “30 days from now” in a contract include today?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The common convention is to leave out the day the clock starts, so the next day is day 1. Thirty days after December 15, 2026 is January 14, 2027. If you count the starting day as day 1, you land on January 13, 2027. A contract may define its own counting rule, and its wording takes priority, so check important deadlines with the document or a professional."
+            "text": "Usually the start day is not counted, so 30 days after December 15, 2026 is January 14, 2027. If your contract says otherwise, the contract wins."
           }
         },
         {
@@ -92,15 +92,7 @@
           "name": "How are business days counted without weekends and holidays?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "This tool counts Monday to Friday and skips only Saturdays and Sundays. Public holidays and company closures are not included, so if a holiday falls inside your range, add one more business day for each. For example, 5 business days after Tuesday, December 15, 2026 is Tuesday, December 22, 2026."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What happens when I add one month to the 31st or to February?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "If the target month does not have that day, the result is the last day of the month. One month after January 31 is February 28 (February 29 in a leap year), and one year after February 29 is February 28 of the next year."
+            "text": "This tool counts Monday to Friday and skips only Saturdays and Sundays. Public holidays and company closures are not included, so if a holiday falls inside your range, add one more business day for each."
           }
         }
       ]
@@ -134,7 +126,7 @@
 
       <header class="page-header">
         <h1>Date &amp; Days Calculator</h1>
-        <p>Find how many days lie between two dates, or what date it will be in 30 days, 90 days or 5 business days. The weekday is shown with every result.</p>
+        <p>Count days between dates, or find a future date.</p>
       </header>
 
       <section class="tool-panel" aria-label="Date &amp; Days Calculator">
@@ -154,7 +146,6 @@
               <button type="button" class="chip" data-today="end">Today</button>
             </div>
             <label class="check" for="inc"><input id="inc" type="checkbox"><span>Include the end date (count both days)</span></label>
-            <p class="hint">Unchecked: the day after the start date is day 1. Checked: the start date and the end date are both counted, which adds one day.</p>
           </div>
 
           <div id="panel-b" class="block" hidden>
@@ -204,26 +195,19 @@
           </details>
           <details class="faq-item">
             <summary>Does “30 days from now” in a contract include today?</summary>
-            <div class="faq-answer">The common convention is to leave out the day the clock starts, so the next day is day 1. Thirty days after December 15, 2026 is January 14, 2027. If you count the starting day as day 1, you land on January 13, 2027. A contract may define its own counting rule, and its wording takes priority, so check important deadlines with the document or a professional.</div>
+            <div class="faq-answer">Usually the start day is not counted, so 30 days after December 15, 2026 is January 14, 2027. If your contract says otherwise, the contract wins.</div>
           </details>
           <details class="faq-item">
             <summary>How are business days counted without weekends and holidays?</summary>
-            <div class="faq-answer">This tool counts Monday to Friday and skips only Saturdays and Sundays. Public holidays and company closures are not included, so if a holiday falls inside your range, add one more business day for each. For example, 5 business days after Tuesday, December 15, 2026 is Tuesday, December 22, 2026.</div>
-          </details>
-          <details class="faq-item">
-            <summary>What happens when I add one month to the 31st or to February?</summary>
-            <div class="faq-answer">If the target month does not have that day, the result is the last day of the month. One month after January 31 is February 28 (February 29 in a leap year), and one year after February 29 is February 28 of the next year.</div>
+            <div class="faq-answer">This tool counts Monday to Friday and skips only Saturdays and Sundays. Public holidays and company closures are not included, so if a holiday falls inside your range, add one more business day for each.</div>
           </details>
         </div>
       </section>
 
-      <section class="content-section">
-        <h2>How to use this tool</h2>
-        <ol class="usage-list"><li>Pick a tab at the top: “Days between dates” or “Add / subtract days”.</li><li>Enter your dates. The “Today” button fills in today’s date.</li><li>Press “Calculate” to see the result. The quick buttons such as “In 30 days” calculate right away.</li><li>Press “Copy result” to paste the summary into your calendar, an email or a note.</li></ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Formula &amp; How It Works</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Formula &amp; How It Works</h2></summary><div class="faq-answer">
         <h3>How the days are counted</h3>
         <p>Each date is converted to a running day number and the two numbers are subtracted. For example, December 15, 2026 to March 15, 2027 is 16 days left in December + 31 in January + 28 in February + 15 in March = 90 days (12 weeks and 6 days). The years-months-days breakdown adds whole months to the start date and reports the days that are left over.</p>
         <h3>Leap years</h3>
@@ -234,6 +218,7 @@
         <p>Adding months moves to the same day of a later month. If that day does not exist, the result is the last day of that month. January 31, 2027 plus 1 month is February 28, 2027 (February 29 in 2028), and February 29, 2028 plus 1 year is February 28, 2029. This is how 30-day months, 31-day months and February are handled.</p>
         <h3>Business days</h3>
         <p>Business days are Monday to Friday. Only Saturdays and Sundays are skipped; public holidays and company closures are not. Five business days after Tuesday, December 15, 2026 is Tuesday, December 22, 2026 (Wed, Thu, Fri, Mon, Tue).</p>
+      </div></details>
       </section>
 
       <section class="content-section">

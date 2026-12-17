@@ -155,14 +155,6 @@
               "@type": "Answer",
               "text": "No. All date math runs locally inside your web browser—nothing you enter is ever sent to or saved on a server."
             }
-          },
-          {
-            "@type": "Question",
-            "name": "Why might my zodiac sign differ by a day if I was born on a cusp?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "This tool uses standard tropical zodiac calendar date ranges. Because the Sun's exact transition time shifts slightly each year, people born right on a boundary date may check an ephemeris with their birth time for astrological precision."
-            }
           }
         ]
       }
@@ -195,7 +187,7 @@
 
       <header class="page-header">
         <h1>Birthday Calculator</h1>
-        <p>Enter your date of birth to instantly see the day of the week you were born, your exact age, days until your next birthday, zodiac sign, and compatibility insights.</p>
+        <p>See your birth weekday, age and zodiac signs.</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -303,15 +295,11 @@
             <summary>Does this tool store or transmit my birth date?</summary>
             <div class="faq-answer">No. All date math runs locally inside your web browser—nothing you enter is ever sent to or saved on a server.</div>
           </details>
-          <details class="faq-item">
-            <summary>Why might my zodiac sign differ by a day if I was born on a cusp?</summary>
-            <div class="faq-answer">This tool uses standard tropical zodiac calendar date ranges. Because the Sun's exact transition time shifts slightly each year, people born right on a boundary date may check an ephemeris with their birth time for astrological precision.</div>
-          </details>
         </div>
       </section>
 
       <section class="content-section">
-        <h2>How the Calculation Works</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">How the Calculation Works</h2></summary><div class="faq-answer">
         <p>
           All dates are computed using your browser's local calendar on the Gregorian system, accounting for leap years (years divisible by 4, excluding century years not divisible by 400).
         </p>
@@ -319,6 +307,7 @@
           <li><strong>Exact Age &amp; Birthday Countdown</strong>: We compare today's calendar year, month, and day against your birth date to derive exact completed years, months, and days, plus total elapsed days and remaining days until your next birthday.</li>
           <li><strong>Zodiac Sign &amp; Compatibility</strong>: Your sign is mapped from standard Western tropical zodiac date spans. Compatibility highlights signs that share your astrological element (Fire, Earth, Air, or Water) as natural allies, and highlights squared signs where differing rhythms call for mutual patience.</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">

@@ -208,14 +208,6 @@
               "@type": "Answer",
               "text": "最大公約数で割った厳密な整数比（1366×768なら 683:384）とあわせて、実務で使いやすい「最も近い標準アスペクト比（約 16:9）」の両方をわかりやすく表示します。"
             }
-          },
-          {
-            "@type": "Question",
-            "name": "検出した画面サイズ情報が外部に送信されることはありますか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "いいえ。画面解像度やViewportの取得および比率計算はすべてお使いのブラウザ内だけで行われ、外部サーバーへ送信・保存されることはありません。"
-            }
           }
         ]
       }
@@ -248,7 +240,7 @@
 
       <header class="page-header">
         <h1>画面サイズ・アスペクト比チェッカー</h1>
-        <p>いま開いている端末の画面解像度・ブラウザ表示領域（Viewport）・縦横比・DPRを自動で表示します。ウィンドウサイズを変えるとリアルタイムで更新されます。</p>
+        <p>この端末の画面サイズがわかります。</p>
       </header>
 
       <!-- 自動検出エリア -->
@@ -287,7 +279,6 @@
 
         <!-- カスタム解像度・アスペクト比計算機 -->
         <h2 class="sub-heading">カスタム解像度・アスペクト比計算機</h2>
-        <p class="sub-lead">任意の横幅と縦幅（px）を入力すると、最大公約数による正確な比率・最も近い標準比率・定番画面サイズとの比較を算出します。</p>
 
         <form id="custom-form" novalidate>
           <div class="form-grid form-grid--2col">
@@ -373,15 +364,11 @@
             <summary>1366×768 のように割り切れない解像度の比率はどう表示されますか？</summary>
             <div class="faq-answer">最大公約数で割った厳密な整数比（1366×768なら 683:384）とあわせて、実務で使いやすい「最も近い標準アスペクト比（約 16:9）」の両方をわかりやすく表示します。</div>
           </details>
-          <details class="faq-item">
-            <summary>検出した画面サイズ情報が外部に送信されることはありますか？</summary>
-            <div class="faq-answer">いいえ。画面解像度やViewportの取得および比率計算はすべてお使いのブラウザ内だけで行われ、外部サーバーへ送信・保存されることはありません。</div>
-          </details>
         </div>
       </section>
 
       <section class="content-section">
-        <h2>計算式・仕組みの解説</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">計算式・仕組みの解説</h2></summary><div class="faq-answer">
         <p>
           このツールはブラウザ標準の <code>window.screen</code>・<code>window.innerWidth / innerHeight</code>・<code>window.devicePixelRatio</code> を使って現在の表示環境をリアルタイムに読み取っています。
         </p>
@@ -390,6 +377,7 @@
           <li><strong>アスペクト比の計算式</strong>：横幅 <code>W</code> と縦幅 <code>H</code> の最大公約数（GCD）をユークリッドの互除法で求め、<code>(W ÷ GCD) : (H ÷ GCD)</code> で最も簡単な整数比を算出します（例：1920×1080 は最大公約数 120 で割って <strong>16:9</strong>）。</li>
           <li><strong>最も近い標準比率</strong>：動画やデザインでよく使われる標準比率（16:9、16:10、4:3、3:2、1:1、21:9、9:16、9:19.5 など）と小数の縦横比を比較し、誤差が最小のものを自動判定します。</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">

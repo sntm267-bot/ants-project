@@ -282,14 +282,6 @@
               "@type": "Answer",
               "text": "Xの仕様に合わせて、日本語などの全角文字を2ポイント、半角英数字や半角記号を1ポイントとしてカウントし、合計280ポイント（全角140文字相当）を上限として判定しています。"
             }
-          },
-          {
-            "@type": "Question",
-            "name": "入力した文章が外部サーバーに送信されたり保存されたりしませんか？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "一切送信・保存されません。すべてのカウントや整形処理はお使いのブラウザ内（JavaScript）だけで完結するため、下書き中の原稿や社内文書、エントリーシートなどでも安心してご利用いただけます。"
-            }
           }
         ]
       }
@@ -322,7 +314,7 @@
 
       <header class="page-header">
         <h1>文字数カウント＆読了時間チェッカー</h1>
-        <p>文章を入力・貼り付けするだけで、文字数・400字詰め原稿用紙換算・読了時間・スピーチ時間・SNS文字数制限をリアルタイムで計測します。</p>
+        <p>文字数と読む時間がわかります。</p>
       </header>
 
       <section class="tool-panel" aria-labelledby="tool-form-title">
@@ -447,17 +439,10 @@
 
       <div class="ad-slot-placeholder" aria-hidden="true"></div>
 
-      <section class="content-section">
-        <h2>このツールの使い方</h2>
-        <ol>
-          <li><strong>文章を入力・貼り付け</strong>：上の入力欄に文章を書き込むか、レポート・SNS投稿・スピーチ原稿などを貼り付けると、瞬時に文字数や原稿用紙枚数が更新されます。</li>
-          <li><strong>文章の整形とコピー</strong>：余分な空行や行末のスペースが気になるときは「余分な空行・空白を整理」ボタンを押すと一括できれいに整えられます。</li>
-          <li><strong>読了時間・SNS制限を確認</strong>：速度ボタン（遅い・普通・速い）で読む時間や話す時間を調整でき、XやSEO文字数上限を超えるとバーが赤色に変わってお知らせします。「結果をコピー」で計測サマリーもワンクリック保存できます。</li>
-        </ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>計算ロジック・カウント基準の解説</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">計算ロジック・カウント基準の解説</h2></summary><div class="faq-answer">
         <p>本ツールでは、絵文字や結合文字も1文字として正しく数えられるようUnicode基準でカウントしています。各指標の計算基準は以下のとおりです。</p>
         <div class="example-box">
           <strong>具体例：空白・改行なしの本文が 1,200文字 の場合</strong><br>
@@ -470,6 +455,7 @@
           <li><strong>読了時間・スピーチ時間</strong>：日本語の平均的な黙読速度（約500文字/分）と、聞き取りやすいスピーチ速度（約300文字/分）を標準値とし、空白・改行を除いた文字数から秒単位で算出しています。</li>
           <li><strong>X（旧Twitter）の全角・半角換算</strong>：半角英数字・記号（ASCII）は重み1、日本語のひらがな・カタカナ・漢字などの全角文字は重み2として計算し、上限280（全角140文字相当）に対する割合を表示します。</li>
         </ul>
+      </div></details>
       </section>
 
       <section class="content-section">
@@ -486,10 +472,6 @@
           <details class="faq-item">
             <summary>X（旧Twitter）の日本語140文字制限はどのように計算していますか？</summary>
             <div class="faq-answer">Xの仕様に合わせて、日本語などの全角文字を2ポイント、半角英数字や半角記号を1ポイントとしてカウントし、合計280ポイント（全角140文字相当）を上限として判定しています。</div>
-          </details>
-          <details class="faq-item">
-            <summary>入力した文章が外部サーバーに送信されたり保存されたりしませんか？</summary>
-            <div class="faq-answer">一切送信・保存されません。すべてのカウントや整形処理はお使いのブラウザ内（JavaScript）だけで完結するため、下書き中の原稿や社内文書、エントリーシートなどでも安心してご利用いただけます。</div>
           </details>
         </div>
       </section>

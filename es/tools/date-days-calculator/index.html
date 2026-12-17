@@ -84,7 +84,7 @@
           "name": "¿Los «30 días» de un contrato incluyen el día de hoy?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Lo más habitual es no contar el día en que empieza el plazo, de modo que el día siguiente es el día 1. Treinta días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si cuentas el día de partida como día 1, llegas al 13 de enero de 2027. Un contrato puede fijar su propia forma de contar y su redacción tiene prioridad, así que confirma los plazos importantes con el documento o con un profesional."
+            "text": "Lo habitual es no contar el día inicial: 30 días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si tu contrato dice otra cosa, manda el contrato."
           }
         },
         {
@@ -92,15 +92,7 @@
           "name": "¿Cómo se cuentan los días hábiles sin fines de semana ni festivos?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno. Por ejemplo, 5 días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "¿Qué pasa si sumo un mes al día 31 o a febrero?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Si el mes de destino no tiene ese día, el resultado es el último día del mes. Un mes después del 31 de enero es el 28 de febrero (29 en año bisiesto), y un año después del 29 de febrero es el 28 de febrero del año siguiente."
+            "text": "Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno."
           }
         }
       ]
@@ -134,7 +126,7 @@
 
       <header class="page-header">
         <h1>Calculadora de Días entre Fechas</h1>
-        <p>Descubre cuántos días hay entre dos fechas o qué fecha será dentro de 30 días, 90 días o 5 días hábiles. Cada resultado muestra el día de la semana.</p>
+        <p>Cuenta días entre fechas o calcula una fecha futura.</p>
       </header>
 
       <section class="tool-panel" aria-label="Calculadora de Días entre Fechas">
@@ -154,7 +146,6 @@
               <button type="button" class="chip" data-today="end">Hoy</button>
             </div>
             <label class="check" for="inc"><input id="inc" type="checkbox"><span>Incluir la fecha final (contar ambos días)</span></label>
-            <p class="hint">Sin marcar: el día siguiente a la fecha de inicio es el día 1. Marcado: se cuentan tanto la fecha de inicio como la final, lo que suma un día.</p>
           </div>
 
           <div id="panel-b" class="block" hidden>
@@ -204,26 +195,19 @@
           </details>
           <details class="faq-item">
             <summary>¿Los «30 días» de un contrato incluyen el día de hoy?</summary>
-            <div class="faq-answer">Lo más habitual es no contar el día en que empieza el plazo, de modo que el día siguiente es el día 1. Treinta días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si cuentas el día de partida como día 1, llegas al 13 de enero de 2027. Un contrato puede fijar su propia forma de contar y su redacción tiene prioridad, así que confirma los plazos importantes con el documento o con un profesional.</div>
+            <div class="faq-answer">Lo habitual es no contar el día inicial: 30 días después del 15 de diciembre de 2026 es el 14 de enero de 2027. Si tu contrato dice otra cosa, manda el contrato.</div>
           </details>
           <details class="faq-item">
             <summary>¿Cómo se cuentan los días hábiles sin fines de semana ni festivos?</summary>
-            <div class="faq-answer">Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno. Por ejemplo, 5 días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026.</div>
-          </details>
-          <details class="faq-item">
-            <summary>¿Qué pasa si sumo un mes al día 31 o a febrero?</summary>
-            <div class="faq-answer">Si el mes de destino no tiene ese día, el resultado es el último día del mes. Un mes después del 31 de enero es el 28 de febrero (29 en año bisiesto), y un año después del 29 de febrero es el 28 de febrero del año siguiente.</div>
+            <div class="faq-answer">Esta herramienta cuenta de lunes a viernes y omite solo sábados y domingos. Los festivos y los cierres de empresa no están incluidos, así que si hay un festivo dentro del plazo, suma un día hábil más por cada uno.</div>
           </details>
         </div>
       </section>
 
-      <section class="content-section">
-        <h2>Cómo usar esta herramienta</h2>
-        <ol class="usage-list"><li>Elige una pestaña arriba: «Días entre fechas» o «Sumar o restar días».</li><li>Introduce las fechas. El botón «Hoy» pone la fecha de hoy.</li><li>Pulsa «Calcular» para ver el resultado. Los atajos como «En 30 días» calculan al instante.</li><li>Pulsa «Copiar resultado» para pegar el resumen en tu agenda, un correo o una nota.</li></ol>
-      </section>
+      
 
       <section class="content-section">
-        <h2>Fórmula y explicación</h2>
+        <details class="faq-item"><summary><h2 style="display:inline;margin:0;font-size:inherit;">Fórmula y explicación</h2></summary><div class="faq-answer">
         <h3>Cómo se cuentan los días</h3>
         <p>Cada fecha se convierte en un número de día correlativo y se restan ambos números. Por ejemplo, del 15 de diciembre de 2026 al 15 de marzo de 2027 hay 16 días que quedan de diciembre + 31 de enero + 28 de febrero + 15 de marzo = 90 días (12 semanas y 6 días). El desglose en años, meses y días suma meses completos a la fecha de inicio e indica los días que sobran.</p>
         <h3>Años bisiestos</h3>
@@ -234,6 +218,7 @@
         <p>Al sumar meses se pasa al mismo día de un mes posterior. Si ese día no existe, el resultado es el último día de ese mes. El 31 de enero de 2027 más 1 mes es el 28 de febrero de 2027 (el 29 de febrero en 2028), y el 29 de febrero de 2028 más 1 año es el 28 de febrero de 2029. Así se resuelven los meses de 30 días, los de 31 y febrero.</p>
         <h3>Días hábiles</h3>
         <p>Los días hábiles son de lunes a viernes. Solo se omiten los sábados y domingos; los festivos y los cierres de empresa no se descuentan. Cinco días hábiles después del martes 15 de diciembre de 2026 es el martes 22 de diciembre de 2026 (miércoles, jueves, viernes, lunes y martes).</p>
+      </div></details>
       </section>
 
       <section class="content-section">
