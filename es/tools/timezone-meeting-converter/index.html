@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conversor de Huso Horario | Reloj Mundial y Reuniones｜ants project</title>
+  <meta name="description" content="Compara la hora actual o la de una reunión en hasta 4 ciudades, como Madrid, Ciudad de México y Buenos Aires. Mueve un control y verás todas las horas. Con horario de verano automático. Gratis y sin registro.">
+  <link rel="canonical" href="https://ants-tools.com/es/tools/timezone-meeting-converter/">
+  <link rel="alternate" hreflang="ja" href="https://ants-tools.com/ja/tools/timezone-meeting-converter/">
+  <link rel="alternate" hreflang="en" href="https://ants-tools.com/en/tools/timezone-meeting-converter/">
+  <link rel="alternate" hreflang="es" href="https://ants-tools.com/es/tools/timezone-meeting-converter/">
+  <link rel="alternate" hreflang="x-default" href="https://ants-tools.com/en/tools/timezone-meeting-converter/">
+  <meta property="og:title" content="Conversor de Huso Horario | Reloj Mundial y Reuniones — ants project">
+  <meta property="og:description" content="Compara la hora actual o la de una reunión en hasta 4 ciudades, como Madrid, Ciudad de México y Buenos Aires. Mueve un control y verás todas las horas. Con horario de verano automático. Gratis y sin registro.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ants-tools.com/es/tools/timezone-meeting-converter/">
+  <meta property="og:site_name" content="ants project">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/common.css">
+  <link rel="stylesheet" href="/assets/mascot.css">
+  <style>
+    [hidden] { display: none !important; }
+    .page-header { margin-bottom: 12px; }
+    .page-header h1 { font-size: clamp(1.15rem, 3.4vw, 1.45rem); margin: 0; }
+    .tool-panel { padding: 14px; margin-bottom: 0; }
+    .tz-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: 8px; }
+    .tz-top input { width: 100%; min-width: 0; height: 48px; padding: 6px 8px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; color: var(--text); font: inherit; font-size: 16px; }
+    .tz-top input:focus { outline: none; border-color: var(--accent); }
+    .tz-top .btn { min-height: 48px; padding: 6px 14px; }
+    .tz-slider { display: block; width: 100%; height: 48px; margin: 6px 0 0; accent-color: var(--accent); cursor: pointer; }
+    .tz-ticks { display: flex; justify-content: space-between; padding: 0 4px; margin-top: -8px; font-size: 0.68rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .tz-error { margin: 10px 0 0; padding: 8px 12px; border: 1px solid #f5c2c2; border-radius: var(--radius-sm); background: #fdf2f2; color: #9b1c1c; font-size: 0.84rem; }
+    .tz-list { display: grid; gap: 10px; margin-top: 14px; }
+    .tz-card { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px 8px; background: #fff; }
+    .tz-card.is-base { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .tz-head { display: flex; align-items: center; gap: 6px; }
+    .tz-head select { flex: 1; min-width: 0; height: 46px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 700; text-overflow: ellipsis; cursor: pointer; }
+    .tz-head select:hover, .tz-head select:focus { border-color: var(--border-strong); outline: none; background: #fff; }
+    .tz-icon { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #fff; color: var(--text); font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer; }
+    .tz-icon:hover { border-color: var(--accent); }
+    .tz-base { flex: none; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.7rem; font-weight: 700; }
+    .tz-main { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; padding: 0 8px; }
+    .tz-time { font-size: clamp(2.6rem, 12vw, 3.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tz-time small { font-size: 0.34em; font-weight: 700; letter-spacing: 0; margin-left: 0.3em; }
+    .tz-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; margin-left: auto; }
+    .tz-date { font-size: 0.82rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .tz-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    .tz-badge { padding: 1px 7px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; font-size: 0.72rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .tz-badge.day { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .tz-badge.dst { color: var(--text-muted); font-size: 0.62rem; }
+    .tz-bar { position: relative; display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; height: 14px; margin-top: 10px; }
+    .tz-bar i { border-radius: 2px; }
+    .h-work { background: var(--accent); }
+    .h-off { background: var(--border-strong); }
+    .h-night { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--border); }
+    .tz-mark { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; border-radius: 3px; background: var(--accent); outline: 1.5px solid #fff; pointer-events: none; }
+    .tz-scale { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 3px; font-size: 0.64rem; line-height: 1.2; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+    .tz-add { width: 100%; min-height: 46px; margin-top: 10px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md); background: transparent; color: var(--text-muted); font: inherit; font-weight: 700; cursor: pointer; }
+    .tz-add:hover { color: var(--text); border-color: var(--accent); }
+    .tz-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .tz-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 0.68rem; color: var(--text-muted); }
+    .tz-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .tz-legend i { width: 12px; height: 10px; border-radius: 2px; }
+    .tz-hc { display: inline-flex; padding: 3px; border: 1px solid var(--border); border-radius: 999px; background: var(--bg-subtle); }
+    .tz-hc button { min-width: 48px; min-height: 38px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--text-muted); font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .tz-hc button[aria-pressed="true"] { background: #fff; border-color: var(--border-strong); color: var(--accent); }
+    .result-panel { margin-top: 12px; padding: 12px; display: grid; gap: 10px; }
+    .result-value.tz-summary { font-size: 0.84rem; font-weight: 600; line-height: 1.6; font-variant-numeric: tabular-nums; }
+    .result-panel .copy-btn { min-height: 48px; width: 100%; background: var(--accent); border-color: var(--accent); color: #fff; font-size: 0.95rem; }
+    .result-panel .copy-btn:hover { background: var(--accent-hover); color: #fff; }
+    .result-panel .copy-btn.copied { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .result-panel .copy-btn:disabled { opacity: 0.4; cursor: default; }
+    .tz-seo { margin-top: 72px; }
+    .tz-seo .content-section { padding: 16px; margin-bottom: 12px; }
+    .tz-seo .content-section h2 { font-size: 1rem; }
+    .tz-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 32px; cursor: pointer; list-style: none; }
+    .tz-fold > summary::-webkit-details-marker { display: none; }
+    .tz-fold > summary::after { content: "+"; font-size: 1.1rem; }
+    .tz-fold[open] > summary::after { content: "−"; }
+    .tz-fold > summary h2.tz-h { margin: 0; padding: 0; border: 0; }
+    .tz-fold .tz-body { padding-top: 12px; font-size: 0.9rem; color: var(--text-muted); }
+    .tz-seo .tool-grid { margin-bottom: 0; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Conversor de huso horario",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "es",
+      "url": "https://ants-tools.com/es/tools/timezone-meeting-converter/",
+      "description": "Compara la hora actual o la de una reunión en hasta 4 ciudades, como Madrid, Ciudad de México y Buenos Aires. Mueve un control y verás todas las horas. Con horario de verano automático. Gratis y sin registro.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "EUR"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuántas horas de diferencia hay entre España y México?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Entre Madrid y Ciudad de México hay 7 horas en invierno y 8 horas durante el horario de verano europeo, con Madrid por delante. Ciudad de México dejó de aplicar el horario de verano en octubre de 2022."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuántas horas de diferencia hay entre España y Argentina?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Entre Madrid y Buenos Aires hay 4 horas en invierno y 5 horas durante el horario de verano europeo, con Madrid por delante. Argentina no cambia la hora actualmente."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cuándo se cambia la hora en España?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "En España y en el resto de la Unión Europea, el horario de verano empieza el último domingo de marzo (se adelanta una hora) y termina el último domingo de octubre (se atrasa una hora)."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/es/" aria-label="ants">
+        <img class="brand-logo" src="/assets/logo.png" alt="ants" width="86" height="32">
+      </a>
+      <nav class="lang-nav" aria-label="Idioma">
+        <a href="/ja/tools/timezone-meeting-converter/" lang="ja">日本語</a>
+        <a href="/en/tools/timezone-meeting-converter/" lang="en">EN</a>
+        <a href="/es/tools/timezone-meeting-converter/" lang="es" aria-current="page">ES</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main">
+    <div class="container container--narrow">
+      <nav aria-label="Breadcrumb">
+        <ol class="breadcrumb">
+          <li><a href="/es/">Inicio</a></li>
+          <li aria-current="page">Conversor de huso horario</li>
+        </ol>
+      </nav>
+
+      <header class="page-header">
+        <h1>Conversor de huso horario</h1>
+      </header>
+
+      <section class="tool-panel" aria-label="Conversor de huso horario">
+        <form id="tool-form" novalidate>
+          <div class="tz-top">
+            <input id="tz-date" type="date" min="1970-01-01" max="2100-12-31" aria-label="Fecha">
+            <input id="tz-time" type="time" aria-label="Hora">
+            <button type="button" id="tz-now" class="btn btn-secondary">Ahora</button>
+          </div>
+          <input id="tz-slider" class="tz-slider" type="range" min="0" max="23" step="1" aria-label="Hora">
+          <div class="tz-ticks" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>23</span></div>
+          <p id="tz-error" class="tz-error" role="alert" hidden></p>
+          <div id="tz-list" class="tz-list"></div>
+          <button type="button" id="tz-add" class="tz-add">+ Añadir ciudad</button>
+          <div class="tz-foot">
+            <div class="tz-legend" aria-hidden="true">
+              <span><i class="h-work"></i>9–18</span>
+              <span><i class="h-off"></i>7–9 · 18–22</span>
+              <span><i class="h-night"></i>22–7</span>
+            </div>
+          </div>
+        </form>
+
+        <div id="result-panel" class="result-panel">
+          <div id="result-value" class="result-value tz-summary">—</div>
+          <button type="button" id="copy-result-btn" class="copy-btn">Copiar</button>
+        </div>
+      </section>
+
+      <div class="tz-seo">
+        <div class="ad-slot-placeholder" aria-hidden="true"></div>
+
+        <section class="content-section">
+          <h2>Preguntas frecuentes</h2>
+          <div class="faq-list">
+            <details class="faq-item">
+              <summary>¿Cuántas horas de diferencia hay entre España y México?</summary>
+              <div class="faq-answer">Entre Madrid y Ciudad de México hay 7 horas en invierno y 8 horas durante el horario de verano europeo, con Madrid por delante. Ciudad de México dejó de aplicar el horario de verano en octubre de 2022.</div>
+            </details>
+            <details class="faq-item">
+              <summary>¿Cuántas horas de diferencia hay entre España y Argentina?</summary>
+              <div class="faq-answer">Entre Madrid y Buenos Aires hay 4 horas en invierno y 5 horas durante el horario de verano europeo, con Madrid por delante. Argentina no cambia la hora actualmente.</div>
+            </details>
+            <details class="faq-item">
+              <summary>¿Cuándo se cambia la hora en España?</summary>
+              <div class="faq-answer">En España y en el resto de la Unión Europea, el horario de verano empieza el último domingo de marzo (se adelanta una hora) y termina el último domingo de octubre (se atrasa una hora).</div>
+            </details>
+          </div>
+        </section>
+
+        <details class="content-section tz-fold">
+          <summary><h2 class="tz-h">Cómo se usa</h2></summary>
+          <div class="tz-body"><ul><li>La ciudad de arriba es la base. La fecha, la hora y el control usan su hora local.</li><li>Pulsa ⇄ para cambiar la ciudad base o × para quitarla (máximo 4 ciudades).</li><li>En cada barra, lo oscuro es de 9 a 18 h y el gris claro es la noche (de 22 a 7 h).</li></ul></div>
+        </details>
+
+        <details class="content-section tz-fold">
+          <summary><h2 class="tz-h">Horario de verano y cómo se calcula</h2></summary>
+          <div class="tz-body"><p>La diferencia horaria es el desfase UTC de la otra ciudad menos el de la ciudad base. Ejemplo: en invierno Madrid es UTC+1 y Buenos Aires UTC−3, así que las 13:00 en Madrid son las 9:00 en Buenos Aires.</p><p>Durante el horario de verano el desfase suele cambiar una hora. Esta herramienta usa los datos horarios de tu navegador y aplica la regla de la fecha que elijas. Nada de lo que introduces se envía fuera.</p></div>
+        </details>
+
+        <section class="content-section">
+          <h2>Herramientas relacionadas</h2>
+          <div class="tool-grid">
+            <a class="tool-card-link" href="/es/tools/date-days-calculator/">
+              <span class="tool-card-tag">Fecha y Calendario</span>
+              <h3>Calculadora de Días entre Fechas</h3>
+              <p>Días entre dos fechas, o qué fecha y día será dentro de N días.</p>
+            </a>
+            <a class="tool-card-link" href="/es/tools/sleep-cycle-calculator/">
+              <span class="tool-card-tag">Sueño y Salud</span>
+              <h3>Calculadora de Ciclos de Sueño</h3>
+              <p>Calcula la hora ideal para acostarte o despertar según ciclos de 90 minutos, e incluye temporizador de siesta (20 min / 90 min).</p>
+            </a>
+            <a class="tool-card-link" href="/es/tools/playback-speed-calculator/">
+              <span class="tool-card-tag">Vídeo y Estudio</span>
+              <h3>Calculadora de Velocidad de Reproducción</h3>
+              <p>Cuánto tiempo ahorras a 1,5x o 2x y a qué hora terminarás.</p>
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <ul class="footer-links">
+        <li><a href="/es/">Inicio</a></li>
+        <li><a href="/es/about.html">Acerca de</a></li>
+        <li><a href="/es/privacy.html">Política de privacidad</a></li>
+        <li><a href="/es/disclaimer.html">Aviso legal</a></li>
+        <li><a href="/es/about.html#contact" data-contact-link>Contacto</a></li>
+      </ul>
+      <p class="footer-meta">&copy; 2026 ants project. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/assets/mascot.js" defer></script>
+  <script>
+(function () {
+  var CFG = {"locale": "es-ES", "init": ["madrid", "mexicocity", "buenosaires"], "copy": "Copiar", "copied": "¡Copiado!", "copyfail": "No se pudo copiar", "base": "Base", "city": "Ciudad", "swap": "Usar como ciudad base", "remove": "Eliminar", "nextday": "Día sig.", "prevday": "Día ant.", "days": " días", "err_empty": "Introduce fecha y hora", "err_range": "Usa un año entre 1970 y 2100", "err_gap": "Hora inexistente por cambio horario → ", "lang": "es", "cities": [{"id": "tokyo", "tz": "Asia/Tokyo", "name": "Tokio", "short": "Tokio"}, {"id": "seoul", "tz": "Asia/Seoul", "name": "Seúl", "short": "Seúl"}, {"id": "shanghai", "tz": "Asia/Shanghai", "name": "Shanghái / Pekín", "short": "Shanghái"}, {"id": "hongkong", "tz": "Asia/Hong_Kong", "name": "Hong Kong", "short": "Hong Kong"}, {"id": "taipei", "tz": "Asia/Taipei", "name": "Taipéi", "short": "Taipéi"}, {"id": "manila", "tz": "Asia/Manila", "name": "Manila", "short": "Manila"}, {"id": "singapore", "tz": "Asia/Singapore", "name": "Singapur", "short": "Singapur"}, {"id": "bangkok", "tz": "Asia/Bangkok", "name": "Bangkok", "short": "Bangkok"}, {"id": "jakarta", "tz": "Asia/Jakarta", "name": "Yakarta", "short": "Yakarta"}, {"id": "delhi", "tz": "Asia/Kolkata", "name": "Delhi", "short": "Delhi"}, {"id": "dubai", "tz": "Asia/Dubai", "name": "Dubái", "short": "Dubái"}, {"id": "moscow", "tz": "Europe/Moscow", "name": "Moscú", "short": "Moscú"}, {"id": "istanbul", "tz": "Europe/Istanbul", "name": "Estambul", "short": "Estambul"}, {"id": "cairo", "tz": "Africa/Cairo", "name": "El Cairo", "short": "El Cairo"}, {"id": "johannesburg", "tz": "Africa/Johannesburg", "name": "Johannesburgo", "short": "Johannesburgo"}, {"id": "berlin", "tz": "Europe/Berlin", "name": "Berlín", "short": "Berlín"}, {"id": "paris", "tz": "Europe/Paris", "name": "París", "short": "París"}, {"id": "rome", "tz": "Europe/Rome", "name": "Roma", "short": "Roma"}, {"id": "madrid", "tz": "Europe/Madrid", "name": "Madrid", "short": "Madrid"}, {"id": "london", "tz": "Europe/London", "name": "Londres", "short": "Londres"}, {"id": "lisbon", "tz": "Europe/Lisbon", "name": "Lisboa", "short": "Lisboa"}, {"id": "utc", "tz": "UTC", "name": "UTC", "short": "UTC"}, {"id": "saopaulo", "tz": "America/Sao_Paulo", "name": "São Paulo", "short": "São Paulo"}, {"id": "buenosaires", "tz": "America/Argentina/Buenos_Aires", "name": "Buenos Aires", "short": "Buenos Aires"}, {"id": "santiago", "tz": "America/Santiago", "name": "Santiago de Chile", "short": "Santiago de Chile"}, {"id": "bogota", "tz": "America/Bogota", "name": "Bogotá", "short": "Bogotá"}, {"id": "lima", "tz": "America/Lima", "name": "Lima", "short": "Lima"}, {"id": "newyork", "tz": "America/New_York", "name": "Nueva York", "short": "NY"}, {"id": "toronto", "tz": "America/Toronto", "name": "Toronto", "short": "Toronto"}, {"id": "chicago", "tz": "America/Chicago", "name": "Chicago", "short": "Chicago"}, {"id": "mexicocity", "tz": "America/Mexico_City", "name": "Ciudad de México", "short": "CDMX"}, {"id": "denver", "tz": "America/Denver", "name": "Denver", "short": "Denver"}, {"id": "losangeles", "tz": "America/Los_Angeles", "name": "Los Ángeles", "short": "LA"}, {"id": "vancouver", "tz": "America/Vancouver", "name": "Vancouver", "short": "Vancouver"}, {"id": "honolulu", "tz": "Pacific/Honolulu", "name": "Honolulu", "short": "Honolulu"}, {"id": "sydney", "tz": "Australia/Sydney", "name": "Sídney", "short": "Sídney"}, {"id": "auckland", "tz": "Pacific/Auckland", "name": "Auckland", "short": "Auckland"}]};
+  var C = {}; CFG.cities.forEach(function (c) { C[c.id] = c; });
+  var MIN = 60000, HOUR = 3600000, DAY = 86400000;
+  var $ = function (id) { return document.getElementById(id); };
+  var ids = CFG.init.slice(), live = true, valid = true, t = 0, h12 = CFG.lang === 'en', lastCopy = '';
+  var fmts = {}, offCache = {};
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // UTC からのずれ（分）。サマータイムはブラウザの Intl が日付ごとに判定する
+  function offsetAt(tz, ts) {
+    var m = Math.floor(ts / MIN) * MIN, key = tz + m;
+    if (key in offCache) return offCache[key];
+    var f = fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }));
+    var p = {}; f.formatToParts(new Date(m)).forEach(function (x) { p[x.type] = +x.value; });
+    var v = Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - m) / MIN);
+    return (offCache[key] = v);
+  }
+  function local(tz, ts) {
+    var d = new Date(ts + offsetAt(tz, ts) * MIN);
+    return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), w: d.getUTCDay(), h: d.getUTCHours(), mi: d.getUTCMinutes(), day: Math.floor(d.getTime() / DAY) };
+  }
+  // 現地の日時 → 絶対時刻。二度ある時刻は早い方、存在しない時刻は後ろへ送る
+  function toInstant(tz, y, mo, d, h, mi) {
+    var g = Date.UTC(y, mo - 1, d, h, mi);
+    var a = offsetAt(tz, g - DAY), b = offsetAt(tz, g + DAY);
+    var ok = [g - a * MIN, g - b * MIN].filter(function (x) { return x + offsetAt(tz, x) * MIN === g; });
+    if (ok.length) return { t: Math.min.apply(null, ok), gap: false };
+    return { t: g - a * MIN, gap: true };
+  }
+  function isDst(tz, ts) {
+    var y = new Date(ts).getUTCFullYear();
+    return offsetAt(tz, ts) > Math.min(offsetAt(tz, Date.UTC(y, 0, 1, 12)), offsetAt(tz, Date.UTC(y, 6, 1, 12)));
+  }
+  function diffLabel(min) {
+    if (!min) return '±0h';
+    var a = Math.abs(min), m = a % 60;
+    return (min > 0 ? '+' : '-') + Math.floor(a / 60) + 'h' + (m ? m + 'm' : '');
+  }
+  function dayLabel(n) {
+    if (n === 1) return CFG.nextday;
+    if (n === -1) return CFG.prevday;
+    return (n > 0 ? '+' : '') + n + CFG.days;
+  }
+  function timeParts(p) {
+    if (h12) return [((p.h % 12) || 12) + ':' + pad(p.mi), p.h < 12 ? 'AM' : 'PM'];
+    return [pad(p.h) + ':' + pad(p.mi), ''];
+  }
+  var wdFmt = new Intl.DateTimeFormat(CFG.locale, { weekday: 'short', timeZone: 'UTC' });
+  var longFmt = new Intl.DateTimeFormat(CFG.locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  function wd(p) { return wdFmt.format(new Date(Date.UTC(p.y, p.mo - 1, p.d))).replace('.', ''); }
+  function shortDate(p) {
+    if (CFG.lang === 'ja') return p.mo + '/' + p.d + '(' + wd(p) + ')';
+    if (CFG.lang === 'es') return wd(p) + ' ' + p.d + '/' + p.mo;
+    return wd(p) + ' ' + p.mo + '/' + p.d;
+  }
+  function hourClass(h) { return h >= 9 && h < 18 ? 'h-work' : (h >= 7 && h < 22 ? 'h-off' : 'h-night'); }
+
+  function buildCards() {
+    $('tz-list').innerHTML = ids.map(function (id, i) {
+      var opts = CFG.cities.map(function (c) {
+        var used = c.id !== id && ids.indexOf(c.id) >= 0;
+        return '<option value="' + c.id + '"' + (c.id === id ? ' selected' : '') + (used ? ' disabled' : '') + '>' + esc(c.name) + '</option>';
+      }).join('');
+      return '<div class="tz-card' + (i ? '' : ' is-base') + '" data-i="' + i + '">' +
+        '<div class="tz-head"><select aria-label="' + esc(CFG.city) + '">' + opts + '</select>' +
+        (i ? '<button type="button" class="tz-icon" data-act="swap" aria-label="' + esc(CFG.swap) + '" title="' + esc(CFG.swap) + '">⇄</button>'
+           : '<span class="tz-base">' + esc(CFG.base) + '</span>') +
+        (ids.length > 1 ? '<button type="button" class="tz-icon" data-act="remove" aria-label="' + esc(CFG.remove) + '" title="' + esc(CFG.remove) + '">×</button>' : '') +
+        '</div><div class="tz-main"><div class="tz-time"></div><div class="tz-meta"><span class="tz-date"></span><div class="tz-badges"></div></div></div>' +
+        '<div class="tz-bar" aria-hidden="true">' + new Array(25).join('<i></i>') + '<b class="tz-mark"></b></div>' +
+        '<div class="tz-scale" aria-hidden="true"><span></span><span></span><span></span><span></span></div></div>';
+    }).join('');
+    $('tz-add').hidden = ids.length >= 4;
+  }
+
+  function render(syncInputs) {
+    var baseTz = C[ids[0]].tz, b = local(baseTz, t);
+    if (syncInputs) {
+      $('tz-date').value = b.y + '-' + pad(b.mo) + '-' + pad(b.d);
+      $('tz-time').value = pad(b.h) + ':' + pad(b.mi);
+    }
+    $('tz-slider').value = b.h;
+    var cells = [];
+    for (var h = 0; h < 24; h++) cells.push(toInstant(baseTz, b.y, b.mo, b.d, h, 0).t);
+    var copy = [];
+    Array.prototype.forEach.call($('tz-list').children, function (card, i) {
+      var c = C[ids[i]], p = local(c.tz, t), tp = timeParts(p);
+      card.querySelector('.tz-time').innerHTML = tp[0] + (tp[1] ? '<small>' + tp[1] + '</small>' : '');
+      card.querySelector('.tz-date').textContent = longFmt.format(new Date(Date.UTC(p.y, p.mo - 1, p.d)));
+      var badges = '';
+      if (i) {
+        badges += '<span class="tz-badge diff">' + diffLabel(offsetAt(c.tz, t) - offsetAt(baseTz, t)) + '</span>';
+        if (p.day !== b.day) badges += '<span class="tz-badge day">' + dayLabel(p.day - b.day) + '</span>';
+      }
+      if (isDst(c.tz, t)) badges += '<span class="tz-badge dst">DST</span>';
+      card.querySelector('.tz-badges').innerHTML = badges;
+      var bar = card.querySelectorAll('.tz-bar i'), scale = card.querySelectorAll('.tz-scale span');
+      cells.forEach(function (ts, k) {
+        var lh = local(c.tz, ts).h;
+        bar[k].className = hourClass(lh);
+        if (k % 6 === 0) scale[k / 6].textContent = h12 ? ((lh % 12) || 12) + (lh < 12 ? 'a' : 'p') : String(lh);
+      });
+      card.querySelector('.tz-mark').style.left = ((b.h + b.mi / 60) / 24 * 100) + '%';
+      copy.push(c.short + ' ' + shortDate(p) + ' ' + tp[0] + (tp[1] ? ' ' + tp[1] : ''));
+    });
+    lastCopy = copy.join(' / ');
+    $('result-value').textContent = lastCopy;
+    $('copy-result-btn').disabled = false;
+  }
+
+  function error(msg) { var e = $('tz-error'); e.textContent = msg || ''; e.hidden = !msg; }
+  function invalid(msg) {
+    valid = false; live = false; error(msg); lastCopy = '';
+    $('result-value').textContent = '—';
+    $('copy-result-btn').disabled = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.tz-time'), function (el) { el.textContent = '--:--'; });
+  }
+  function applyLocal(y, mo, d, h, mi, sync) {
+    var r = toInstant(C[ids[0]].tz, y, mo, d, h, mi);
+    t = r.t; live = false; valid = true;
+    var q = local(C[ids[0]].tz, t);
+    error(r.gap ? CFG.err_gap + pad(q.h) + ':' + pad(q.mi) : '');
+    render(sync || r.gap);
+  }
+  function fromInputs() {
+    var dm = /^(\d+)-(\d{2})-(\d{2})$/.exec($('tz-date').value), tm = /^(\d{2}):(\d{2})/.exec($('tz-time').value);
+    if (!dm || !tm) return invalid(CFG.err_empty);
+    if (+dm[1] < 1970 || +dm[1] > 2100) return invalid(CFG.err_range);
+    applyLocal(+dm[1], +dm[2], +dm[3], +tm[1], +tm[2], false);
+  }
+  function setNow() {
+    t = Math.floor(Date.now() / MIN) * MIN; live = true; valid = true; error(''); render(true);
+  }
+  function mascot(state) {
+    if (window.Mascot) { window.Mascot.setState(state); window.Mascot.scheduleIdle(8000); }
+  }
+  function recover() { if (!valid) { valid = true; error(''); t = Math.floor(Date.now() / MIN) * MIN; live = true; } }
+
+  $('tz-date').addEventListener('input', fromInputs);
+  $('tz-time').addEventListener('input', fromInputs);
+  $('tz-slider').addEventListener('input', function () {
+    recover();
+    var b = local(C[ids[0]].tz, t);
+    applyLocal(b.y, b.mo, b.d, +this.value, 0, true);
+  });
+  $('tz-now').addEventListener('click', function () { setNow(); mascot('done'); });
+  $('tool-form').addEventListener('submit', function (ev) { ev.preventDefault(); if (valid) mascot('done'); });
+  $('tz-list').addEventListener('change', function (ev) {
+    if (ev.target.tagName !== 'SELECT') return;
+    var i = +ev.target.closest('.tz-card').dataset.i;
+    recover();
+    ids[i] = ev.target.value; buildCards(); render(true); mascot('working');
+  });
+  $('tz-list').addEventListener('click', function (ev) {
+    var btn = ev.target.closest('[data-act]');
+    if (!btn) return;
+    var i = +btn.closest('.tz-card').dataset.i;
+    recover();
+    if (btn.dataset.act === 'swap') { var x = ids[0]; ids[0] = ids[i]; ids[i] = x; }
+    else if (ids.length > 1) ids.splice(i, 1);
+    buildCards(); render(true); mascot('working');
+  });
+  $('tz-add').addEventListener('click', function () {
+    if (ids.length >= 4) return;
+    var pool = CFG.init.concat(CFG.cities.map(function (c) { return c.id; }));
+    for (var k = 0; k < pool.length; k++) if (ids.indexOf(pool[k]) < 0) { ids.push(pool[k]); break; }
+    recover(); buildCards(); render(true); mascot('working');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hc]'), function (btn) {
+    btn.addEventListener('click', function () {
+      h12 = btn.dataset.hc === '12';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-hc]'), function (o) { o.setAttribute('aria-pressed', String(o === btn)); });
+      if (valid) render(false);
+      mascot('working');
+    });
+  });
+
+  var copyBtn = $('copy-result-btn');
+  function copyDone(ok) {
+    copyBtn.textContent = ok ? CFG.copied : CFG.copyfail;
+    copyBtn.classList.toggle('copied', ok);
+    if (ok) mascot('done');
+    setTimeout(function () { copyBtn.textContent = CFG.copy; copyBtn.classList.remove('copied'); }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    copyDone(ok);
+  }
+  copyBtn.addEventListener('click', function () {
+    if (!lastCopy) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastCopy).then(function () { copyDone(true); }, function () { fallbackCopy(lastCopy); });
+    } else { fallbackCopy(lastCopy); }
+  });
+
+  buildCards();
+  setNow();
+  setInterval(function () {
+    if (live && Math.floor(Date.now() / MIN) * MIN !== t) {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'SELECT' || a.id === 'tz-date' || a.id === 'tz-time')) return;
+      t = Math.floor(Date.now() / MIN) * MIN; render(true);
+    }
+  }, 5000);
+
+  function bindMascot() {
+    if (!window.Mascot) return;
+    window.Mascot.bindToolForm('#tool-form', { idleDelay: 8000 });
+    // スライダーは動かしている間 working、指を離したら done（bindToolForm の後に登録する）
+    $('tool-form').addEventListener('change', function (ev) {
+      if (ev.target.id === 'tz-slider') mascot('done');
+    });
+  }
+  if (window.Mascot) bindMascot(); else window.addEventListener('DOMContentLoaded', bindMascot);
+})();
+</script>
+</body>
+</html>
